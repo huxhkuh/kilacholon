@@ -15,7 +15,7 @@ export default {
     },
     extend: {
       fontFamily: {
-        display: ['Frank Ruhl Libre', 'Rubik', 'Georgia', 'serif'],
+        display: ['Rubik', 'Assistant', 'sans-serif'],
         sans: ['Assistant', 'system-ui', 'sans-serif'],
       },
       colors: {

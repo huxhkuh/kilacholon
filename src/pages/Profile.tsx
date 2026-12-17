@@ -49,7 +49,7 @@ export default function Profile() {
     if (!user) return;
     const parsed = schema.safeParse({ display_name: displayName, bio });
     if (!parsed.success) {
-      toast.error(parsed.error.errors[0].message);
+      toast.error(parsed.error.issues[0].message);
       return;
     }
     setSaving(true);

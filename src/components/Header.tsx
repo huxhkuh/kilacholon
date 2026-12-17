@@ -31,8 +31,8 @@ export default function Header() {
     <header className="site-header">
       <div className="container flex h-[76px] items-center justify-between gap-4">
         <Link to="/" className="brand" aria-label="מיכלכלה — לדף הבית">
-          <BookOpen className="size-8 text-primary" strokeWidth={1.6} aria-hidden="true" />
-          <span>מיכלכלה</span>
+          <img src={import.meta.env.BASE_URL + "coin.webp"} width="44" height="44" alt="" />
+          <span>מיכלכלה<span className="brand-dot">.</span></span>
         </Link>
         <nav aria-label="ניווט ראשי" className="hidden md:flex items-center gap-5 lg:gap-8">{navigation}</nav>
         <div className="flex items-center gap-2 lg:gap-3">

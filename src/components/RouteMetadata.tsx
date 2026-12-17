@@ -11,7 +11,7 @@ export default function RouteMetadata() {
     if (!robots) { robots = document.createElement('meta'); robots.name = 'robots'; document.head.append(robots); }
     robots.content = /^\/(auth|profile|edit|admin|search)(\/|$)/.test(pathname) ? 'noindex,follow' : 'index,follow';
     if (!pathname.startsWith('/entry/')) {
-      const titles: Record<string, string> = { '/': 'להבין כלכלה, מושג אחד בכל פעם', '/categories': 'תחומי הידע', '/dictionary': 'מילון מושגים', '/search': 'חיפוש ערכים', '/help/wiki-syntax': 'מדריך לכותבים' };
+      const titles: Record<string, string> = { '/': 'מקום פשוט להבין כסף', '/categories': 'תחומי הידע', '/dictionary': 'מילון מושגים', '/search': 'חיפוש ערכים', '/help/wiki-syntax': 'מדריך לכותבים' };
       const route = pathname.replace(/\/$/, '') || '/';
       const title = route.startsWith('/category/') ? getCategory(route.slice(10))?.name : titles[route];
       if (title) document.title = `${title} — מיכלכלה`;

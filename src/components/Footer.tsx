@@ -1,12 +1,11 @@
 import { Link } from "react-router-dom";
-import { BookOpen } from "lucide-react";
 
 export default function Footer() {
   return (
     <footer className="site-footer">
       <div className="container grid gap-10 sm:grid-cols-2 lg:grid-cols-[1.5fr_1fr_1fr_1.25fr] py-12">
         <div>
-          <Link to="/" className="brand mb-3"><BookOpen className="size-8 text-primary" strokeWidth={1.6} aria-hidden="true" /><span>מיכלכלה</span></Link>
+          <Link to="/" className="brand mb-3"><img src={import.meta.env.BASE_URL + "coin.webp"} width="44" height="44" alt="" /><span>מיכלכלה<span className="brand-dot">.</span></span></Link>
           <p className="text-muted-foreground leading-relaxed max-w-xs">אנציקלופדיה שיתופית לכלכלה ושוק ההון. מבינים, מקשרים וכותבים יחד.</p>
         </div>
         <nav aria-label="תוכן האתר" className="footer-column">

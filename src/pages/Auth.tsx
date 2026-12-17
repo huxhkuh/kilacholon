@@ -107,7 +107,7 @@ export default function Auth() {
     setNotice(null);
     const parsed = signUpSchema.safeParse({ email, password, displayName });
     if (!parsed.success) {
-      toast.error(parsed.error.errors[0].message);
+      toast.error(parsed.error.issues[0].message);
       return;
     }
     setBusy(true);
@@ -142,7 +142,7 @@ export default function Auth() {
     setNotice(null);
     const parsed = signInSchema.safeParse({ email: signinEmail, password: signinPassword });
     if (!parsed.success) {
-      toast.error(parsed.error.errors[0].message);
+      toast.error(parsed.error.issues[0].message);
       return;
     }
     setBusy(true);
@@ -165,7 +165,7 @@ export default function Auth() {
     const confirmationEmail = signinEmail || email;
     const parsed = z.string().trim().email("נא להזין אימייל תקין קודם").safeParse(confirmationEmail);
     if (!parsed.success) {
-      toast.error(parsed.error.errors[0].message);
+      toast.error(parsed.error.issues[0].message);
       return;
     }
 
@@ -195,7 +195,7 @@ export default function Auth() {
     setNotice(null);
     const parsed = magicLinkSchema.safeParse({ email: magicEmail, displayName: magicDisplayName });
     if (!parsed.success) {
-      toast.error(parsed.error.errors[0].message);
+      toast.error(parsed.error.issues[0].message);
       return;
     }
 
