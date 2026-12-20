@@ -22,9 +22,9 @@ export default function Header() {
   const savedActive = location.pathname === "/search" && new URLSearchParams(location.search).get("saved") === "1";
   useEffect(() => setOpen(false), [location.pathname, location.search]);
 
-  const navigation = <>
-    {nav.map(item => <NavLink key={item.to} to={item.to} end={item.to === "/"} className={({ isActive }) => cn("nav-link", isActive && "nav-link-active")}>{item.label}</NavLink>)}
-    <Link to="/search?saved=1" className={cn("nav-link", savedActive && "nav-link-active")} aria-current={savedActive ? "page" : undefined}>שמורים</Link>
+  const navigation = (onNavigate?: () => void) => <>
+    {nav.map(item => <NavLink key={item.to} to={item.to} onClick={onNavigate} end={item.to === "/"} className={({ isActive }) => cn("nav-link", isActive && "nav-link-active")}>{item.label}</NavLink>)}
+    <Link to="/search?saved=1" onClick={onNavigate} className={cn("nav-link", savedActive && "nav-link-active")} aria-current={savedActive ? "page" : undefined}>שמורים</Link>
   </>;
 
   return (
@@ -34,7 +34,7 @@ export default function Header() {
           <img src={import.meta.env.BASE_URL + "coin.webp"} width="44" height="44" alt="" />
           <span>מיכלכלה<span className="brand-dot">.</span></span>
         </Link>
-        <nav aria-label="ניווט ראשי" className="hidden md:flex items-center gap-5 lg:gap-8">{navigation}</nav>
+        <nav aria-label="ניווט ראשי" className="hidden md:flex items-center gap-5 lg:gap-8">{navigation()}</nav>
         <div className="flex items-center gap-2 lg:gap-3">
           <Button asChild variant="ghost" size="icon" aria-label="חיפוש ערכים" className="md:hidden"><Link to="/search"><Search /></Link></Button>
           {user ? (
@@ -67,11 +67,11 @@ export default function Header() {
             <SheetContent side="right" className="mobile-navigation" dir="rtl">
               <SheetTitle>מיכלכלה</SheetTitle>
               <SheetDescription>ידע כלכלי, במקום אחד.</SheetDescription>
-              <nav aria-label="ניווט במכשיר נייד" className="flex flex-col gap-2 mt-8">{navigation}<Link className="nav-link" to="/search">חיפוש ערכים</Link></nav>
+              <nav aria-label="ניווט במכשיר נייד" className="flex flex-col gap-2 mt-8">{navigation(() => setOpen(false))}<Link className="nav-link" to="/search" onClick={() => setOpen(false)}>חיפוש ערכים</Link></nav>
               <div className="flex flex-col gap-3 mt-8">
-                <Button asChild><Link to="/edit?draft=1">כתיבת ערך חדש</Link></Button>
-                {!user && <Button asChild variant="outline"><Link to="/auth">כניסה / הרשמה</Link></Button>}
-                <Button asChild variant="ghost"><Link to="/help/wiki-syntax">מדריך לכותבים</Link></Button>
+                <Button asChild><Link to="/edit?draft=1" onClick={() => setOpen(false)}>כתיבת ערך חדש</Link></Button>
+                {!user && <Button asChild variant="outline"><Link to="/auth" onClick={() => setOpen(false)}>כניסה / הרשמה</Link></Button>}
+                <Button asChild variant="ghost"><Link to="/help/wiki-syntax" onClick={() => setOpen(false)}>מדריך לכותבים</Link></Button>
               </div>
             </SheetContent>
           </Sheet>

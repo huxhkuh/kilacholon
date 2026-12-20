@@ -4,16 +4,10 @@ import { ArrowLeft, Search, Shuffle } from "lucide-react";
 import Layout from "@/components/Layout";
 import { Button } from "@/components/ui/button";
 import EntryCard from "@/components/EntryCard";
+import TopicArtwork from "@/components/TopicArtwork";
 import { categories, featuredEntries, recentEntries } from "@/data/content";
 import { usePublishedEntries } from "@/hooks/usePublishedEntries";
 import { isStubEntry } from "@/lib/entry-search";
-
-// Centers in the four-column topics.webp sheet, independent of display order.
-const topicPositions: Record<string, string> = {
-  beginners: "96% 2%", household: "65% 2%", microeconomics: "34% 2%", economy: "3% 2%",
-  stocks: "96% 49%", banking: "65% 49%", business: "34% 49%", research: "3% 49%",
-  "labor-environment": "96% 96%", pension: "65% 96%", insurance: "34% 96%", people: "3% 96%",
-};
 
 export default function Index() {
   const { entries } = usePublishedEntries();
@@ -57,10 +51,10 @@ export default function Index() {
       </section>
 
       <section className="container section-space">
-        <div className="section-heading"><div><h2>מאיפה מתחילים?</h2><p>{entries.length.toLocaleString("he-IL")} ערכים ב־{categories.length} תחומי ידע</p></div><Link to="/categories" className="text-link">כל תחומי הידע <ArrowLeft className="size-4" /></Link></div>
+        <div className="section-heading"><div><h2>מאיפה מתחילים?</h2><p>{entries.length.toLocaleString("he-IL")} ערכים ב־{categories.filter(category => categoryCounts.has(category.slug)).length} תחומי ידע</p></div><Link to="/categories" className="text-link">כל תחומי הידע <ArrowLeft className="size-4" /></Link></div>
         <div className="category-index">
           {homepageCategories.map(category => <Link key={category.slug} to={`/category/${category.slug}`} className="category-index-item">
-            <span aria-hidden="true" className="topic-art" style={{ backgroundPosition: topicPositions[category.slug] }} />
+            <TopicArtwork category={category} />
             <div><h3>{category.name}</h3><span>{categoryCounts.get(category.slug) ?? 0} ערכים</span></div>
 
           </Link>)}
