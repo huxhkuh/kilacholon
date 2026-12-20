@@ -16,6 +16,10 @@ for (const entry of catalog) {
   const metadata = index.find(item => item.slug === entry.slug);
   if (metadata) assert.equal(metadata.contentFile, file);
 }
+const home = await fs.readFile('dist/index.html', 'utf8');
+assert(home.includes('<h1>מקום פשוט להבין כסף</h1>'), 'Static home must use the current brand promise');
+const emptyTopic = await fs.readFile('dist/category/faq/index.html', 'utf8');
+if (!catalog.some(entry => entry.category === 'faq')) assert(emptyTopic.includes('עדיין לא פורסמו כאן ערכים בספרייה הסטטית'), 'Empty static topic must explain its state');
 const dictionary = await fs.readFile('dist/dictionary/index.html', 'utf8');
 assert.equal((dictionary.match(/\/entry\/[^"\s]+\/\?view=static/g) ?? []).length, catalog.length);
 const assets = await fs.readdir('dist/assets');

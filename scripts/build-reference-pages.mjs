@@ -39,12 +39,12 @@ for (const entry of catalog) {
 }
 for (const category of categories) {
   const items = catalog.filter(entry => entry.category === category.slug).map(entry => `<li><a href="${escape(new URL(`entry/${entry.slug}/`, base).href)}">${escape(entry.title)}</a></li>`).join('');
-  await page(`category/${category.slug}/`, category.name, category.description, `<ul>${items}</ul>`);
+  await page(`category/${category.slug}/`, category.name, category.description, items ? `<ul>${items}</ul>` : '<p>עדיין לא פורסמו כאן ערכים בספרייה הסטטית. אפשר להמשיך דרך מילון המושגים.</p>');
 }
 const dictionary = [...catalog].sort((a, b) => a.title.localeCompare(b.title, 'he'))
   .map(entry => `<li><a href="${escape(new URL(`entry/${entry.slug}/?view=static`, base).href)}">${escape(entry.title)}</a>${entry.contentStatus === 'stub' ? ' — קצרמר' : ''}<p>${escape(entry.shortDescription)}</p></li>`).join('');
 await page('dictionary/', 'מילון מושגים', `כל ${catalog.length} הערכים — מלאים וקצרמרים.`, `<ul>${dictionary}</ul>`);
-await page('', 'לומדים כלכלה, מבינים יותר', 'אנציקלופדיה שיתופית בעברית לכלכלה, שוק ההון וחיי היום־יום.', `<ul>${categories.map(category => `<li><a href="${new URL(`category/${category.slug}/`, base).href}">${escape(category.name)}</a></li>`).join('')}</ul>`);
+await page('', 'מקום פשוט להבין כסף', 'אנציקלופדיה שיתופית לכלכלה, חיסכון ושוק ההון.', `<ul>${categories.map(category => `<li><a href="${new URL(`category/${category.slug}/`, base).href}">${escape(category.name)}</a></li>`).join('')}</ul>`);
 await fs.writeFile('dist/sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls.map(item => `<url><loc>${escape(item.url)}</loc>${item.updated ? `<lastmod>${escape(item.updated.slice(0, 10))}</lastmod>` : ''}</url>`).join('')}</urlset>`);
 await fs.writeFile('dist/robots.txt', `User-agent: *\nAllow: /\nSitemap: ${new URL('sitemap.xml', base).href}\n`);
 console.log(`Built ${catalog.length} readable entry pages, ${categories.length} categories and sitemap.`);
