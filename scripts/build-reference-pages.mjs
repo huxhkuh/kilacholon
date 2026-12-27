@@ -4,12 +4,14 @@ import { brandDescription, guideDescription, guideTitle, tagline } from '../src/
 import { explanationParts, isStubEntry, isTopicRequest, readingTimeLabel } from '../src/lib/entry-search.ts';
 import { subjectArt } from '../src/lib/subject-art.ts';
 import { illustrations } from '../src/data/illustrations/index.ts';
+import { learningPaths } from '../src/data/paths.ts';
 import { categories } from '../src/data/content.ts';
 import { sourceCatalog, entryFile } from './reference-catalog.mjs';
 
 const catalog = (await sourceCatalog()).filter(entry => !isTopicRequest(entry));
 const base = new URL(process.env.VITE_SITE_URL || 'https://huxhkuh.github.io/kilacholon/');
 if (!base.pathname.endsWith('/')) base.pathname += '/';
+const hero = (await fs.readdir("dist/assets")).find(name => /^hero-[\w-]+\.webp$/.test(name));
 const shell = await fs.readFile('dist/index.html', 'utf8');
 const escape = text => String(text).replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
 const bySlug = new Map(catalog.map(entry => [entry.slug, entry]));
@@ -133,6 +135,9 @@ async function page(route, title, description, body, entry) {
     .replace(/<meta property="og:description"[^>]*>/, () => `<meta property="og:description" content="${escape(description)}" />`)
     .replace(/<meta property="og:url"[^>]*>/, () => `<meta property="og:url" content="${escape(url)}" />`)
     .replace('<div id="root"></div>', () => `<div id="root">${content}</div>`);
+  if (!route && hero) {
+    html = html.replace('</head>', `<link rel="preload" as="image" fetchpriority="high" href="${escape(new URL('assets/' + hero, base).pathname)}" /></head>`);
+  }
   if (structured) {
     html = html.replace('<meta property="og:type" content="website" />', '<meta property="og:type" content="article" />')
       .replace('</head>', () => `${readerStyle}<meta property="og:image" content="${escape(image.href)}" /><script type="application/ld+json">${JSON.stringify(structured).replace(/</g, '\\u003c')}</script></head>`);
@@ -175,10 +180,19 @@ for (const category of categories) {
 const dictionary = [...catalog].sort((a, b) => a.title.localeCompare(b.title, 'he'))
   .map(entry => `<li><a href="${escape(new URL(`entry/${entry.slug}/?view=static`, base).href)}">${escape(entry.title)}</a>${isStubEntry(entry) ? ' — בקצרה' : ''}<p>${escape(entry.shortDescription)}</p></li>`).join('');
 await page('dictionary/', 'מילון מושגים', `כל ${catalog.length} הערכים במיכלכלה, בקצרה ובהרחבה.`, `<ul>${dictionary}</ul>`);
-const topics = `<ul>${categories.map(category => `<li><a href="${escape(new URL(`category/${category.slug}/`, base).href)}">${escape(category.name)}</a></li>`).join('')}</ul>`;
+const topics = `<ul>${categories.filter(category => catalog.some(e => e.category === category.slug)).map(category => `<li><a href="${escape(new URL(`category/${category.slug}/`, base).href)}">${escape(category.name)}</a></li>`).join('')}</ul>`;
 await page('categories/', 'תחומי ידע', brandDescription, topics);
 await page('writing-guide/', guideTitle, guideDescription, `<p>כתבו הגדרה קצרה, הוסיפו דוגמה והפנו למקור. אפשר להתחיל מטיוטה ולהגיש אותה לבדיקה לאחר הכניסה לחשבון.</p><a href="${escape(new URL('edit?draft=1', base).href)}">כתיבת ערך חדש</a>`);
-await page('', tagline, brandDescription, topics);
+const paths = learningPaths.map(path =>
+  `<section><h3>${escape(path.question)}</h3><ol>${path.steps.map(slug => `<li>${readingLink(bySlug.get(slug))}</li>`).join('')}</ol></section>`
+).join('');
+await page('', tagline, brandDescription, `<h2 id="paths">מסלולי קריאה</h2>${paths}<h2>תחומי ידע</h2>${topics}`);
+// Open search links directly on GitHub Pages, including filters and saved lists.
+await fs.mkdir('dist/search', { recursive: true });
+await fs.writeFile('dist/search/index.html', shell
+  .replace(/<title>.*?<\/title>/, '<title>חיפוש — מיכלכלה</title><meta name="robots" content="noindex,follow" />')
+  .replace('<div id="root"></div>', `<div id="root"><noscript><a href="${escape(new URL('dictionary/?view=static', base).href)}">חיפוש במילון המושגים</a></noscript></div>`));
+
 // GitHub Pages must serve the SPA even at previously shared guide URLs.
 await fs.mkdir('dist/help/wiki-syntax', { recursive: true });
 await fs.writeFile('dist/help/wiki-syntax/index.html', shell.replace('<head>', `<head><noscript><meta http-equiv="refresh" content="0;url=${escape(new URL('writing-guide/', base).href)}"></noscript>`));

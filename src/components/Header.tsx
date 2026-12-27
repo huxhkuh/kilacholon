@@ -10,7 +10,6 @@ import { writerLinks } from "@/lib/discovery";
 import { useAuth } from "@/hooks/useAuth";
 
 const nav = [
-  { to: "/", label: "ראשי" },
   { to: "/categories", label: "תחומי ידע" },
   { to: "/dictionary", label: "מילון מושגים" },
 ];
@@ -20,11 +19,19 @@ export default function Header() {
   const { user, isEditor, isAdmin, signOut } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
-  const savedActive = location.pathname === "/search" && new URLSearchParams(location.search).get("saved") === "1";
+  const params = new URLSearchParams(location.search);
+  const searchPage = location.pathname.replace(/\/$/, "") === "/search";
+  const savedActive = searchPage && params.get("saved") === "1";
+  const calculators = !savedActive && searchPage && params.get("type") === "calculator";
+  const atHome = location.pathname === "/";
+  const paths = atHome && location.hash === "#paths";
   useEffect(() => setOpen(false), [location.key]);
 
   const navigation = <>
+    <Link to="/" className={cn("nav-link", atHome && !paths && "nav-link-active")} aria-current={atHome && !paths ? "page" : undefined}>ראשי</Link>
+    <Link to="/#paths" className={cn("nav-link nav-extra", paths && "nav-link-active")} aria-current={paths ? "location" : undefined}>מסלולי קריאה</Link>
     {nav.map(item => <NavLink key={item.to} to={item.to} end={item.to === "/"} className={({ isActive }) => cn("nav-link", isActive && "nav-link-active")}>{item.label}</NavLink>)}
+    <Link to="/search?type=calculator" className={cn("nav-link nav-extra", calculators && "nav-link-active")} aria-current={calculators ? "page" : undefined}>מחשבונים</Link>
     <Link to="/search?saved=1" className={cn("nav-link", savedActive && "nav-link-active")} aria-current={savedActive ? "page" : undefined}>שמורים</Link>
   </>;
 
@@ -35,7 +42,7 @@ export default function Header() {
           <img src={import.meta.env.BASE_URL + "coin.webp"} width="44" height="44" alt="" />
           <span>מיכלכלה<span className="brand-dot">.</span></span>
         </Link>
-        <nav aria-label="ניווט ראשי" className="hidden md:flex items-center gap-3 lg:gap-8">{navigation}</nav>
+        <nav aria-label="ניווט ראשי" className="hidden md:flex items-center gap-3 lg:gap-4 xl:gap-7">{navigation}</nav>
         <div className="flex items-center gap-1 sm:gap-2 lg:gap-3">
           <Button asChild variant="ghost" size="icon" aria-label="חיפוש במיכלכלה"><Link to="/search"><Search /></Link></Button>
           {user ? (

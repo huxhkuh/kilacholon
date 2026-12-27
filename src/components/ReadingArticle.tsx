@@ -1,20 +1,21 @@
-import { lazy, useEffect, useState, type CSSProperties } from "react";
-import { Link, useLocation } from "react-router-dom";
+import { lazy, useEffect, useRef, useState, type CSSProperties } from "react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import {
-  ArrowLeft, ArrowUpLeft, Bookmark, BookmarkCheck, ChevronDown, ChevronLeft,
-  Ellipsis, History, Pencil, Printer, Share2, ZoomIn, ZoomOut,
+  ArrowLeft, ArrowUp, ArrowUpLeft, Bookmark, BookmarkCheck, BookOpen, ChevronDown, ChevronLeft,
+  Ellipsis, History, Pencil, Printer, RotateCcw, Share2, ZoomIn, ZoomOut,
 } from "lucide-react";
 import { toast } from "sonner";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { entries as seeds, getCategory, getEntry, type Entry } from "@/data/content";
 import { useAuth } from "@/hooks/useAuth";
 import { useSavedEntries } from "@/hooks/useSavedEntries";
 import { appUrl, isSafeExternalUrl } from "@/lib/urls";
-import { readingTimeLabel, isTopicRequest } from "@/lib/entry-search";
-import { explanationParts, isStubEntry } from "@/lib/entry-search";
+import { explanationParts, isStubEntry, readingTimeLabel, isTopicRequest } from "@/lib/entry-search";
 import { subjectArt } from "@/lib/subject-art";
 import { illustrations } from "@/data/illustrations";
 import ArticleExample from "./ArticleExample";
+import { activeStep } from "@/data/paths";
+import PathContinuation from "@/components/PathContinuation";
 import CompoundArticle from "./CompoundArticle";
 import HistorySection from "@/components/wiki/HistorySection";
 import TalkSection from "@/components/wiki/TalkSection";
@@ -24,6 +25,70 @@ import coins from "@/assets/compound-coins.webp";
 import "@/compound-article.css";
 
 const CompoundCalculator = lazy(() => import("./CompoundCalculator"));
+
+const fontKey = "michlchala:reading-font:v1";
+const defaultFont = 19;
+
+function preferredFont() {
+  try {
+    const size = Number(localStorage.getItem(fontKey));
+    return [17, 19, 21, 23, 25].includes(size) ? size : defaultFont;
+  } catch { return defaultFont; }
+}
+
+// Keep scrolling independent of React renders, notably the interactive charts.
+function ReadingProgress() {
+  const progress = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const bar = progress.current;
+    const article = bar?.closest("article");
+    if (!bar || !article) return;
+    const header = document.querySelector(".site-header");
+    let frame = 0;
+    function update() {
+      frame = 0;
+      const top = header?.getBoundingClientRect().bottom ?? 0;
+      const start = article.getBoundingClientRect().top - top;
+      // Finish when the last reading section is visible, before suggestions and comments.
+      const end = article.querySelector("#faq") ?? article.querySelector("#pros-cons") ?? article.querySelector("#full");
+      const distance = (end ?? article).getBoundingClientRect().bottom - window.innerHeight - start;
+      const fraction = distance > 0 ? Math.min(1, Math.max(0, -start / distance)) : 0;
+      bar.hidden = distance <= 0;
+      bar.style.top = top + "px";
+      bar.style.transform = "scaleX(" + fraction + ")";
+      bar.setAttribute("aria-valuenow", String(Math.round(fraction * 100)));
+    }
+    const schedule = () => { if (!frame) frame = requestAnimationFrame(update); };
+    const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(schedule);
+    observer?.observe(article);
+    if (header) observer?.observe(header);
+    window.addEventListener("resize", schedule);
+    window.addEventListener("scroll", schedule, {passive: true});
+    update();
+    return () => {
+      observer?.disconnect();
+      window.removeEventListener("resize", schedule);
+      window.removeEventListener("scroll", schedule);
+      cancelAnimationFrame(frame);
+    };
+  }, []);
+  return <div ref={progress} role="progressbar" className="ci-progress" aria-label="התקדמות בקריאת הערך" aria-valuemin={0} aria-valuemax={100} aria-valuenow={0} />;
+}
+
+// Use the rendered headings so custom articles and edited articles have the same navigation.
+function readingSections(article: HTMLElement) {
+  const sections = new Map<string, string>();
+  if (article.querySelector("#example")) sections.set("example", "דוגמה");
+  for (const heading of article.querySelectorAll<HTMLElement>("#why > h2, #full h2")) {
+    const target = heading.closest<HTMLElement>("[id]");
+    if (target?.id && heading.textContent && !sections.has(target.id)) sections.set(target.id, heading.textContent);
+  }
+  if (article.querySelector(":scope > .ci-read > #pros-cons")) sections.set("pros-cons", "שימושים ומגבלות");
+  if (article.querySelector("#faq")) sections.set("faq", "שאלות ותשובות");
+  if (article.querySelector("#learning-path")) sections.set("learning-path", "המשך מסלול הקריאה");
+  if (article.querySelector("#related")) sections.set("related", "להמשך הקריאה");
+  return [...sections];
+}
 
 const nextQuestions: Record<string, string> = {
   "ribit-deribit": "איך הריבית שצברנו מתחילה לצבור ריבית בעצמה?",
@@ -58,9 +123,13 @@ function Explanation({entry, entries}: Props) {
 
 export default function ReadingArticle({entry, entries}: Props) {
   const {user} = useAuth();
-  const {hash, search} = useLocation();
+  const {hash, search, key} = useLocation();
+  const navigate = useNavigate();
+  const article = useRef<HTMLElement>(null);
+  const nextSection = useRef<string | null>(null);
+  const [sections, setSections] = useState<[string,string][]>([]);
   const {isSaved, toggleSaved} = useSavedEntries();
-  const [font, setFont] = useState(19);
+  const [font, setFont] = useState(preferredFont);
   const [history, setHistory] = useState(false);
   const [talk, setTalk] = useState(false);
   const [manualCopy, setManualCopy] = useState(false);
@@ -74,7 +143,8 @@ export default function ReadingArticle({entry, entries}: Props) {
   const saved = isSaved(slug);
   const category = getCategory(entry.category);
   const edit = "/edit/" + slug;
-  const links = entry.related.map(s => getEntry(s, entries)).filter((e): e is Entry => !!e && !isTopicRequest(e));
+  const path = activeStep(new URLSearchParams(search).get("path"), slug)?.path;
+  const links = entry.related.filter(s => !path?.steps.includes(s)).map(s => getEntry(s, entries)).filter((e): e is Entry => !!e && !isTopicRequest(e));
   const sources = entry.sources?.filter(s => isSafeExternalUrl(s.url)) ?? [];
   const date = new Date(entry.updatedAt).toLocaleDateString("he-IL");
   const authored = entry.fullDescription !== seed?.fullDescription;
@@ -86,15 +156,24 @@ export default function ReadingArticle({entry, entries}: Props) {
       try { destination = decodeURIComponent(hash.slice(1)); } catch { return; }
     }
     const target = destination && document.getElementById(destination);
-    if (!target) return;
+    if (!target || !article.current?.contains(target)) return;
     const panel = target.closest("details");
     if (panel) panel.open = true;
     const frame = requestAnimationFrame(() => {
-      (target.querySelector("summary") ?? target).focus({preventScroll: true});
+      const focus = target.matches("details") ? target.querySelector("summary") ?? target
+        : target.querySelector<HTMLElement>("h1,h2,h3") ?? target;
+      if (focus.tabIndex < 0) focus.tabIndex = -1;
+      focus.focus({preventScroll: true});
       target.scrollIntoView?.({block:"start"});
     });
     return () => cancelAnimationFrame(frame);
-  },[hash,search,slug]);
+  },[hash,search,slug,key]);
+
+  function changeFont(value: number) {
+    setFont(value);
+    try { localStorage.setItem(fontKey, String(value)); }
+    catch { /* Keep reading controls available when browser storage is blocked. */ }
+  }
 
   async function copyLink() {
     try {
@@ -104,8 +183,9 @@ export default function ReadingArticle({entry, entries}: Props) {
     } catch { setManualCopy(true); }
   }
 
-  return <article className="ci" style={{"--ci-text": font + "px"} as CSSProperties}>
-    <header className="ci-hero">
+  return <article ref={article} className="ci" style={{"--ci-text": font + "px"} as CSSProperties}>
+    {!waiting && <ReadingProgress/>}
+    <header className="ci-hero" id="article-start">
       <div className="ci-top">
         <nav aria-label="מיקום באתר">
           <Link to="/">ראשי</Link><ChevronLeft aria-hidden="true" />
@@ -118,18 +198,34 @@ export default function ReadingArticle({entry, entries}: Props) {
             {saved ? <BookmarkCheck/> : <Bookmark/>}<span>{saved?"נשמר":"שמירה"}</span>
           </button>
           <button type="button" title="העתקת קישור לערך" aria-label="העתקת קישור לערך" onClick={copyLink}><Share2/></button>
-          <DropdownMenu dir="rtl">
+          <DropdownMenu dir="rtl" onOpenChange={open => {
+            if (open && !waiting && article.current) setSections(readingSections(article.current));
+          }}>
             <DropdownMenuTrigger asChild><button type="button" title="כלי קריאה" aria-label="כלי קריאה"><Ellipsis/></button></DropdownMenuTrigger>
-            <DropdownMenuContent align="end">
-              <DropdownMenuItem onSelect={()=>setFont(x=>x+2)} disabled={font>=25}><ZoomIn/>הגדלת טקסט</DropdownMenuItem>
-              <DropdownMenuItem onSelect={()=>setFont(x=>x-2)} disabled={font<=17}><ZoomOut/>הקטנת טקסט</DropdownMenuItem>
+            <DropdownMenuContent align="end" className="ci-reading-menu" collisionPadding={12} onCloseAutoFocus={event => {
+              const id = nextSection.current;
+              if (!id) return;
+              event.preventDefault();
+              nextSection.current = null;
+              navigate({search, hash: "#" + encodeURIComponent(id)});
+            }}>
+              <DropdownMenuItem onSelect={()=>changeFont(font+2)} disabled={font>=25}><ZoomIn/>הגדלת טקסט</DropdownMenuItem>
+              <DropdownMenuItem onSelect={()=>changeFont(font-2)} disabled={font<=17}><ZoomOut/>הקטנת טקסט</DropdownMenuItem>
+              {font !== defaultFont && <DropdownMenuItem onSelect={()=>changeFont(defaultFont)}><RotateCcw/>חזרה לגודל הרגיל</DropdownMenuItem>}
               <DropdownMenuItem onSelect={()=>window.print()}><Printer/>הדפסה</DropdownMenuItem>
+              <DropdownMenuItem onSelect={()=>{nextSection.current = "sources";}}><BookOpen/>{sources.length ? "מקורות ועדכונים" : "עדכונים"}</DropdownMenuItem>
+              {sections.length > 0 && <>
+                <DropdownMenuSeparator/>
+                <DropdownMenuLabel>דילוג בערך</DropdownMenuLabel>
+                {sections.map(([id,label]) => <DropdownMenuItem key={id} onSelect={()=>{nextSection.current = id;}}>{label}</DropdownMenuItem>)}
+              </>}
             </DropdownMenuContent>
           </DropdownMenu>
         </div>
       </div>
       {manualCopy && <div className="ci-copy"><label>קישור להעתקה <input dir="ltr" readOnly onFocus={e=>e.currentTarget.select()} value={canonical}/></label>
         <button onClick={()=>setManualCopy(false)}>סגירה</button></div>}
+      <PathContinuation slug={slug} entries={entries} intro />
       <div className="ci-intro" id="summary">
         <h1 className={titleStyle}><bdi dir="rtl">{entry.title}</bdi>{!/[?!.]$/.test(entry.title) && <span aria-hidden="true">.</span>}</h1>
         <p>{!compound || entry.shortDescription !== seed?.shortDescription ? entry.shortDescription :
@@ -150,6 +246,7 @@ export default function ReadingArticle({entry, entries}: Props) {
           <summary>{item.q}<ChevronDown aria-hidden="true" /></summary><p>{item.a}</p>
         </details>)}
       </section>}
+      <PathContinuation slug={slug} entries={entries} />
       {links.length > 0 && <section id="related" className="ci-chapter ci-next">
         <h2>מה עוד תרצו להבין?</h2>
         {links.map(e=><Link to={"/entry/"+e.slug} key={e.slug}>
@@ -176,6 +273,7 @@ export default function ReadingArticle({entry, entries}: Props) {
           {talk && <TalkSection slug={slug}/>}
         </details>
       </section>
+      <Link className="ci-back-top" to={{search,hash:"#article-start"}}><ArrowUp aria-hidden="true"/>חזרה לראש הערך</Link>
     </div>
   </article>;
 }

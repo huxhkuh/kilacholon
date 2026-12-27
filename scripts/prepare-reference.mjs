@@ -1,4 +1,5 @@
 import fs from 'node:fs/promises';
+import { illustrations } from "../src/data/illustrations/index.ts";
 import { entries } from '../src/data/content.ts';
 import { normalizeSearch, readingMinutes } from '../src/lib/entry-search.ts';
 import { sourceCatalog, entryFile } from './reference-catalog.mjs';
@@ -10,18 +11,24 @@ await fs.mkdir('src/data/generated', { recursive: true });
 await fs.rm('public/reference', { recursive: true, force: true });
 await fs.mkdir('public/reference', { recursive: true });
 const index = [];
+const search = {};
 for (const entry of catalog) {
   if (!/^[a-z0-9\u0590-\u05ff-]+$/.test(entry.slug)) throw new Error('Unsafe article slug');
   const contentFile = entryFile(entry);
   await fs.writeFile(`public/reference/${contentFile}`, JSON.stringify(entry));
   if (seedSlugs.has(entry.slug)) continue;
-  // All titles, summaries, links, counts and full-text search remain available
-  // without downloading any article body. Search matches words independently.
-  const searchText = [...new Set(normalizeSearch(`${entry.fullDescription} ${entry.whyImportant} ${entry.example}`).split(' '))].join(' ');
+  // Keep the searchable body terms out of the initial JS. Versioning by the
+  // article filename prevents older text matching a newer revision.
+  search[contentFile] = [...new Set(normalizeSearch(`${entry.fullDescription} ${entry.whyImportant} ${entry.example}`).split(' '))].join(' ');
   index.push({
     ...entry, fullDescription: '', whyImportant: '', example: '', pros: [], cons: [], faq: [], sources: [],
-    contentFile, searchText, readingTime: readingMinutes(entry),
+    contentFile, readingTime: readingMinutes(entry),
   });
 }
 await fs.writeFile('src/data/generated/reference-index.json', JSON.stringify(index));
+await fs.writeFile('src/data/generated/reference-search.json', JSON.stringify(search));
 console.log(`Prepared ${catalog.length} independent articles and a complete searchable index.`);
+const calculators = catalog.filter(({ slug }) =>
+  slug === 'ribit-deribit' || typeof illustrations[slug]?.[3] === 'number'
+).map(entry => entry.slug);
+await fs.writeFile('src/data/generated/calculators.json', JSON.stringify(calculators));

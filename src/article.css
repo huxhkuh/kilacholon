@@ -129,3 +129,30 @@
   .ci p { orphans: 3; widows: 3; }
 }
 .ex-fixed { background: #f4f7fb; color: var(--ink); font-family: var(--display); }
+
+/* Reading aids. The progress line never covers article controls or intercepts clicks. */
+.ci .ci-progress {
+  position: fixed; z-index: 39; inset-inline: 0; top: 0; height: 2px;
+  background: #b45c2b; transform: scaleX(0); transform-origin: right center; pointer-events: none;
+}
+.ci ::selection { background: #f3d7bf; color: #09234b; }
+.ci .article-content a { color: #174675; font-weight: 550; text-decoration-thickness: .07em; }
+.ci .article-content a:is(:hover,:focus-visible) { color: #8d411a; text-decoration-thickness: .12em; }
+.ci .ci-back-top {
+  display: inline-flex; gap: 6px; align-items: center; margin-top: 22px;
+  min-height: 42px; font-size: 16px; font-weight: 600; color: var(--muted);
+}
+.ci .ci-back-top:is(:hover,:focus-visible) { color: var(--copper); }
+.ci .ci-back-top svg { width: 16px; height: 16px; }
+.ci :is(h1,h2,h3)[tabindex="-1"]:focus-visible { outline: 2px solid var(--copper); outline-offset: 5px; }
+/* Root scroll padding already reserves the height of the sticky header. */
+article.ci [id] { scroll-margin-block-start: 8px; }
+/* Radix renders the reading menu in a separate portal. */
+.ci-reading-menu {
+  width: min(17rem, calc(100vw - 24px)); max-height: var(--radix-dropdown-menu-content-available-height);
+  overflow-y: auto; overscroll-behavior: contain; color: #09234b;
+}
+.ci-reading-menu [role="menuitem"] { min-height: 38px; font-size: 16px; line-height: 1.4; cursor: pointer; overflow-wrap: anywhere; }
+.ci-reading-menu [role="menuitem"][data-highlighted] { background: #edf2f8; color: #09234b; }
+@media (pointer: coarse) { .ci-reading-menu [role="menuitem"] { min-height: 44px; } }
+@media print { .ci .ci-progress, .ci .ci-back-top, .ci-reading-menu { display: none; } }

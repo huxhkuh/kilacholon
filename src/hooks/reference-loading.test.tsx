@@ -4,6 +4,8 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { loadCatalog } from '@/data/catalog';
+import { includeBodyTerms } from '@/data/search-corpus';
+import corpus from '@/data/generated/reference-search.json';
 import { embeddedArticle, referenceEntries, referenceBySlug } from '@/data/reference';
 import { searchEntries, readingMinutes } from '@/lib/entry-search';
 import { usePublishedEntries } from './usePublishedEntries';
@@ -44,7 +46,7 @@ beforeEach(() => {
 });
 afterEach(() => { cleanup(); client.clear(); vi.unstubAllGlobals(); document.getElementById('entry-data')?.remove(); });
 
-it('has all 623 titles, correct reading times and full-text search before any article request', () => {
+it('has 623 titles and correct reading times immediately, with full-text parity after loading one index', () => {
   const { result } = renderHook(() => usePublishedEntries(), { wrapper });
   expect(result.current.entries).toHaveLength(623);
   expect(result.current.isLoading).toBe(false);
@@ -53,8 +55,11 @@ it('has all 623 titles, correct reading times and full-text search before any ar
     const indexed = referenceBySlug.get(source.slug)!;
     expect(readingMinutes(indexed)).toBe(readingMinutes(source));
   }
+  const searchable = includeBodyTerms(referenceEntries, corpus);
+  expect(referenceEntries.some(entry => entry.searchText)).toBe(false);
+  expect(searchable.filter(entry => entry.searchText)).toHaveLength(550);
   for (const query of ['החלופה הטובה', 'ירידת מחירים', 'שינוי בריבית', 'תכנון מרכזי', 'מיסוי הכנסות', 'מחסור', 'שכר', 'תחרות']) {
-    expect(searchEntries(referenceEntries, query).map(entry => entry.slug)).toEqual(searchEntries(catalog, query).map(entry => entry.slug));
+    expect(searchEntries(searchable, query).map(entry => entry.slug)).toEqual(searchEntries(catalog, query).map(entry => entry.slug));
   }
 });
 

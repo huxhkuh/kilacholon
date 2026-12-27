@@ -11,6 +11,8 @@ export default function Footer() {
         </div>
         <nav aria-label="תוכן האתר" className="footer-column">
           <h2>מגלים ולומדים</h2>
+          <Link to="/#paths">מסלולי קריאה</Link>
+          <Link to="/search?type=calculator">ערכים עם מחשבון</Link>
           <Link to="/categories">תחומי ידע</Link><Link to="/dictionary">מילון מושגים</Link><Link to="/search">חיפוש במיכלכלה</Link><Link to="/search?saved=1">שמורים</Link>
         </nav>
         <nav aria-label="השתתפות בקהילה" className="footer-column">

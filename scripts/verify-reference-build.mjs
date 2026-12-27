@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import { isStubEntry, isTopicRequest } from '../src/lib/entry-search.ts';
+import { learningPaths } from '../src/data/paths.ts';
 import { subjectArt } from '../src/lib/subject-art.ts';
 import { illustrations } from '../src/data/illustrations/index.ts';
 import { guideTitle, tagline } from '../src/lib/brand.ts';
@@ -57,6 +58,23 @@ const legacy = await fs.readFile('dist/help/wiki-syntax/index.html', 'utf8');
 assert(home.includes(`<title>${tagline} — מיכלכלה</title>`));
 assert(guide.includes(`<meta property="og:title" content="${guideTitle} — מיכלכלה"`));
 assert(legacy.includes('writing-guide/'));
+const search = await fs.readFile('dist/search/index.html', 'utf8');
+assert(search.includes('noindex,follow'));
+assert(home.includes('rel="preload" as="image"'));
+for (const path of learningPaths) {
+  assert(textContent(home).includes(path.question));
+  assert(verifiedImages.has(path.art + '.webp'), path.id + ': broken path illustration');
+  for (const slug of path.steps) assert(home.includes('/entry/' + slug + '/?view=static'), path.id + ': broken step');
+}
 const assets = await fs.readdir('dist/assets');
+const indexFile = assets.find(name => /^reference-search-.*\.json$/.test(name));
+assert(indexFile, 'The full-text index must load separately');
+const words = JSON.parse(await fs.readFile('dist/assets/' + indexFile, 'utf8'));
+for (const item of index) {
+  assert(!item.searchText && words[item.contentFile]?.trim(), item.slug + ': missing searchable content');
+}
+const illustrationsOnDisk = (await fs.readdir('dist/subjects')).filter(name => name.endsWith('.webp'));
+assert.deepEqual(new Set(illustrationsOnDisk), verifiedImages, 'Every article illustration must have a use');
+
 assert(!assets.some(name => /^(micro|macro|finance|household|methods)-.*\.js$/.test(name)), 'Obsolete topic chunks must not be shipped');
 console.log(`Verified ${readable.length} static readers with ${verifiedImages.size} illustrations, worked examples, complete payloads and static dictionary links.`);

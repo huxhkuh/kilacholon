@@ -1,7 +1,10 @@
-import { useDeferredValue, useMemo, useState } from "react";
+import { useSearchCorpus } from "@/hooks/useSearchCorpus";
+import SearchRetry from "@/components/SearchRetry";
+import { useDeferredValue, useMemo, useRef } from "react";
 import { Link } from "react-router-dom";
-import { ArrowLeft, CheckCircle2, Search } from "lucide-react";
+import { ArrowLeft, CheckCircle2, ChevronLeft, RotateCcw, Search, X } from "lucide-react";
 import Layout from "@/components/Layout";
+import TopicArt from "@/components/TopicArt";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
@@ -11,56 +14,113 @@ import { usePublishedEntries } from "@/hooks/usePublishedEntries";
 import { useReadEntries } from "@/hooks/useReadEntries";
 import { isStubEntry, isTopicRequest, normalizeSearch, searchEntries } from "@/lib/entry-search";
 import { entryCountLabel, explanationOptions } from "@/lib/discovery";
-import { appUrl } from '@/lib/urls';
+import { appUrl } from "@/lib/urls";
+import { useBrowseParams, useBrowseReturn } from "./useBrowseParams";
+import "./browse.css";
 
-const LETTERS = ["א", "ב", "ג", "ד", "ה", "ו", "ז", "ח", "ט", "י", "כ", "ל", "מ", "נ", "ס", "ע", "פ", "צ", "ק", "ר", "ש", "ת"];
+const LETTERS = Array.from("אבגדהוזחטיכלמנסעפצקרשת");
 const finalLetters: Record<string, string> = { ך: "כ", ם: "מ", ן: "נ", ף: "פ", ץ: "צ" };
-function firstLetter(title: string) { const letter = normalizeSearch(title)[0] ?? ""; return LETTERS.includes(letter) ? letter : finalLetters[letter] ?? "#"; }
+function firstLetter(title: string) {
+  const letter = normalizeSearch(title)[0] ?? "";
+  return LETTERS.includes(letter) ? letter : finalLetters[letter] ?? "#";
+}
 
 export default function Dictionary() {
   const { entries: published } = usePublishedEntries();
-  const entries = useMemo(() => published.filter(entry => !isTopicRequest(entry)), [published]);
+  const entries = useMemo(() => published.filter(entry => !isTopicRequest(entry))
+    .sort((a, b) => a.title.localeCompare(b.title, "he")), [published]);
   const { isRead } = useReadEntries();
   const readCount = entries.filter(entry => isRead(entry.slug)).length;
-  const [query, setQuery] = useState("");
+  const input = useRef<HTMLInputElement>(null);
+  const { params, query, type, visible, update, more, showAll, reset } = useBrowseParams(60);
+  const requestedLetter = params.get("letter") ?? "";
+  const letter = LETTERS.includes(requestedLetter) || requestedLetter === "#" ? requestedLetter : "";
   const deferredQuery = useDeferredValue(query);
-  const [letter, setLetter] = useState("all");
-  const [type, setType] = useState("all");
-  const [visible, setVisible] = useState(60);
-  const matching = useMemo(() => searchEntries(entries, deferredQuery)
-    .filter(entry => type === "all" || (type === "stub" ? isStubEntry(entry) : !isStubEntry(entry)))
-    .sort((a, b) => a.title.localeCompare(b.title, "he")), [entries, deferredQuery, type]);
+  const { entries: searchable, pending, failed, retry, warm } = useSearchCorpus(entries, query);
+  const busy = pending || query !== deferredQuery;
+  const rememberLink = useBrowseReturn(busy);
+  const matching = useMemo(() => searchEntries(searchable, deferredQuery)
+    .filter(entry => !type || (type === "stub") === isStubEntry(entry)), [searchable, deferredQuery, type]);
   const available = new Set(matching.map(entry => firstLetter(entry.title)));
-  const filtered = matching.filter(entry => letter === "all" || firstLetter(entry.title) === letter);
+  const filtered = letter ? matching.filter(entry => firstLetter(entry.title) === letter) : matching;
+  // Keep ranked matches together when searching, so an exact title is always first.
+  const ranked = !!normalizeSearch(deferredQuery);
   const grouped = new Map<string, Entry[]>();
-  filtered.slice(0, visible).forEach(entry => { const key = firstLetter(entry.title); grouped.set(key, [...(grouped.get(key) ?? []), entry]); });
-
-  return <Layout><div className="container page-space">
-    <div className="page-heading"><h1>מילים קטנות. הבנה גדולה.</h1><p>מילון המושגים של מיכלכלה, מסודר מא׳ ועד ת׳.</p></div>
+  for (const entry of filtered.slice(0, visible)) {
+    const key = ranked ? "results" : firstLetter(entry.title);
+    if (!grouped.has(key)) grouped.set(key, []);
+    grouped.get(key)!.push(entry);
+  }
+  const letters = available.has("#") || letter === "#" ? [...LETTERS, "#"] : LETTERS;
+  return <Layout><div onClickCapture={rememberLink} className="container browse browse-dictionary">
+    <nav className="browse-crumbs" aria-label="מיקום באתר">
+      <Link to="/">ראשי</Link><ChevronLeft aria-hidden="true" /><span aria-current="page">מילון מושגים</span>
+    </nav>
+    <header className="browse-title">
+      <div><h1>מילון מושגים<span className="brand-dot" aria-hidden="true">.</span></h1>
+        <p>חפשו מילה או בחרו אות כדי לדפדף במילון.</p>
+      </div>
+      <TopicArt art="books" eager />
+    </header>
     <div className="dictionary-toolbar">
-      <div className="search-field"><Search aria-hidden="true" /><label htmlFor="dictionary-search" className="sr-only">חיפוש במילון המושגים</label><Input id="dictionary-search" type="search" placeholder="איזה מושג מסקרן אתכם?" value={query} onChange={event => { setQuery(event.target.value); setLetter("all"); setVisible(60); }} /></div>
-      <ToggleGroup type="single" variant="outline" value={type} onValueChange={value => { if (value) { setType(value); setLetter("all"); setVisible(60); } }} aria-label="סוג ההסבר" dir="rtl">
+      <div className="search-field">
+        <Search aria-hidden="true" /><label htmlFor="dictionary-search" className="sr-only">חיפוש במילון המושגים</label>
+        <Input ref={input} id="dictionary-search" type="search" onFocus={warm} placeholder="איזה מושג מסקרן אתכם?"
+          value={query} onChange={event => update({ q: event.target.value, letter: "" })} />
+        {query && <Button size="icon" variant="ghost" aria-label="ניקוי החיפוש"
+          onClick={() => { update({ q: "" }); input.current?.focus(); }}><X /></Button>}
+      </div>
+      <ToggleGroup type="single" value={type || "all"} onValueChange={value => {
+        if (value) update({ type: value === "all" ? "" : value });
+      }} aria-label="סוג ההסבר" dir="rtl">
         {explanationOptions.map(option => <ToggleGroupItem key={option.value} value={option.value}>{option.label}</ToggleGroupItem>)}
       </ToggleGroup>
     </div>
     <nav className="alphabet-nav" aria-label="סינון לפי אות ראשונה">
-      <button type="button" className={letter === "all" ? "selected" : undefined} aria-pressed={letter === "all"} onClick={() => { setLetter("all"); setVisible(60); }}>הכול</button>
-      {[...LETTERS, ...(available.has("#") ? ["#"] : [])].map(item => <button key={item} type="button" disabled={!available.has(item)} aria-label={item === "#" ? "אותיות לועזיות ומספרים" : `ערכים באות ${item}`} aria-pressed={letter === item} className={letter === item ? "selected" : undefined} onClick={() => { setLetter(item); setVisible(60); }}>{item}</button>)}
+      <button type="button" className={!letter ? "selected" : ""} aria-pressed={!letter}
+        onClick={() => update({ letter: "" })}>הכול</button>
+      {letters.map(item => <button key={item} type="button" disabled={!available.has(item) && letter !== item}
+        aria-label={item === "#" ? "אותיות לועזיות ומספרים" : `ערכים באות ${item}`}
+        aria-pressed={letter === item} className={letter === item ? "selected" : ""}
+        onClick={() => update({ letter: item === letter ? "" : item })}>{item}</button>)}
     </nav>
-    <div className="results-summary"><p role="status">{entryCountLabel(filtered.length)}{letter !== "all" ? ` באות ${letter}` : " במילון"}</p>{readCount > 0 && <span>קראתם {entryCountLabel(readCount)} בדפדפן הזה</span>}</div>
-    <div className="dictionary-list">
-      {[...grouped].map(([initial, list]) => <section key={initial} className="dictionary-group" aria-labelledby={`letter-${initial}`}>
-        <h2 id={`letter-${initial}`} className="dictionary-letter">{initial}</h2>
-        <div className="min-w-0">{list.map(entry => <Link key={entry.slug} to={`/entry/${entry.slug}`} className="dictionary-entry group">
-          <div className="min-w-0"><div className="flex flex-wrap gap-2 items-center"><h3 className="font-display text-2xl font-bold group-hover:text-primary">{entry.title}</h3>{isStubEntry(entry) && <Badge variant="secondary">בקצרה</Badge>}{isRead(entry.slug) && <CheckCircle2 className="size-4 text-muted-foreground" aria-label="נקרא" />}</div><p className="text-muted-foreground leading-relaxed mt-1 line-clamp-2">{entry.shortDescription}</p></div>
-          <span className="dictionary-category">{getCategory(entry.category)?.name}</span><ArrowLeft className="size-4 shrink-0 text-primary" aria-hidden="true" />
+    <div className="results-summary">
+      <p role="status">{busy ? "מחפשים…" : <>{entryCountLabel(filtered.length)}{letter === "#" ? " באותיות לועזיות ובמספרים" : letter ? ` באות ${letter}` : ranked ? " בחיפוש" : " במילון"}</>}</p>
+      {(query || type || letter) && <button className="browse-reset" onClick={reset}><RotateCcw />איפוס</button>}
+      {readCount > 0 && <span>קראתם {entryCountLabel(readCount)} בדפדפן הזה</span>}
+    </div>
+    {failed && <SearchRetry retry={retry} />}
+    <div className="dictionary-list" aria-busy={busy}>
+      {[...grouped].map(([initial, list]) => <section key={initial} className={ranked ? "" : "dictionary-group"} aria-labelledby={`letter-${initial}`}>
+        <h2 id={`letter-${initial}`} className={ranked ? "sr-only" : "dictionary-letter"}>{ranked ? "תוצאות החיפוש" : initial}</h2>
+        <div className="min-w-0">{list.map(entry => <Link key={entry.slug} to={`/entry/${entry.slug}`} className="dictionary-entry">
+          <div className="min-w-0">
+            <div className="flex flex-wrap gap-2 items-center">
+              <h3>{entry.title}</h3>
+              {isStubEntry(entry) && <Badge variant="secondary">בקצרה</Badge>}
+              {isRead(entry.slug) && <CheckCircle2 className="size-4 text-muted-foreground" aria-label="נקרא" />}
+            </div>
+            <p className="line-clamp-2">{entry.shortDescription}</p>
+          </div>
+          <span className="dictionary-category">{getCategory(entry.category)?.name}</span>
+          <ArrowLeft className="size-4 shrink-0 text-primary" aria-hidden="true" />
         </Link>)}</div>
       </section>)}
     </div>
-    {!filtered.length && <div className="empty-state"><h2>המושג שחיפשתם עדיין לא נמצא</h2><p>נסו לכתוב אחרת או הציעו נושא לכתיבה.</p><Button asChild variant="outline"><Link to="/edit?draft=1&topic=1">הצעת נושא לכתיבה</Link></Button></div>}
-    <div className="load-more">{visible < filtered.length && <p>מוצגים {visible} מתוך {filtered.length} ערכים</p>}{visible < filtered.length && <div className="flex flex-wrap justify-center gap-3">
-      <Button size="lg" variant="outline" onClick={() => setVisible(count => count + 60)}>הצגת ערכים נוספים</Button>
-      <Button size="lg" onClick={() => setVisible(filtered.length)}>הצגת כל {filtered.length} הערכים</Button>
-    </div>}<a className="text-link" href={`${appUrl('/dictionary/')}?view=static`}>גרסת קריאה פשוטה</a></div>
+    {!busy && !failed && !filtered.length && <div className="empty-state">
+      <h2>לא נמצאו ערכים מתאימים</h2><p>נסו כתיב אחר או הסירו את הסינונים.</p>
+      <Button variant="outline" onClick={reset}>איפוס החיפוש</Button>
+      <Link className="text-link" to="/edit?draft=1&topic=1">הצעת נושא לכתיבה <ArrowLeft /></Link>
+    </div>}
+    <div className="load-more">
+      {visible < filtered.length && <>
+        <p>מוצגים {visible} מתוך {filtered.length} ערכים</p>
+        <div className="flex flex-wrap justify-center gap-3">
+          <Button size="lg" variant="outline" onClick={more}>הצגת ערכים נוספים</Button>
+          <Button size="lg" onClick={showAll}>הצגת כל {filtered.length} הערכים</Button>
+        </div>
+      </>}
+      <a className="text-link" href={`${appUrl('/dictionary/')}?view=static`}>גרסת קריאה פשוטה</a>
+    </div>
   </div></Layout>;
 }

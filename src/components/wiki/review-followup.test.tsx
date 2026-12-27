@@ -41,13 +41,18 @@ afterEach(cleanup);
 
 it('renders three discovery cards with no featured duplicates for the bundled catalog', () => {
   mount(<Index />);
-  const discovery = screen.getByRole('heading', { name: 'עוד משהו לגלות' }).closest('section')!;
-  const featured = screen.getByRole('heading', { name: 'מושגים שכדאי להכיר' }).closest('section')!;
-  const links = within(discovery).getAllByRole('link').map(link => link.getAttribute('href'));
+  const shelf = screen.getByRole('heading', { name: 'עוד משהו לגלות' }).closest('section')!;
+  const cards = () => within(shelf).getAllByRole('article').map(card =>
+    within(card).getByRole('link').getAttribute('href'));
+  const featured = cards();
+  expect(new Set(featured).size).toBe(3);
+  fireEvent.click(within(shelf).getByRole('button', { name: 'עודכנו לאחרונה' }));
+  const links = cards();
   expect(links).toHaveLength(3);
   expect(new Set(links).size).toBe(3);
-  const featuredLinks = within(featured).getAllByRole('link').map(link => link.getAttribute('href'));
-  expect(links.every(link => !featuredLinks.includes(link))).toBe(true);
+  expect(links.every(link => !featured.includes(link))).toBe(true);
+  fireEvent.click(within(shelf).getByRole('button', { name: 'מומלצים' }));
+  expect(cards()).toEqual(featured);
 });
 
 it('reaches comment 101 despite equal timestamps and deletion of the previous page boundary', async () => {
