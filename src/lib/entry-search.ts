@@ -33,7 +33,7 @@ export function isTopicRequest(entry: Entry) {
 /** Keep editorial prompts below the reading material in both reading views. */
 export function explanationParts(entry: Entry) {
   const body = entry.fullDescription;
-  const start = isStubEntry(entry) ? body.search(/^## (?:נושאים להרחבת הערך|שאלות להרחבה)\s*$/m) : -1;
+  const start = isStubEntry(entry) ? body.search(/^## (?:נושאים להרחבת הערך|שאלות להרחבה|כיווני הרחבה)\s*$/m) : -1;
   return start > 0
     ? { explanation: body.slice(0, start), questions: body.slice(start) }
     : { explanation: body, questions: "" };

@@ -1,12 +1,17 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import { isStubEntry, isTopicRequest } from '../src/lib/entry-search.ts';
+import { subjectArt } from '../src/lib/subject-art.ts';
+import { illustrations } from '../src/data/illustrations/index.ts';
 import { guideTitle, tagline } from '../src/lib/brand.ts';
 import { sourceCatalog, entryFile } from './reference-catalog.mjs';
 
 const catalog = await sourceCatalog();
 const readable = catalog.filter(entry => !isTopicRequest(entry));
 const index = JSON.parse(await fs.readFile('src/data/generated/reference-index.json', 'utf8'));
+const verifiedImages = new Set();
+const textContent = markup => markup.replace(/<[^>]*>/g, '').replace(/&quot;/g, '"').replace(/&#39;/g, "'")
+  .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
 for (const entry of catalog) {
   const file = entryFile(entry);
   const payload = JSON.parse(await fs.readFile(`dist/reference/${file}`, 'utf8'));
@@ -16,9 +21,29 @@ for (const entry of catalog) {
   const embedded = html.match(/<script type="application\/json" id="entry-data">([^]*?)<\/script>/)?.[1];
   assert(embedded, `${entry.slug}: missing direct-link content`);
   assert.deepEqual(JSON.parse(embedded), { contentFile: file, entry }, `${entry.slug}: bootstrap mismatch`);
-  assert(html.includes('data-static-reference'), `${entry.slug}: static reading missing`);
+  const reader = html.match(/<main data-static-reference class="static-reader"[^>]*>([^]*?)<\/main>/)?.[1];
+  assert(reader, `${entry.slug}: static reading missing`);
+  assert.equal(textContent(reader.match(/<h1[^>]*>(.*?)<\/h1>/)?.[1] ?? ''), entry.title, `${entry.slug}: static title missing`);
+  const summary = reader.match(/<div id="summary">[^]*?<p>([^]*?)<\/p>/)?.[1] ?? '';
+  assert.equal(textContent(summary), entry.shortDescription, `${entry.slug}: static summary mismatch`);
+  const example = reader.match(/<section id="example"><h2>([^]*?)<\/h2><p>([^]*?)<\/p>/);
+  assert(example, `${entry.slug}: static example missing`);
+  const question = entry.slug === 'ribit-deribit' ? 'כמה כסף יצטבר?' : illustrations[entry.slug]?.[0];
+  assert.equal(textContent(example[1]), question, `${entry.slug}: example question mismatch`);
+  assert.equal(textContent(example[2]), entry.example, `${entry.slug}: static example mismatch`);
+  const explanation = reader.match(/<section id="full"[^>]*>([^]*?)<\/section>/)?.[1] ?? '';
+  assert.match(explanation, /<p>[^]+?<\/p>/, `${entry.slug}: static explanation missing`);
+  assert.match(reader, /<section id="related"><h2>[^<]+<\/h2><ul><li><a href="[^"]+\/entry\/[^"]+\/\?view=static"/, `${entry.slug}: related link missing`);
+  assert(!/\[\[|## |נושאים להרחבת הערך|שאלות להרחבה/.test(reader), `${entry.slug}: editorial material in reading view`);
+  const art = `${subjectArt(entry)}.webp`;
+  assert(reader.includes(`/subjects/${art}"`), `${entry.slug}: static image missing`);
+  if (!verifiedImages.has(art)) {
+    const fileData = await fs.readFile(`dist/subjects/${art}`);
+    assert.equal(fileData.toString('ascii', 8, 12), 'WEBP', `${art}: invalid subject illustration`);
+    verifiedImages.add(art);
+  }
   assert(!entry.shortDescription.includes('קצרמר'), `${entry.slug}: legacy label in summary`);
-  if (isStubEntry(entry)) assert(html.includes('<h2>הערך בקצרה</h2>'));
+  if (isStubEntry(entry)) assert(reader.includes('<h2>הערך בקצרה</h2>'));
   const metadata = index.find(item => item.slug === entry.slug);
   if (metadata) assert.equal(metadata.contentFile, file);
 }
@@ -34,4 +59,4 @@ assert(guide.includes(`<meta property="og:title" content="${guideTitle} — מי
 assert(legacy.includes('writing-guide/'));
 const assets = await fs.readdir('dist/assets');
 assert(!assets.some(name => /^(micro|macro|finance|household|methods)-.*\.js$/.test(name)), 'Obsolete topic chunks must not be shipped');
-console.log(`Verified ${catalog.length} complete article payloads, embedded articles and static dictionary links; no topic chunks.`);
+console.log(`Verified ${readable.length} static readers with ${verifiedImages.size} illustrations, worked examples, complete payloads and static dictionary links.`);
