@@ -1,6 +1,6 @@
 import { Link, Navigate, useLocation, useParams } from "react-router-dom";
 import { ArrowRight, Lightbulb, History, Pencil, Bookmark, BookmarkCheck, Printer, Share2, ChevronDown } from "lucide-react";
-import { useEffect, useState } from "react";
+import { lazy, useEffect, useState } from "react";
 import Layout from "@/components/Layout";
 import EntryCard from "@/components/EntryCard";
 import Infobox from "@/components/wiki/Infobox";
@@ -17,6 +17,8 @@ import "@/article.css";
 import { usePublishedEntries } from "@/hooks/usePublishedEntries";
 import { useReadEntries } from "@/hooks/useReadEntries";
 import { explanationParts, isTopicRequest, isStubEntry, readingTimeLabel, resolveEntry } from "@/lib/entry-search";
+
+const CompoundArticle = lazy(() => import("@/components/CompoundArticle"));
 
 export default function EntryPage() {
   const { slug = "" } = useParams();
@@ -66,6 +68,9 @@ export default function EntryPage() {
     );
   }
 
+  if (entry.slug === "ribit-deribit" && !isTopicRequest(entry)) {
+    return <Layout><CompoundArticle entry={entry} entries={entries} /></Layout>;
+  }
   return <Layout><ReadingPage key={slug} entry={entry} entries={entries} /></Layout>;
 }
 
