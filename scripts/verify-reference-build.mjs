@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import { isStubEntry, isTopicRequest } from '../src/lib/entry-search.ts';
@@ -11,6 +12,7 @@ const catalog = await sourceCatalog();
 const readable = catalog.filter(entry => !isTopicRequest(entry));
 const index = JSON.parse(await fs.readFile('src/data/generated/reference-index.json', 'utf8'));
 const verifiedImages = new Set();
+const imageHashes = new Map();
 const textContent = markup => markup.replace(/<[^>]*>/g, '').replace(/&quot;/g, '"').replace(/&#39;/g, "'")
   .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
 for (const entry of catalog) {
@@ -38,11 +40,13 @@ for (const entry of catalog) {
   assert(!/\[\[|## |נושאים להרחבת הערך|שאלות להרחבה/.test(reader), `${entry.slug}: editorial material in reading view`);
   const art = `${subjectArt(entry)}.webp`;
   assert(reader.includes(`/subjects/${art}"`), `${entry.slug}: static image missing`);
-  if (!verifiedImages.has(art)) {
-    const fileData = await fs.readFile(`dist/subjects/${art}`);
-    assert.equal(fileData.toString('ascii', 8, 12), 'WEBP', `${art}: invalid subject illustration`);
-    verifiedImages.add(art);
-  }
+  assert(!verifiedImages.has(art), `${entry.slug}: reused illustration ${art}`);
+  const fileData = await fs.readFile(`dist/subjects/${art}`);
+  assert.equal(fileData.toString('ascii', 8, 12), 'WEBP', `${art}: invalid subject illustration`);
+  const hash = createHash('sha256').update(fileData).digest('hex');
+  assert(!imageHashes.has(hash), `${art} duplicates ${imageHashes.get(hash)}`);
+  imageHashes.set(hash, art);
+  verifiedImages.add(art);
   assert(!entry.shortDescription.includes('קצרמר'), `${entry.slug}: legacy label in summary`);
   if (isStubEntry(entry)) assert(reader.includes('<h2>הערך בקצרה</h2>'));
   const metadata = index.find(item => item.slug === entry.slug);
@@ -73,6 +77,7 @@ const words = JSON.parse(await fs.readFile('dist/assets/' + indexFile, 'utf8'));
 for (const item of index) {
   assert(!item.searchText && words[item.contentFile]?.trim(), item.slug + ': missing searchable content');
 }
+assert.equal(verifiedImages.size, readable.length, 'Every reader must have its own illustration');
 const illustrationsOnDisk = (await fs.readdir('dist/subjects')).filter(name => name.endsWith('.webp'));
 assert.deepEqual(new Set(illustrationsOnDisk), verifiedImages, 'Every article illustration must have a use');
 

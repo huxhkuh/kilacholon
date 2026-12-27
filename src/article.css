@@ -16,6 +16,9 @@
 .ci-uses ul { list-style: disc; padding-inline-start: 1.25em; }
 .ci-uses li+li { margin-top: .45em; }
 .ci-uses li::marker { color: var(--copper); }
+.ci .ci-next a { gap: clamp(10px, 2vw, 18px); }
+.ci-next a span { min-width: 0; flex: 1; overflow-wrap: anywhere; }
+.ci-next .subject-image { flex: none; width: clamp(62px, 12vw, 94px); aspect-ratio: 3 / 2; object-fit: contain; }
 .ci-next small { color: var(--muted); font: 500 .82em/1.4 Assistant,sans-serif; display: block; margin-bottom: 3px; }
 .ci .ci-sources > a { display: flex; width: fit-content; }
 .ci-disclaimer { font-size: 15px; line-height: 1.55; margin-block: 10px 18px; }

@@ -30,7 +30,7 @@ export function useBrowseReturn(busy = false) {
   };
 }
 
-type Filters = Partial<Record<"q" | "letter" | "type" | "level", string>>;
+type Filters = Partial<Record<"q" | "letter" | "type" | "level" | "category", string>>;
 
 /** Keep the current result set and the number of expanded pages in the URL. */
 export function useBrowseParams(size: number) {
@@ -60,7 +60,7 @@ export function useBrowseParams(size: number) {
 
   return {
     params, query, type, visible, update,
-    reset: () => update({ q: "", type: "", level: "", letter: "" }),
+    reset: () => update({ q: "", type: "", level: "", letter: "", category: "" }),
     more: () => expand(String(pages + 1)),
     showAll: () => expand("all"),
   };

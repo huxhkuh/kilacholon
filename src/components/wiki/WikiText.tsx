@@ -1,7 +1,7 @@
 import React from "react";
 import { isTopicRequest, resolveEntry } from "@/lib/entry-search";
-import { Link } from "react-router-dom";
 import { entries } from "@/data/content";
+import { ReferenceLink, ReferencePreviews } from "./ReferencePreview";
 
 /**
  * MediaWiki-style + lightweight markdown renderer.
@@ -32,11 +32,12 @@ import { entries } from "@/data/content";
  * keep rendering correctly.
  */
 
-type Props = { text: string; className?: string; knownEntries?: typeof entries };
+type Props = { text: string; className?: string; knownEntries?: typeof entries; previewLinks?: boolean };
 
-export default function WikiText({ text, className, knownEntries = entries }: Props) {
+export default function WikiText({ text, className, knownEntries = entries, previewLinks = false }: Props) {
   const blocks = parseBlocks(text || "");
-  return <div className={className}>{blocks.map((b, i) => renderBlock(b, i, knownEntries))}</div>;
+  const body = <div className={className}>{blocks.map((b, i) => renderBlock(b, i, knownEntries))}</div>;
+  return previewLinks ? <ReferencePreviews entries={knownEntries}>{body}</ReferencePreviews> : body;
 }
 
 // ---------------- Block model ----------------
@@ -335,17 +336,17 @@ function renderInline(text: string, knownEntries: typeof entries): React.ReactNo
     const finalLabel = (label?.trim() || entry?.title || displaySlug.replace(/[-_]/g, " ")) + suffix;
     if (!entry || isTopicRequest(entry)) return <>{finalLabel}</>;
     return (
-      <Link to={`/entry/${encodeURIComponent(entry.slug)}${anchor ? `#${anchorize(anchor)}` : ""}`}
+      <ReferenceLink entry={entry} to={`/entry/${encodeURIComponent(entry.slug)}${anchor ? `#${anchorize(anchor)}` : ""}`}
         className="text-primary underline decoration-gold/70 underline-offset-4 hover:decoration-primary">
         {finalLabel}
-      </Link>
+      </ReferenceLink>
     );
   });
 
   // Markdown links are parsed before bare URLs; only safe protocols/internal paths.
   replace(/\[([^\]\n]+)\]\(([^\s)]+)\)/g, m => {
     const href = m[2];
-    if (/^\/(?!\/)/.test(href) && !href.includes("\\")) return <Link to={href}>{m[1]}</Link>;
+    if (/^\/(?!\/)/.test(href) && !href.includes("\\")) return <ReferenceLink to={href}>{m[1]}</ReferenceLink>;
     if (!/^https?:\/\//i.test(href)) return <>{m[1]}</>;
     return <a href={href} target="_blank" rel="noopener noreferrer" className="text-primary underline underline-offset-4">{m[1]}</a>;
   });
@@ -531,7 +532,7 @@ function renderTemplate(name: string, args: string[], knownEntries: typeof entri
 function renderInlineLink(target: string, knownEntries: typeof entries): React.ReactNode {
   const entry = resolveEntry(knownEntries, target);
   if (!entry || isTopicRequest(entry)) return <>{entry?.title || target}</>;
-  return <Link to={`/entry/${encodeURIComponent(entry.slug)}`} className="text-primary underline decoration-gold/70 underline-offset-4 hover:decoration-primary">
+  return <ReferenceLink entry={entry} to={`/entry/${encodeURIComponent(entry.slug)}`} className="text-primary underline decoration-gold/70 underline-offset-4 hover:decoration-primary">
     {entry.title}
-  </Link>;
+  </ReferenceLink>;
 }

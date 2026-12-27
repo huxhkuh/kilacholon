@@ -176,6 +176,8 @@
   .hero-suggestions { display: flex; flex-wrap: wrap; gap: .35rem 1.35rem; margin-top: .85rem; font-weight: 600; }
   .hero-suggestions a { text-decoration: underline; text-underline-offset: 4px; text-decoration-color: #a05b38; }
   .hero-suggestions a:hover { color: #103d82; }
+  .hero-suggestions a.hero-gallery { display: inline-flex; align-items: center; gap: .38rem; font-weight: 700; }
+  .hero-gallery svg { color: #9a4f2e; }
   .category-index { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 1rem; }
   .category-index-item { display: grid; justify-items: center; align-content: start; text-align: center; gap: .45rem; padding: .75rem 0; border-radius: .75rem; }
   .category-index-item h3 { color: hsl(var(--primary)); font-size: 1.18rem; font-weight: 600; }

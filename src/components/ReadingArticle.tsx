@@ -21,7 +21,7 @@ import HistorySection from "@/components/wiki/HistorySection";
 import TalkSection from "@/components/wiki/TalkSection";
 import WikiText from "@/components/wiki/WikiText";
 import "@/article.css";
-import coins from "@/assets/compound-coins.webp";
+import TopicArt from "./TopicArt";
 import "@/compound-article.css";
 
 const CompoundCalculator = lazy(() => import("./CompoundCalculator"));
@@ -111,7 +111,7 @@ function Explanation({entry, entries}: Props) {
     </section>}
     <section id="full" className="ci-chapter" aria-label="הסבר">
       {!titled && <h2>{entry.category === "people" ? "הרקע והרעיונות" : "איך זה עובד?"}</h2>}
-      <WikiText knownEntries={entries} text={explanation} className="article-content" />
+      <WikiText previewLinks knownEntries={entries} text={explanation} className="article-content" />
     </section>
     {(entry.pros.length > 0 || entry.cons.length > 0) && <section className="ci-chapter ci-uses" id="pros-cons" aria-label="שימושים ומגבלות">
       {[["מה אפשר ללמוד מזה?", entry.pros], ["מה חשוב להביא בחשבון?", entry.cons]].map(([title, items]: [string,string[]]) =>
@@ -230,8 +230,8 @@ export default function ReadingArticle({entry, entries}: Props) {
         <h1 className={titleStyle}><bdi dir="rtl">{entry.title}</bdi>{!/[?!.]$/.test(entry.title) && <span aria-hidden="true">.</span>}</h1>
         <p>{!compound || entry.shortDescription !== seed?.shortDescription ? entry.shortDescription :
           <>הריבית שקיבלתם מצטרפת לחיסכון. בפעם הבאה תקבלו ריבית גם על הכסף שהפקדתם וגם על <strong>הריבית שכבר צברתם.</strong></>}</p>
-        {compound ? <img src={coins} width="720" height="369" alt="" />
-          : <img className="ci-subject" src={import.meta.env.BASE_URL + "subjects/" + subjectArt(entry) + ".webp"} width="512" height="341" alt="" />}
+        <img className={compound ? undefined : "ci-subject"} src={import.meta.env.BASE_URL + "subjects/" + subjectArt(entry) + ".webp"}
+          width={compound ? 720 : 512} height={compound ? 369 : 341} alt="" />
       </div>
     </header>
 
@@ -250,7 +250,8 @@ export default function ReadingArticle({entry, entries}: Props) {
       {links.length > 0 && <section id="related" className="ci-chapter ci-next">
         <h2>מה עוד תרצו להבין?</h2>
         {links.map(e=><Link to={"/entry/"+e.slug} key={e.slug}>
-          <span>{!compound && <small>{e.title}</small>}{nextQuestions[e.slug] ?? illustrations[e.slug]?.[0] ?? e.title}</span><ArrowLeft aria-hidden="true"/>
+          <TopicArt entry={e} />
+          <span>{!compound && (nextQuestions[e.slug] || illustrations[e.slug]?.[0]) && <small>{e.title}</small>}{nextQuestions[e.slug] ?? illustrations[e.slug]?.[0] ?? e.title}</span><ArrowLeft aria-hidden="true"/>
         </Link>)}
       </section>}
       <section className="ci-sources" id="sources">

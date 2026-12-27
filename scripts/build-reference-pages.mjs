@@ -115,7 +115,7 @@ function staticReader(entry, body, image) {
       <header>
         <h1${/[?!.]$/.test(entry.title) ? '' : ' class="dot"'}>${escape(entry.title)}</h1>
         <div id="summary">${isStubEntry(entry) ? '<h2>הערך בקצרה</h2>' : ''}<p>${inline(entry.shortDescription)}</p></div>
-        <img src="${escape(image.pathname)}" width="512" height="341" alt="">
+        <img src="${escape(image.pathname)}" width="${entry.slug === "ribit-deribit" ? 720 : 512}" height="${entry.slug === "ribit-deribit" ? 369 : 341}" alt="">
       </header>
       ${body}
     </article>

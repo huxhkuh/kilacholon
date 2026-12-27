@@ -59,9 +59,9 @@ it("lists exactly the readers that have interactive numeric controls", () => {
   ));
 });
 
-it("uses every subject and gives community entries a category fallback", () => {
+it("assigns one distinct illustration per reader and gives community entries a category fallback", () => {
   const art = new Set(referenceEntries.map(subjectArt));
-  expect(art.size).toBeGreaterThanOrEqual(88);
+  expect(art.size).toBe(referenceEntries.length);
   expect(subjectArt({slug: "new-topic", category: "business"})).toBe(categoryArt("business"));
   expect(categoryArt("constructor")).toBe("study");
 });

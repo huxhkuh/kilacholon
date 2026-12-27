@@ -1,6 +1,6 @@
 import { Link, useNavigate } from "react-router-dom";
 import { useMemo, useState } from "react";
-import { ArrowLeft, Shuffle } from "lucide-react";
+import { ArrowLeft, LayoutGrid, Shuffle } from "lucide-react";
 import Layout from "@/components/Layout";
 import { Button } from "@/components/ui/button";
 import EntryCard from "@/components/EntryCard";
@@ -48,6 +48,7 @@ export default function Index() {
               <Link to="/entry/inflatzia">אינפלציה</Link>
               <Link to="/entry/ribit-deribit">ריבית דריבית</Link>
               <Link to="/entry/keren-sal">קרן סל</Link>
+              <Link to="/dictionary?view=gallery" className="hero-gallery"><LayoutGrid size={16} aria-hidden="true" />המילון המאויר</Link>
             </div>
           </div>
         </div>

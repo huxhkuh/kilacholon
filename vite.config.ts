@@ -17,6 +17,9 @@ export default defineConfig({
     rollupOptions: {
       output: {
         manualChunks(id) {
+          // Keep the catalogue and editorial copy cacheable across UI releases.
+          if (id.endsWith("/data/generated/reference-index.json")) return "reference-catalog";
+          if (/\/src\/data\/(?:content|seed-enhancements|stub-enhancements)\.ts$/.test(id)) return "reader-content";
           if (/\/node_modules\/(?:@supabase|@tanstack)\//.test(id)) return 'data-vendor';
           if (/\/node_modules\/(?:react|react-dom|react-router|react-router-dom|scheduler)\//.test(id)) return 'app-vendor';
         },

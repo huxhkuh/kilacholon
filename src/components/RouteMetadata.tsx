@@ -25,6 +25,7 @@ export default function RouteMetadata() {
       const title = route === '/search' && filters.get('saved') === '1' ? 'השמורים שלי'
         : route === '/search' && filters.get('type') === 'topics' ? 'נושאים שממתינים לכתיבה'
         : route === '/search' && filters.get('type') === 'calculator' ? 'ערכים עם מחשבון'
+        : route === '/dictionary' && filters.get('view') === 'gallery' ? 'המילון המאויר'
         : category?.name ?? titles[route];
       if (title) document.title = `${title} — מיכלכלה`;
       const description = category?.description ?? (route === '/writing-guide' ? guideDescription : brandDescription);
