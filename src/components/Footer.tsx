@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import { writerLinks } from "@/lib/discovery";
 
 export default function Footer() {
   return (
@@ -6,15 +7,16 @@ export default function Footer() {
       <div className="container grid gap-10 sm:grid-cols-2 lg:grid-cols-[1.5fr_1fr_1fr_1.25fr] py-12">
         <div>
           <Link to="/" className="brand mb-3"><img src={import.meta.env.BASE_URL + "coin.webp"} width="44" height="44" alt="" /><span>מיכלכלה<span className="brand-dot">.</span></span></Link>
-          <p className="text-muted-foreground leading-relaxed max-w-xs">אנציקלופדיה שיתופית לכלכלה ושוק ההון. מבינים, מקשרים וכותבים יחד.</p>
+          <p className="text-muted-foreground leading-relaxed max-w-xs">מקום פשוט להבין כסף.</p>
         </div>
         <nav aria-label="תוכן האתר" className="footer-column">
           <h2>מגלים ולומדים</h2>
-          <Link to="/categories">תחומי הידע</Link><Link to="/dictionary">מילון מושגים</Link><Link to="/search">חיפוש ערכים</Link><Link to="/search?saved=1">רשימת הקריאה שלי</Link>
+          <Link to="/categories">תחומי ידע</Link><Link to="/dictionary">מילון מושגים</Link><Link to="/search">חיפוש במיכלכלה</Link><Link to="/search?saved=1">שמורים</Link>
         </nav>
         <nav aria-label="השתתפות בקהילה" className="footer-column">
           <h2>כותבים יחד</h2>
-          <Link to="/edit?draft=1">הצעת ערך חדש</Link><Link to="/search?type=stub">קצרמרים להרחבה</Link><Link to="/help/wiki-syntax">מדריך לכותבים</Link><Link to="/auth">כניסה / הרשמה</Link>
+          {writerLinks.map(item => <Link key={item.to} to={item.to}>{item.label}</Link>)}
+          <Link to="/auth">כניסה / הרשמה</Link>
         </nav>
         <div className="footer-column">
           <h2>ידע לקבלת החלטות</h2>

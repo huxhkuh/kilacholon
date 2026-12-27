@@ -1,4 +1,5 @@
 import React from "react";
+import { isTopicRequest, resolveEntry } from "@/lib/entry-search";
 import { Link } from "react-router-dom";
 import { entries } from "@/data/content";
 
@@ -289,7 +290,7 @@ function renderInline(text: string, knownEntries: typeof entries): React.ReactNo
 
   // 1. Template tokens
   // eslint-disable-next-line no-control-regex -- internal sentinel never comes from rendered HTML
-  replace(/\u0002TPL(\d+)\u0002/g, m => tplTokens[+m[1]].node);
+  replace(/\u0002TPL(\d+)\u0002/g, m => tplTokens[+m[1]]?.node);
 
   // 2. Internal wiki links [[...]]
   replace(/\[\[([^\]\n|]+)(?:\|([^\]\n]*))?\]\]([\u0590-\u05FFa-zA-Z]*)/g, m => {
@@ -330,21 +331,12 @@ function renderInline(text: string, knownEntries: typeof entries): React.ReactNo
     const hashIdx = displaySlug.indexOf("#");
     if (hashIdx >= 0) { anchor = displaySlug.slice(hashIdx + 1); displaySlug = displaySlug.slice(0, hashIdx); }
 
-    const slug = displaySlug.trim().replace(/\s+/g, "-");
-    const entry = knownEntries.find(e => e.slug === slug || e.title === displaySlug.trim());
-    const exists = !!entry;
-    const finalLabel = (label?.trim() || entry?.title || displaySlug) + suffix;
-    const to = `/entry/${encodeURIComponent(entry?.slug || slug)}${anchor ? `#${anchorize(anchor)}` : ""}`;
-
+    const entry = resolveEntry(knownEntries, displaySlug);
+    const finalLabel = (label?.trim() || entry?.title || displaySlug.replace(/[-_]/g, " ")) + suffix;
+    if (!entry || isTopicRequest(entry)) return <>{finalLabel}</>;
     return (
-      <Link
-        to={to}
-        className={exists
-          ? "text-primary underline decoration-primary/30 underline-offset-2 hover:decoration-primary hover:bg-primary/5 rounded px-0.5 transition-all"
-          : "text-destructive underline decoration-destructive/40 underline-offset-2 hover:decoration-destructive"
-        }
-        title={exists ? "" : "ערך זה עדיין לא קיים — לחצו כדי ליצור"}
-      >
+      <Link to={`/entry/${encodeURIComponent(entry.slug)}${anchor ? `#${anchorize(anchor)}` : ""}`}
+        className="text-primary underline decoration-gold/70 underline-offset-4 hover:decoration-primary">
         {finalLabel}
       </Link>
     );
@@ -488,28 +480,27 @@ function renderTemplate(name: string, args: string[], knownEntries: typeof entri
     case "משמאל לימין":
     case "ltr":
       return <span dir="ltr" style={{ unicodeBidi: "isolate" }}>{args[0] || ""}</span>;
+    case "להעמקה":
     case "ערך מורחב":
       return (
-        <div className="my-3 px-3 py-2 rounded-md bg-secondary/60 border-r-4 border-primary text-sm">
-          <span className="text-xs font-semibold text-primary ml-2">ערך מורחב –</span>
-          <span>{args.map((a, i) => <React.Fragment key={i}>{i > 0 && ", "}{renderInlineLink(a, knownEntries)}</React.Fragment>)}</span>
-        </div>
+        <span className="block my-3 px-3 py-2 bg-secondary/60 border-r-2 border-gold">
+          <strong className="text-primary ml-2">להעמקה</strong>
+          {args.map((a, i) => <React.Fragment key={i}>{i > 0 && ", "}{renderInlineLink(a, knownEntries)}</React.Fragment>)}
+        </span>
       );
     case "ציטוט":
     case "ציטוטון":
-      return <blockquote className="my-3 border-r-4 border-gold pr-4 italic text-foreground/85">{args[0] || ""}</blockquote>;
+      return <span className="block my-3 border-r-4 border-gold pr-4 italic text-foreground/85">{args[0] || ""}</span>;
+    case "חסר מקור":
     case "דרוש מקור":
-      return <sup className="text-xs text-destructive">[דרוש מקור]</sup>;
+      return <span className="text-sm font-semibold text-gold-deep mx-1">[חסר מקור]</span>;
     case "דרושה הבהרה":
-      return <sup className="text-xs text-destructive">[דרושה הבהרה]</sup>;
+      return <span className="text-sm font-semibold text-gold-deep mx-1">[נדרש הסבר נוסף]</span>;
     case "הערה":
       return <sup className="text-xs text-primary">[{args[0] || "הערה"}]</sup>;
+    case "בקצרה":
     case "קצרמר":
-      return (
-        <div className="my-3 p-3 rounded-md bg-gold/10 border border-gold/40 text-sm text-foreground/85">
-          <strong className="text-gold-deep">קצרמר:</strong> ערך זה הוא קצרמר. אתם מוזמנים להרחיב אותו.
-        </div>
-      );
+      return <span className="block my-2 font-semibold text-gold-deep">הערך בקצרה</span>;
     case "תב":
       return <code className="font-mono text-xs bg-secondary px-1 rounded">{`{{${args[0] || ""}}}`}</code>;
     case "כתב מחוק":
@@ -538,11 +529,9 @@ function renderTemplate(name: string, args: string[], knownEntries: typeof entri
 }
 
 function renderInlineLink(target: string, knownEntries: typeof entries): React.ReactNode {
-  const slug = target.trim().replace(/\s+/g, "-");
-  const entry = knownEntries.find(e => e.slug === slug || e.title === target.trim());
-  return (
-    <Link to={`/entry/${encodeURIComponent(entry?.slug || slug)}`} className="text-primary underline decoration-primary/30 hover:decoration-primary">
-      {entry?.title || target}
-    </Link>
-  );
+  const entry = resolveEntry(knownEntries, target);
+  if (!entry || isTopicRequest(entry)) return <>{entry?.title || target}</>;
+  return <Link to={`/entry/${encodeURIComponent(entry.slug)}`} className="text-primary underline decoration-gold/70 underline-offset-4 hover:decoration-primary">
+    {entry.title}
+  </Link>;
 }

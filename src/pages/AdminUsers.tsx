@@ -83,7 +83,7 @@ export default function AdminUsers() {
                 <div className="flex-1 min-w-0">
                   <div className="font-semibold text-foreground">{r.display_name}</div>
                   <div className="text-xs text-muted-foreground truncate">{r.bio || "—"}</div>
-                  <div className="text-xs text-muted-foreground mt-0.5">{r.contributions_count} תרומות מאושרות</div>
+                  <div className="text-xs text-muted-foreground mt-0.5">{r.contributions_count} הצעות שאושרו</div>
                 </div>
               </div>
               <div className="flex flex-wrap gap-1.5">
@@ -109,7 +109,7 @@ export default function AdminUsers() {
 
         <div className="mt-8 p-4 rounded-lg bg-secondary/50 border border-border text-sm text-muted-foreground flex gap-2">
           <ShieldCheck className="h-4 w-4 text-gold mt-0.5 shrink-0" />
-          דרגות "כותב חדש" ו"כותב ותיק" מוענקות אוטומטית לפי מספר התרומות המאושרות. דרגות "עורך" ו"מנהל" ניתנות ידנית בלבד.
+          דרגות "כותב חדש" ו"כותב ותיק" מוענקות אוטומטית לפי מספר ההצעות שאושרו. דרגות "עורך" ו"מנהל" ניתנות ידנית בלבד.
         </div>
       </div>
     </Layout>

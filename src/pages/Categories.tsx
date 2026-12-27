@@ -3,12 +3,15 @@ import Layout from "@/components/Layout";
 import CategoryCard from "@/components/CategoryCard";
 import { categories } from "@/data/content";
 import { usePublishedEntries } from "@/hooks/usePublishedEntries";
+import { isTopicRequest } from "@/lib/entry-search";
 
 export default function Categories() {
   const { entries } = usePublishedEntries();
   const counts = useMemo(() => {
     const result = new Map<string, number>();
-    entries.forEach(entry => result.set(entry.category, (result.get(entry.category) ?? 0) + 1));
+    for (const entry of entries) {
+      if (!isTopicRequest(entry)) result.set(entry.category, (result.get(entry.category) ?? 0) + 1);
+    }
     return result;
   }, [entries]);
   return (

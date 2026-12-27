@@ -119,13 +119,13 @@ export default function TalkSection({ slug }: { slug: string }) {
       {user ? (
         <div className="rounded-xl border border-border bg-card p-4">
           <Textarea
-            aria-label="תגובה לדיון"
+            aria-label="שאלה או הצעה"
             value={body}
             onChange={e => setBody(e.target.value)}
-            placeholder="הוסיפו דיון, שאלה או הצעת תיקון לערך..."
+            placeholder="מה תרצו לשאול או להוסיף?"
             rows={3}
             maxLength={2000}
-            className="resize-none border-0 focus-visible:ring-0 px-0"
+            className="resize-y border-0 mb-2"
           />
           <div className="flex justify-between items-center pt-2 border-t border-border">
             <span className="text-xs text-muted-foreground">{body.length}/2000</span>
@@ -135,16 +135,16 @@ export default function TalkSection({ slug }: { slug: string }) {
           </div>
         </div>
       ) : (
-        <div className="rounded-xl bg-secondary/50 border border-border p-5 text-center">
-          <p className="text-sm text-muted-foreground mb-3">להשתתפות בדיון נדרשת הרשמה.</p>
-          <Button asChild size="sm"><Link to="/auth">כניסה / הרשמה</Link></Button>
+        <div className="flex flex-wrap items-center gap-3">
+          <p className="text-base text-muted-foreground">כדי לשאול שאלה או להציע תיקון צריך להתחבר.</p>
+          <Button asChild size="sm"><Link to={`/auth?returnTo=${encodeURIComponent(`/entry/${slug}#talk`)}`}>כניסה או הרשמה</Link></Button>
         </div>
       )}
 
-      {loading ? <p role="status">טוען דיון…</p> : loadError ? <div><p>לא ניתן לטעון את הדיון כרגע.</p><Button variant="outline" onClick={() => void load()}>ניסיון נוסף</Button></div> : comments.length === 0 ? (
+      {loading ? <p role="status">טוען תגובות…</p> : loadError ? <div><p>לא הצלחנו לטעון את התגובות.</p><Button variant="outline" onClick={() => void load()}>ניסיון נוסף</Button></div> : comments.length === 0 ? (
         <div className="text-center text-sm text-muted-foreground py-8">
           <MessageCircle className="h-8 w-8 text-muted-foreground/40 mx-auto mb-2" />
-          עדיין אין דיון על הערך הזה. התחילו את השיחה.
+          עדיין אין שאלות או הצעות מהקוראים.
         </div>
       ) : (
         <div className="space-y-3">
@@ -156,7 +156,7 @@ export default function TalkSection({ slug }: { slug: string }) {
                   <AvatarFallback className="text-xs">{c.profiles?.display_name?.slice(0, 2) ?? "?"}</AvatarFallback>
                 </Avatar>
                 <div className="flex-1 min-w-0">
-                  <div className="flex items-center justify-between gap-2 mb-1">
+                  <div className="flex flex-wrap items-center justify-between gap-2 mb-1">
                     <span className="font-medium text-sm text-foreground">{c.profiles?.display_name ?? "משתמש"}</span>
                     <div className="flex items-center gap-2">
                       <time className="text-xs text-muted-foreground">{new Date(c.created_at).toLocaleDateString("he-IL")}</time>
@@ -167,7 +167,7 @@ export default function TalkSection({ slug }: { slug: string }) {
                       )}
                     </div>
                   </div>
-                  <p className="text-sm text-foreground/85 leading-relaxed whitespace-pre-wrap">{c.body}</p>
+                  <p className="text-base text-foreground leading-relaxed whitespace-pre-wrap">{c.body}</p>
                 </div>
               </div>
             </div>

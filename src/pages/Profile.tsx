@@ -87,7 +87,7 @@ export default function Profile() {
     ? "כותב ותיק"
     : roles.includes("new_writer")
       ? "כותב חדש"
-      : "תורם מתחיל";
+      : "כותב מתחיל";
   const nextThreshold = roles.includes("veteran_writer") ? null : roles.includes("new_writer") ? 10 : 1;
   const trustProgress = nextThreshold ? Math.min(100, (contributions / nextThreshold) * 100) : 100;
 
@@ -128,7 +128,7 @@ export default function Profile() {
             <div className="grid sm:grid-cols-3 gap-4 mb-8">
               <div className="rounded-lg bg-secondary/50 p-4 text-center">
                 <div className="text-2xl font-bold text-primary">{contributions}</div>
-                <div className="text-xs text-muted-foreground mt-1">תרומות מאושרות</div>
+                <div className="text-xs text-muted-foreground mt-1">הצעות שאושרו</div>
               </div>
             </div>
 
@@ -136,14 +136,14 @@ export default function Profile() {
               <div className="flex items-center justify-between gap-3 mb-3">
                 <div className="flex items-center gap-2 text-sm font-semibold text-foreground">
                   <PenLine className="h-4 w-4 text-primary" />
-                  מסלול אמון לכותבים
+                  ההתקדמות שלי
                 </div>
                 <span className="text-sm text-primary font-medium">{writerLevel}</span>
               </div>
               <Progress value={trustProgress} className="h-2 mb-3" />
               <p className="text-xs leading-relaxed text-muted-foreground">
                 {nextThreshold
-                  ? `נדרשות ${nextThreshold} תרומות מאושרות לדרגה הבאה. רק אישור של עורך נספר.`
+                  ? nextThreshold === 1 ? "ההצעה הראשונה שתאושר תקדם אתכם לדרגת כותב חדש." : "אחרי עשר הצעות שיאושרו תעברו לדרגת כותב ותיק."
                   : "הגעתם לדרגת כותב ותיק. הרשאת אישור תוכן ניתנת בנפרד על ידי מנהל."}
               </p>
             </div>
@@ -154,7 +154,7 @@ export default function Profile() {
                 <Input id="dn" value={displayName} onChange={e => setDisplayName(e.target.value)} maxLength={60} />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="bio">ביו קצר</Label>
+                <Label htmlFor="bio">עליי בקצרה</Label>
                 <Textarea id="bio" value={bio} onChange={e => setBio(e.target.value)} maxLength={280} rows={3} placeholder="כמה מילים על עצמכם..." />
                 <div className="text-xs text-muted-foreground text-left">{bio.length}/280</div>
               </div>

@@ -2,24 +2,37 @@ import { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 import { appUrl } from '@/lib/urls';
 import { getCategory } from '@/data/content';
+import { brandDescription, guideDescription, guideTitle, tagline } from '@/lib/brand';
+
+const titles: Record<string, string> = {
+  '/': tagline, '/categories': 'תחומי ידע', '/dictionary': 'מילון מושגים',
+  '/search': 'חיפוש במיכלכלה', '/writing-guide': guideTitle,
+};
 
 export default function RouteMetadata() {
-  const { pathname, hash } = useLocation();
+  const { pathname, hash, search } = useLocation();
   useEffect(() => {
-    document.querySelector('link[rel="canonical"]')?.setAttribute('href', appUrl(pathname));
+    const route = pathname.replace(/\/$/, '') || '/';
+    const url = appUrl(route);
+    document.querySelector('link[rel="canonical"]')?.setAttribute('href', url);
+    document.querySelector('meta[property="og:url"]')?.setAttribute('content', url);
     let robots = document.querySelector<HTMLMetaElement>('meta[name="robots"]');
     if (!robots) { robots = document.createElement('meta'); robots.name = 'robots'; document.head.append(robots); }
     robots.content = /^\/(auth|profile|edit|admin|search)(\/|$)/.test(pathname) ? 'noindex,follow' : 'index,follow';
-    if (!pathname.startsWith('/entry/')) {
-      const titles: Record<string, string> = { '/': 'מקום פשוט להבין כסף', '/categories': 'תחומי הידע', '/dictionary': 'מילון מושגים', '/search': 'חיפוש ערכים', '/help/wiki-syntax': 'מדריך לכותבים' };
-      const route = pathname.replace(/\/$/, '') || '/';
-      const title = route.startsWith('/category/') ? getCategory(route.slice(10))?.name : titles[route];
+    if (!route.startsWith('/entry/')) {
+      const category = route.startsWith('/category/') ? getCategory(route.slice(10)) : undefined;
+      const filters = new URLSearchParams(search);
+      const title = route === '/search' && filters.get('saved') === '1' ? 'השמורים שלי'
+        : route === '/search' && filters.get('type') === 'topics' ? 'נושאים שממתינים לכתיבה'
+        : category?.name ?? titles[route];
       if (title) document.title = `${title} — מיכלכלה`;
-      const description = 'אנציקלופדיה שיתופית בעברית לכלכלה, שוק ההון וחיי היום־יום. הסברים, דוגמאות ומקורות במקום אחד.';
+      const description = category?.description ?? (route === '/writing-guide' ? guideDescription : brandDescription);
       document.querySelector('meta[name="description"]')?.setAttribute('content', description);
       document.querySelector('meta[property="og:description"]')?.setAttribute('content', description);
-      document.querySelector('meta[property="og:title"]')?.setAttribute('content', 'מיכלכלה — להבין כלכלה');
+      document.querySelector('meta[property="og:title"]')?.setAttribute('content', `${title ?? tagline} — מיכלכלה`);
     }
+  }, [pathname, search]);
+  useEffect(() => {
     if (!hash) window.scrollTo({ top: 0, behavior: 'instant' });
   }, [pathname, hash]);
   return null;

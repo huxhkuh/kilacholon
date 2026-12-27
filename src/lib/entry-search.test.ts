@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Entry } from "@/data/content";
-import { normalizeSearch, searchEntries } from "./entry-search";
+import { isStubEntry, isTopicRequest, normalizeSearch, readerSummary, readingTimeLabel, resolveEntry, searchEntries, topicTags, TOPIC_CONTENT } from "./entry-search";
 
 const entry = (slug: string, title: string, body = "", tags: string[] = []): Entry => ({
   slug, title, category: "economy", fullDescription: body, tags, shortDescription: "",
@@ -22,5 +22,32 @@ describe("encyclopedia search", () => {
   it("requires every search word and searches tags as well", () => {
     const input = [entry("found", "ריבית", "", ["ריאלית"]), entry("missing", "ריבית נומינלית")];
     expect(searchEntries(input, "ריבית ריאלית").map(item => item.slug)).toEqual(["found"]);
+  });
+});
+
+describe("reading and writing routes", () => {
+  const fund = { ...entry("keren-hishtalmut", "קרן השתלמות"), aliases: ["קופה לדוגמה"] };
+  it("prefers actual slugs, resolves unique Hebrew titles and aliases and never guesses", () => {
+    expect(resolveEntry([fund], "קרן־השתלמות")).toBe(fund);
+    expect(resolveEntry([fund], "קֶרֶן-השתלמות")).toBe(fund);
+    expect(resolveEntry([fund], "קופה לדוגמה")).toBe(fund);
+    const other = { ...fund, slug: "other", title: "מושג אחר" };
+    expect(resolveEntry([fund, other], "קופה לדוגמה")).toBeUndefined();
+    expect(resolveEntry([fund, other], "other")).toBe(other);
+    expect(resolveEntry([fund], "קרן")).toBeUndefined();
+  });
+
+  it("keeps short articles distinct from old and new placeholder requests and unloaded articles", () => {
+    const brief = entry("short", "מושג", "יש כאן הסבר", ["קצרמר", "כלכלה"]);
+    expect(isStubEntry(brief)).toBe(true);
+    expect(isTopicRequest(brief)).toBe(false);
+    expect(isTopicRequest({ ...brief, fullDescription: "", contentFile: "short.json" })).toBe(false);
+    expect(isTopicRequest({ ...brief, fullDescription: TOPIC_CONTENT })).toBe(true);
+    expect(isTopicRequest({ ...brief, shortDescription: "ערך זה הוא קצרמר.", fullDescription: "## מושג\n\nזהו ערך ריק (קצרמר) שעדיין לא נכתב." })).toBe(true);
+    expect(topicTags(brief.tags)).toEqual(["כלכלה"]);
+    expect(searchEntries([brief], "קצרמר")).toEqual([]);
+    expect(readerSummary("קצרמר: הגדרה חשובה")).toBe("הגדרה חשובה");
+    expect(readingTimeLabel(brief)).toBe("דקת קריאה");
+    expect(readingTimeLabel({ ...brief, readingTime: 2 })).toBe("2 דקות קריאה");
   });
 });

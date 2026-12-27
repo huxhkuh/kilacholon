@@ -1,3 +1,4 @@
+import { TOPIC_CONTENT, readerSummary } from '../lib/entry-search.ts';
 import { seedEnhancements } from './seed-enhancements.ts';
 import { stubEnhancements } from './stub-enhancements.ts';
 
@@ -95,24 +96,14 @@ const makeStubEntry = ({
   tags: Array.from(new Set([...tags, 'קצרמר'])),
   level,
   shortDescription,
-  fullDescription: `## ${title}
-
-זהו ערך ריק (קצרמר) שממתין לכותבים בקהילת מיכלכלה.
-
-התחלה מומלצת למי שמרחיב את הערך:
-* הגדרה קצרה וברורה.
-* למה המושג חשוב להבנת כלכלה, השקעות או מדיניות.
-* דוגמה מספרית או היסטורית.
-* קישורים פנימיים לערכים קשורים כמו ${related.slice(0, 3).map(item => `[[${item}]]`).join(', ') || '[[tamag]]'}.
-
-אפשר ללחוץ על "שפרו את הערך" ולהפוך את הקצרמר לערך מלא.`,
-  whyImportant: 'זהו נושא שחסר במילון ויכול לעזור לקוראים להבין טוב יותר את מפת הכלכלה.',
-  example: 'הוסיפו כאן דוגמה פשוטה שמראה איך המושג פועל בעולם האמיתי.',
-  pros: ['מזמין תרומה קהילתית', 'יוצר מקום מסודר לערך עתידי'],
-  cons: ['עדיין אינו ערך מלא', 'דורש מקורות ודוגמאות לפני שייחשב בשל'],
-  faq: [
-    { q: 'איך משלימים את הערך?', a: 'לוחצים על הצעת עריכה, מוסיפים הגדרה, הסבר, דוגמה וקישורים פנימיים, ושולחים לבדיקה.' },
-  ],
+  // Seed entries receive their explanations in stubEnhancements. Do not publish
+  // writing instructions as an explanation if an enhancement is still missing.
+  fullDescription: TOPIC_CONTENT,
+  whyImportant: '',
+  example: '',
+  pros: [],
+  cons: [],
+  faq: [],
   related,
   views: 0,
   updatedAt: '2026-06-08',
@@ -1414,7 +1405,7 @@ const entryFromRevision = (revision: ApprovedRevision, base?: Entry): Entry => (
   category: revision.category,
   tags: revision.tags ?? [],
   level: base?.level ?? 'מתחילים',
-  shortDescription: revision.summary,
+  shortDescription: readerSummary(revision.summary),
   fullDescription: revision.content,
   whyImportant: base?.whyImportant ?? '',
   example: base?.example ?? '',

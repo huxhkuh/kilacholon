@@ -1,7 +1,7 @@
 import { lazy, Suspense } from 'react';
 import RouteMetadata from '@/components/RouteMetadata';
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Route, Routes } from "react-router-dom";
+import { BrowserRouter, Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -18,9 +18,14 @@ const Profile = lazy(() => import("./pages/Profile"));
 const AdminUsers = lazy(() => import("./pages/AdminUsers"));
 const ReviewRevisions = lazy(() => import("./pages/ReviewRevisions"));
 const EditEntry = lazy(() => import("./pages/EditEntry"));
-const HelpWikiSyntax = lazy(() => import("./pages/HelpWikiSyntax"));
+const WritingGuide = lazy(() => import("./pages/HelpWikiSyntax"));
 
 const queryClient = new QueryClient();
+
+function LegacyGuide() {
+  const { search, hash } = useLocation();
+  return <Navigate to={{ pathname: "/writing-guide", search, hash }} replace />;
+}
 
 const App = () => (
   <QueryClientProvider client={queryClient}>
@@ -38,7 +43,8 @@ const App = () => (
             <Route path="/entry/:slug" element={<EntryPage />} />
             <Route path="/edit/:slug" element={<EditEntry />} />
             <Route path="/edit" element={<EditEntry />} />
-            <Route path="/help/wiki-syntax" element={<HelpWikiSyntax />} />
+            <Route path="/writing-guide" element={<WritingGuide />} />
+            <Route path="/help/wiki-syntax" element={<LegacyGuide />} />
             <Route path="/dictionary" element={<Dictionary />} />
             <Route path="/search" element={<SearchPage />} />
             <Route path="/auth" element={<Auth />} />

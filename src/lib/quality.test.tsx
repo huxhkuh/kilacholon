@@ -22,6 +22,19 @@ describe('base-path URLs and editorial content', () => {
     expect(screen.getByRole('link', { name: 'מניה' }).getAttribute('href')).toBe('/entry/mania');
     cleanup();
   });
+  it('keeps old templates readable and only links to known concepts', () => {
+    const fund = { ...entries[0], slug: 'keren-hishtalmut', title: 'קרן השתלמות' };
+    const { container } = render(<MemoryRouter><WikiText knownEntries={[fund]}
+      text={'[[קרן־השתלמות]] [[missing-term|מושג חסר]] {{קצרמר}} {{דרוש מקור}} {{ערך מורחב|keren-hishtalmut}}'} /></MemoryRouter>);
+    expect(container.textContent).toContain('הערך בקצרה');
+    expect(container.textContent).toContain('חסר מקור');
+    expect(container.textContent).toContain('להעמקה');
+    expect(container.textContent).toContain('מושג חסר');
+    expect(container.textContent).not.toMatch(/קצרמר|דרוש מקור|ערך מורחב/);
+    expect(screen.queryByRole('link', { name: 'מושג חסר' })).toBeNull();
+    expect(container.querySelectorAll('a[href="/entry/keren-hishtalmut"]')).toHaveLength(2);
+    cleanup();
+  });
   it('keeps sources and correct stub status when a community expansion is approved', () => {
     const base = { ...entries[0], sources: [{ title: 'source', url: 'https://example.org' }], tags: ['קצרמר'], contentStatus: 'stub' as const };
     const [result] = mergeApprovedRevisions([base], [{ entry_slug: base.slug, title: base.title, category: base.category, summary: 'תקציר', content: 'ערך מורחב', tags: [], created_at: '2026-09-01', reviewed_at: '2026-09-02' }]);

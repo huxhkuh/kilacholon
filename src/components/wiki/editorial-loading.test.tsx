@@ -64,7 +64,7 @@ describe('Editorial loading regressions', () => {
     state.communityLoading = false;
     view.rerender(route(<EditEntry />));
     await waitFor(() => expect(screen.getByDisplayValue('הכותרת המאושרת')).not.toBeNull());
-    expect(screen.getByDisplayValue('התוכן המאושר העדכני')).not.toBeNull();
+    expect(screen.getByRole('textbox', { name: 'תוכן הערך' }).textContent).toBe('התוכן המאושר העדכני');
   });
 
   it('keeps a local draft when the approved revision finishes loading', async () => {
@@ -75,7 +75,7 @@ describe('Editorial loading regressions', () => {
     state.communityLoading = false;
     view.rerender(route(<EditEntry />));
     await waitFor(() => expect(screen.getByDisplayValue('הטיוטה שלי')).not.toBeNull());
-    expect(screen.getByDisplayValue('תוכן שנכתב מקומית')).not.toBeNull();
+    expect(screen.getByRole('textbox', { name: 'תוכן הערך' }).textContent).toBe('תוכן שנכתב מקומית');
   });
 
   it('immediately hides permission-sensitive history after sign-out and reloads it', async () => {

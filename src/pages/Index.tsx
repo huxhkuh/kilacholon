@@ -6,17 +6,15 @@ import { Button } from "@/components/ui/button";
 import EntryCard from "@/components/EntryCard";
 import { categories, featuredEntries, recentEntries } from "@/data/content";
 import { usePublishedEntries } from "@/hooks/usePublishedEntries";
-import { isStubEntry } from "@/lib/entry-search";
-
-// Centers in the four-column topics.webp sheet, independent of display order.
-const topicPositions: Record<string, string> = {
-  beginners: "96% 2%", household: "65% 2%", microeconomics: "34% 2%", economy: "3% 2%",
-  stocks: "96% 49%", banking: "65% 49%", business: "34% 49%", research: "3% 49%",
-  "labor-environment": "96% 96%", pension: "65% 96%", insurance: "34% 96%", people: "3% 96%",
-};
+import { isStubEntry, isTopicRequest } from "@/lib/entry-search";
+import { entryCountLabel } from "@/lib/discovery";
+import { brandDescription, tagline } from "@/lib/brand";
+import TopicArt from "@/components/TopicArt";
 
 export default function Index() {
-  const { entries } = usePublishedEntries();
+  const { entries: published } = usePublishedEntries();
+  const entries = useMemo(() => published.filter(entry => !isTopicRequest(entry)), [published]);
+  const topicCount = published.length - entries.length;
   const [query, setQuery] = useState("");
   const navigate = useNavigate();
   const complete = useMemo(() => entries.filter(entry => !isStubEntry(entry)), [entries]);
@@ -41,11 +39,11 @@ export default function Index() {
         <div className="container">
           <div className="hero-copy">
             <h1 className="hero-title">מיכלכלה<span className="brand-dot">.</span></h1>
-            <p className="hero-lead">מקום פשוט להבין כסף.</p>
-            <p className="hero-description">אנציקלופדיה שיתופית לכלכלה, חיסכון ושוק ההון.</p>
+            <p className="hero-lead">{tagline}.</p>
+            <p className="hero-description">{brandDescription}</p>
             <form role="search" className="hero-search" onSubmit={event => { event.preventDefault(); navigate(`/search${query.trim() ? `?q=${encodeURIComponent(query.trim())}` : ""}`); }}>
               <Search className="size-5 shrink-0" aria-hidden="true" />
-              <label htmlFor="home-search" className="sr-only">חיפוש באנציקלופדיה</label>
+              <label htmlFor="home-search" className="sr-only">חיפוש במיכלכלה</label>
               <input id="home-search" type="search" value={query} onChange={event => setQuery(event.target.value)} placeholder="מה תרצו להבין היום?" />
               <Button type="submit">חיפוש</Button>
             </form>
@@ -57,12 +55,11 @@ export default function Index() {
       </section>
 
       <section className="container section-space">
-        <div className="section-heading"><div><h2>מאיפה מתחילים?</h2><p>{entries.length.toLocaleString("he-IL")} ערכים ב־{categories.length} תחומי ידע</p></div><Link to="/categories" className="text-link">כל תחומי הידע <ArrowLeft className="size-4" /></Link></div>
+        <div className="section-heading"><div><h2>מאיפה מתחילים?</h2><p>{entryCountLabel(entries.length)} ב־{categoryCounts.size} תחומי ידע</p></div><Link to="/categories" className="text-link">כל תחומי הידע <ArrowLeft className="size-4" /></Link></div>
         <div className="category-index">
           {homepageCategories.map(category => <Link key={category.slug} to={`/category/${category.slug}`} className="category-index-item">
-            <span aria-hidden="true" className="topic-art" style={{ backgroundPosition: topicPositions[category.slug] }} />
-            <div><h3>{category.name}</h3><span>{categoryCounts.get(category.slug) ?? 0} ערכים</span></div>
-
+            <TopicArt category={category} />
+            <div><h3>{category.name}</h3><span>{entryCountLabel(categoryCounts.get(category.slug) ?? 0)}</span></div>
           </Link>)}
         </div>
       </section>
@@ -94,8 +91,19 @@ export default function Index() {
 
       <section className="container pb-16">
         <div className="contribute-panel">
-          <div><h2 className="font-display text-3xl md:text-4xl font-bold">הידע הזה גדל בזכות כולנו.</h2><p className="mt-3 max-w-2xl text-lg leading-relaxed">נתקלתם בניסוח שאפשר לדייק? חסר מקור טוב? הציעו שיפור לערך קיים או כתבו ערך חדש. העריכות נבדקות לפני הפרסום.</p></div>
-          <div className="flex flex-col gap-3 shrink-0"><Button asChild size="lg"><Link to="/edit?draft=1">כתיבת ערך חדש <ArrowLeft /></Link></Button><Link to="/search?type=stub" className="text-link justify-center">{stubCount} קצרמרים מחכים להרחבה</Link></div>
+          <div>
+            <h2 className="font-display text-3xl md:text-4xl font-bold">כותבים יחד</h2>
+            <p className="mt-3 max-w-2xl text-lg leading-relaxed">חסר הסבר טוב? יש לכם דוגמה מהחיים? כתבו ערך חדש או הציעו שיפור. כל הצעה עוברת בדיקה לפני הפרסום.</p>
+            <div className="mt-4 flex flex-wrap gap-x-6 gap-y-2">
+              <Link to="/writing-guide" className="text-link">מדריך לכותבים <ArrowLeft className="size-4" aria-hidden="true" /></Link>
+              <Link to="/edit?draft=1&topic=1" className="text-link">הצעת נושא לכתיבה <ArrowLeft className="size-4" aria-hidden="true" /></Link>
+            </div>
+          </div>
+          <div className="flex flex-col gap-3 shrink-0">
+            <Button asChild size="lg"><Link to="/edit?draft=1">כתיבת ערך חדש <ArrowLeft aria-hidden="true" /></Link></Button>
+            {stubCount > 0 && <Link to="/search?type=stub" className="text-link justify-center">{entryCountLabel(stubCount)} {stubCount === 1 ? "שמחכה" : "שמחכים"} להרחבה</Link>}
+            {topicCount > 0 && <Link to="/search?type=topics" className="text-link justify-center">{topicCount === 1 ? "נושא אחד שממתין" : `${topicCount} נושאים שממתינים`} לכתיבה</Link>}
+          </div>
         </div>
       </section>
     </Layout>

@@ -128,7 +128,7 @@ it('does not overwrite a local editor draft when the article request fails', asy
   expect(readDraft(first.slug)?.content).toBe('תוכן מקומי חשוב');
   request.mockResolvedValue(ok(first));
   fireEvent.click(screen.getByRole('button', { name: 'ניסיון נוסף' }));
-  await screen.findByDisplayValue('תוכן מקומי חשוב');
+  await waitFor(() => expect(screen.getByRole('textbox', { name: 'תוכן הערך' }).textContent).toBe('תוכן מקומי חשוב'));
   view.unmount();
   expect(readDraft(first.slug)?.content).toBe('תוכן מקומי חשוב');
 });
