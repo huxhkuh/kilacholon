@@ -2,6 +2,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { brandDescription, guideDescription, guideTitle, tagline } from '../src/lib/brand.ts';
 import { explanationParts, isStubEntry, isTopicRequest, readingTimeLabel } from '../src/lib/entry-search.ts';
+import { readingLevel } from '../src/lib/reading-level.ts';
 import { subjectArt } from '../src/lib/subject-art.ts';
 import { illustrations } from '../src/data/illustrations/index.ts';
 import { learningPaths } from '../src/data/paths.ts';
@@ -54,7 +55,15 @@ function readingBlocks(text) {
 }
 
 // Kept inside article HTML so a failed JS or CSS request cannot hide the reading view.
+const levelStyle = await fs.readFile('src/reading-level.css', 'utf8');
+function levelBadge(entry) {
+  const { label, rank } = readingLevel(entry);
+  const bars = [1, 2, 3, 4].map(n => n > rank ? '<i class="dim"></i>' : '<i></i>').join('');
+  return `<b class="reading-level" role="img" aria-label="רמת קריאה ${escape(label)}, ${rank} מתוך 4"><span aria-hidden="true">${bars}</span>${escape(label)}</b>`;
+}
+
 const readerStyle = `<style>
+${levelStyle}
 .static-reader { width:min(1010px,90%);margin:auto;padding:24px 0 70px;color:#09234b;font:19px/1.76 Assistant,Arial,sans-serif;overflow-wrap:anywhere }
 .static-reader a { color:#154777;text-decoration:underline;text-decoration-color:#b96334;text-underline-offset:4px }
 .static-reader a:hover { color:#a44e20 }
@@ -109,6 +118,7 @@ function staticReader(entry, body, image) {
       <a href="${escape(base.href)}">מיכלכלה</a>
       <a href="${escape(new URL('dictionary/?view=static', base).href)}">לכל ${catalog.length} הערכים</a>
       <a href="${escape(new URL(`category/${category.slug}/?view=static`, base).href)}">${escape(category.name)}</a>
+      ${levelBadge(entry)}
       <span>${escape(readingTimeLabel(entry))}</span>
     </nav>
     <article>
@@ -174,11 +184,11 @@ for (const entry of catalog) {
   await page(`entry/${entry.slug}/`, entry.title, entry.shortDescription, body, entry);
 }
 for (const category of categories) {
-  const items = catalog.filter(entry => entry.category === category.slug).map(entry => `<li><a href="${escape(new URL(`entry/${entry.slug}/`, base).href)}">${escape(entry.title)}</a></li>`).join('');
+  const items = catalog.filter(entry => entry.category === category.slug).map(entry => `<li><a href="${escape(new URL(`entry/${entry.slug}/`, base).href)}">${escape(entry.title)}</a> ${levelBadge(entry)}</li>`).join('');
   await page(`category/${category.slug}/`, category.name, category.description, `<ul>${items}</ul>`);
 }
 const dictionary = [...catalog].sort((a, b) => a.title.localeCompare(b.title, 'he'))
-  .map(entry => `<li><a href="${escape(new URL(`entry/${entry.slug}/?view=static`, base).href)}">${escape(entry.title)}</a>${isStubEntry(entry) ? ' — בקצרה' : ''}<p>${escape(entry.shortDescription)}</p></li>`).join('');
+  .map(entry => `<li><a href="${escape(new URL(`entry/${entry.slug}/?view=static`, base).href)}">${escape(entry.title)}</a> ${levelBadge(entry)}${isStubEntry(entry) ? ' — בקצרה' : ''}<p>${escape(entry.shortDescription)}</p></li>`).join('');
 await page('dictionary/', 'מילון מושגים', `כל ${catalog.length} הערכים במיכלכלה, בקצרה ובהרחבה.`, `<ul>${dictionary}</ul>`);
 const topics = `<ul>${categories.filter(category => catalog.some(e => e.category === category.slug)).map(category => `<li><a href="${escape(new URL(`category/${category.slug}/`, base).href)}">${escape(category.name)}</a></li>`).join('')}</ul>`;
 await page('categories/', 'תחומי ידע', brandDescription, topics);

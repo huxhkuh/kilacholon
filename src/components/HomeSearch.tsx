@@ -1,3 +1,4 @@
+import ReadingLevel from "@/components/ReadingLevel";
 import { useSearchCorpus } from "@/hooks/useSearchCorpus";
 import SearchRetry from "@/components/SearchRetry";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
@@ -88,6 +89,7 @@ export default function HomeSearch({ entries }: { entries: Entry[] }) {
           onMouseDown={event => event.preventDefault()} to={"/entry/" + entry.slug}>
           <img src={import.meta.env.BASE_URL + "subjects/" + subjectArt(entry) + ".webp"} width="48" height="40" alt="" />
           <span><strong>{entry.title}</strong><small>{getCategory(entry.category)?.name}</small></span>
+          <ReadingLevel entry={entry} />
           <ArrowLeft aria-hidden="true" />
         </Link>)}
       </div>}

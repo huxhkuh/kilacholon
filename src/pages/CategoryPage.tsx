@@ -1,3 +1,4 @@
+import { readingLevel, levelOptions, levelFromParam } from "@/lib/reading-level";
 import { useSearchCorpus } from "@/hooks/useSearchCorpus";
 import SearchRetry from "@/components/SearchRetry";
 import { useDeferredValue, useMemo, useRef } from "react";
@@ -16,15 +17,12 @@ import { isStubEntry, isTopicRequest, searchEntries } from "@/lib/entry-search";
 import { useBrowseParams, useBrowseReturn } from "./useBrowseParams";
 import "./browse.css";
 
-const levels = ["מתחילים", "בינוני", "מתקדם"];
-const levelOptions = [{ value: "all", label: "כל הרמות" }, ...levels.map(value => ({ value, label: value }))];
-
 export default function CategoryPage() {
   const { slug = "" } = useParams();
   const { entries: published } = usePublishedEntries();
   const category = getCategory(slug);
   const { params, query, type, visible, update, more, reset } = useBrowseParams(24);
-  const level = levels.find(value => value === params.get("level")) ?? "";
+  const level = levelFromParam(params.get("level"))?.value ?? "";
   const input = useRef<HTMLInputElement>(null);
   const deferredQuery = useDeferredValue(query);
   const entries = useMemo(() => getEntriesByCategory(slug, published).filter(entry => !isTopicRequest(entry)), [slug, published]);
@@ -32,7 +30,7 @@ export default function CategoryPage() {
   const busy = pending || query !== deferredQuery;
   const rememberLink = useBrowseReturn(busy);
   const results = useMemo(() => searchEntries(searchable.filter(entry =>
-    (!level || level === entry.level) && (!type || (type === "stub") === isStubEntry(entry))
+    (!level || level === readingLevel(entry).value) && (!type || (type === "stub") === isStubEntry(entry))
   ), deferredQuery), [searchable, level, type, deferredQuery]);
   const advanced = new URLSearchParams({ category: slug });
   if (query) advanced.set("q", query);

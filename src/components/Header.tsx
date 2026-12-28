@@ -1,5 +1,5 @@
-import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
-import { ChevronDown, Menu, Search, User, LogOut, FileCheck2, UserCog } from "lucide-react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import { ChevronDown, Menu, Search, Pencil, User, LogOut, FileCheck2, UserCog } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -9,9 +9,18 @@ import { cn } from "@/lib/utils";
 import { writerLinks } from "@/lib/discovery";
 import { useAuth } from "@/hooks/useAuth";
 
+// Fine engraved curves at the edge of the ivory surface.
+const ornament = (
+  <svg className="masthead-lines" viewBox="0 0 520 100" preserveAspectRatio="none" aria-hidden="true">
+    {Array.from({ length: 19 }, (_, i) =>
+      <path key={i} d={`M-10 ${35 + 4 * i} C115 ${-43 + i * 4} 175 ${125 - i * 3.8} 296 ${48 + i * 2.7} S480 ${19 + i * 2} 560 20`} />
+    )}
+  </svg>
+);
+
 const nav = [
-  { to: "/categories", label: "תחומי ידע" },
-  { to: "/dictionary", label: "מילון מושגים" },
+  { to: "/categories", child: "/category/", label: "תחומי ידע" },
+  { to: "/dictionary", child: "/entry/", label: "מילון מושגים" },
 ];
 
 export default function Header() {
@@ -19,8 +28,9 @@ export default function Header() {
   const { user, isEditor, isAdmin, signOut } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
+  const current = location.pathname.replace(/\/$/, "");
   const params = new URLSearchParams(location.search);
-  const searchPage = location.pathname.replace(/\/$/, "") === "/search";
+  const searchPage = current === "/search";
   const savedActive = searchPage && params.get("saved") === "1";
   const calculators = !savedActive && searchPage && params.get("type") === "calculator";
   const atHome = location.pathname === "/";
@@ -29,22 +39,28 @@ export default function Header() {
 
   const navigation = <>
     <Link to="/" className={cn("nav-link", atHome && !paths && "nav-link-active")} aria-current={atHome && !paths ? "page" : undefined}>ראשי</Link>
-    <Link to="/#paths" className={cn("nav-link nav-extra", paths && "nav-link-active")} aria-current={paths ? "location" : undefined}>מסלולי קריאה</Link>
-    {nav.map(item => <NavLink key={item.to} to={item.to} end={item.to === "/"} className={({ isActive }) => cn("nav-link", isActive && "nav-link-active")}>{item.label}</NavLink>)}
-    <Link to="/search?type=calculator" className={cn("nav-link nav-extra", calculators && "nav-link-active")} aria-current={calculators ? "page" : undefined}>מחשבונים</Link>
+    <Link to="/#paths" className={cn("nav-link", paths && "nav-link-active")} aria-current={paths ? "location" : undefined}>מסלולי קריאה</Link>
+    {nav.map(item => {
+      const section = current.startsWith(item.child);
+      return <Link key={item.to} to={item.to}
+        className={cn("nav-link", (current === item.to || section) && "nav-link-active")}
+        aria-current={current === item.to ? "page" : section ? "location" : undefined}>{item.label}</Link>;
+    })}
+    <Link to="/search?type=calculator" className={cn("nav-link", calculators && "nav-link-active")} aria-current={calculators ? "page" : undefined}>מחשבונים</Link>
     <Link to="/search?saved=1" className={cn("nav-link", savedActive && "nav-link-active")} aria-current={savedActive ? "page" : undefined}>שמורים</Link>
   </>;
 
   return (
     <header className="site-header">
-      <div className="container flex h-[76px] items-center justify-between gap-2 lg:gap-4">
+      <div className="masthead">
+        {ornament}
         <Link to="/" className="brand" aria-label="מיכלכלה — לדף הבית">
           <img src={import.meta.env.BASE_URL + "coin.webp"} width="44" height="44" alt="" />
           <span>מיכלכלה<span className="brand-dot">.</span></span>
         </Link>
-        <nav aria-label="ניווט ראשי" className="hidden md:flex items-center gap-3 lg:gap-4 xl:gap-7">{navigation}</nav>
-        <div className="flex items-center gap-1 sm:gap-2 lg:gap-3">
-          <Button asChild variant="ghost" size="icon" aria-label="חיפוש במיכלכלה"><Link to="/search"><Search /></Link></Button>
+        <nav aria-label="ניווט ראשי" className="masthead-links">{navigation}</nav>
+        <div className="masthead-actions">
+          <Button asChild variant="ghost" size="icon" className="masthead-search" aria-label="חיפוש במיכלכלה"><Link to="/search"><Search /></Link></Button>
           {user ? (
             <DropdownMenu dir="rtl">
               <DropdownMenuTrigger asChild>
@@ -67,11 +83,11 @@ export default function Header() {
                 <DropdownMenuGroup><DropdownMenuItem onClick={signOut}><LogOut />התנתקות</DropdownMenuItem></DropdownMenuGroup>
               </DropdownMenuContent>
             </DropdownMenu>
-          ) : <Button asChild variant="ghost" className="hidden md:inline-flex"><Link to="/auth">כניסה</Link></Button>}
+          ) : <Button asChild variant="ghost" className="masthead-login"><Link to="/auth"><User aria-hidden="true" />כניסה</Link></Button>}
           <DropdownMenu dir="rtl">
             <DropdownMenuTrigger asChild>
-              <Button variant="ghost" className="hidden md:inline-flex gap-1 px-2 text-primary">
-                כותבים יחד <ChevronDown className="size-4" aria-hidden="true" />
+              <Button variant="ghost" className="masthead-write">
+                <Pencil aria-hidden="true" />כותבים יחד <ChevronDown className="size-4" aria-hidden="true" />
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-56">
@@ -83,7 +99,7 @@ export default function Header() {
             </DropdownMenuContent>
           </DropdownMenu>
           <Sheet open={open} onOpenChange={setOpen}>
-            <SheetTrigger asChild><Button size="icon" variant="ghost" className="md:hidden" aria-label="פתיחת תפריט ניווט"><Menu /></Button></SheetTrigger>
+            <SheetTrigger asChild><Button size="icon" variant="ghost" className="masthead-menu" aria-label="פתיחת תפריט ניווט"><Menu /></Button></SheetTrigger>
             <SheetContent side="right" className="mobile-navigation overflow-y-auto pt-14" dir="rtl">
               <SheetTitle>מיכלכלה</SheetTitle>
               <SheetDescription>מקום פשוט להבין כסף.</SheetDescription>

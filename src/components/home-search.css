@@ -36,3 +36,8 @@
 }
 .home-lookup-panel .search-retry { padding-inline: 10px; }
 .home-lookup-panel .search-retry button { font-size: 1rem; height: auto; padding: 6px 0; }
+.home-lookup-panel [role="option"] > span { min-width: 0; flex: 1; }
+@media (max-width: 520px) {
+  .home-lookup-panel .reading-level { font-size: .8rem; }
+  .home-lookup-panel [role="option"] svg { display: none; }
+}

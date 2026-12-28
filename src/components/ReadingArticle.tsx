@@ -1,7 +1,8 @@
+import ReadingLevel from "@/components/ReadingLevel";
 import { lazy, useEffect, useRef, useState, type CSSProperties } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import {
-  ArrowLeft, ArrowUp, ArrowUpLeft, Bookmark, BookmarkCheck, BookOpen, ChevronDown, ChevronLeft,
+  ArrowLeft, ArrowUp, ArrowUpLeft, Bookmark, BookmarkCheck, BookOpen, ChevronDown, ChevronLeft, Clock3,
   Ellipsis, History, Pencil, Printer, RotateCcw, Share2, ZoomIn, ZoomOut,
 } from "lucide-react";
 import { toast } from "sonner";
@@ -190,7 +191,6 @@ export default function ReadingArticle({entry, entries}: Props) {
         <nav aria-label="מיקום באתר">
           <Link to="/">ראשי</Link><ChevronLeft aria-hidden="true" />
           {category && <Link to={"/category/" + category.slug}>{category.name}</Link>}
-          {!waiting && <span>{short ? "הערך בקצרה" : readingTimeLabel(entry)}</span>}
         </nav>
         <div role="group" aria-label="פעולות קריאה" className="ci-tools">
           <button type="button" title={saved ? "הסרה מהשמורים" : "שמירה לקריאה"} aria-pressed={saved}
@@ -227,6 +227,10 @@ export default function ReadingArticle({entry, entries}: Props) {
         <button onClick={()=>setManualCopy(false)}>סגירה</button></div>}
       <PathContinuation slug={slug} entries={entries} intro />
       <div className="ci-intro" id="summary">
+        {!waiting && <div className="ci-meta">
+          <ReadingLevel entry={entry} />
+          <span>{!short && <Clock3 aria-hidden="true" />}{short ? "הערך בקצרה" : readingTimeLabel(entry)}</span>
+        </div>}
         <h1 className={titleStyle}><bdi dir="rtl">{entry.title}</bdi>{!/[?!.]$/.test(entry.title) && <span aria-hidden="true">.</span>}</h1>
         <p>{!compound || entry.shortDescription !== seed?.shortDescription ? entry.shortDescription :
           <>הריבית שקיבלתם מצטרפת לחיסכון. בפעם הבאה תקבלו ריבית גם על הכסף שהפקדתם וגם על <strong>הריבית שכבר צברתם.</strong></>}</p>
@@ -251,7 +255,7 @@ export default function ReadingArticle({entry, entries}: Props) {
         <h2>מה עוד תרצו להבין?</h2>
         {links.map(e=><Link to={"/entry/"+e.slug} key={e.slug}>
           <TopicArt entry={e} />
-          <span>{!compound && (nextQuestions[e.slug] || illustrations[e.slug]?.[0]) && <small>{e.title}</small>}{nextQuestions[e.slug] ?? illustrations[e.slug]?.[0] ?? e.title}</span><ArrowLeft aria-hidden="true"/>
+          <span>{!compound && (nextQuestions[e.slug] || illustrations[e.slug]?.[0]) && <small>{e.title}</small>}{nextQuestions[e.slug] ?? illustrations[e.slug]?.[0] ?? e.title}<br /><ReadingLevel entry={e} /></span><ArrowLeft aria-hidden="true"/>
         </Link>)}
       </section>}
       <section className="ci-sources" id="sources">

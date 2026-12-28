@@ -50,7 +50,7 @@ export type ApprovedRevision = {
 };
 
 export const categories: Category[] = [
-  { slug: 'beginners', name: 'מתחילים', description: 'הצעדים הראשונים בעולם הפיננסי', icon: 'Sprout', color: 'from-emerald-700 to-emerald-900' },
+  { slug: 'beginners', name: 'מושגי יסוד', description: 'הצעדים הראשונים בעולם הפיננסי', icon: 'Sprout', color: 'from-emerald-700 to-emerald-900' },
   { slug: 'stocks', name: 'מניות', description: 'הבעלות בחברות ציבוריות', icon: 'TrendingUp', color: 'from-rose-800 to-rose-950' },
   { slug: 'indices', name: 'מדדים', description: 'מדידת ביצועי השוק', icon: 'BarChart3', color: 'from-amber-700 to-amber-900' },
   { slug: 'bonds', name: 'אג"ח וריבית', description: 'חוב, תשואות וסיכון ריבית', icon: 'ScrollText', color: 'from-orange-800 to-amber-950' },

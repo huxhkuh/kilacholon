@@ -23,8 +23,6 @@
 .ci-top nav { gap: 9px; font-size: 16px; font-weight: 600; }
 .ci-top nav a { color: var(--copper); }
 .ci-top nav a:hover { text-decoration: underline; text-underline-offset: 4px; }
-.ci-top nav span { font-weight: 500; color: var(--muted); }
-.ci-top nav span::before { content: "·"; margin-inline-end: 9px; }
 .ci-top nav svg { width: 15px; height: 15px; color: var(--copper); }
 .ci-tools { gap: 3px; }
 .ci-tools button { gap: 7px; height: 40px; min-width: 40px; padding-inline: 10px; justify-content: center; font-weight: 600; border-radius: 8px; }
@@ -157,7 +155,6 @@
 @media (max-width: 650px) {
   .ci { width: calc(100% - 36px); padding-top: 10px; padding-bottom: 48px; }
   .ci-top nav { font-size: 14px; gap: 5px; }
-  .ci-top nav span::before { margin-inline-end: 5px; }
   .ci-tools { gap: 0; }
   .ci-tools button { min-width: 37px; padding-inline: 7px; }
   .ci-tools button span { display: none; }

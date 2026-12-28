@@ -39,10 +39,10 @@ it("keeps suggestions within the current filters", () => {
 it("removes one mobile filter while preserving the remaining filters and saved list", () => {
   show("saved=1&type=calculator&category=beginners&page=2");
   fireEvent.click(screen.getByRole("button",{name:"הסרת הסינון עם מחשבון"}));
-  expect(screen.getByRole("button",{name:"הסרת הסינון מתחילים"})).toBeInTheDocument();
+  expect(screen.getByRole("button",{name:"הסרת הסינון מושגי יסוד"})).toBeInTheDocument();
   expect(screen.getByText("ריבית דריבית")).toBeInTheDocument();
   expect(screen.queryByText("אדם סמית")).toBeNull();
-  fireEvent.click(screen.getByRole("button",{name:"הסרת הסינון מתחילים"}));
+  fireEvent.click(screen.getByRole("button",{name:"הסרת הסינון מושגי יסוד"}));
   expect(screen.getByText("אדם סמית")).toBeInTheDocument();
   expect(screen.queryByText("איגרת חוב ירוקה")).toBeNull();
 });

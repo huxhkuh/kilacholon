@@ -1,3 +1,5 @@
+import ReadingLevel from "@/components/ReadingLevel";
+import { readingLevel, levelOptions, levelFromParam } from "@/lib/reading-level";
 import { useSearchCorpus } from "@/hooks/useSearchCorpus";
 import SearchRetry from "@/components/SearchRetry";
 import { useDeferredValue, useMemo, useRef } from "react";
@@ -33,6 +35,7 @@ function GalleryTile({ entry, read }: { entry: Entry; read: boolean }) {
       {getCategory(entry.category)?.name}
       {isStubEntry(entry) && <span> · בקצרה</span>}
     </span>
+    <ReadingLevel entry={entry} />
     {read && <CheckCircle2 className="dictionary-tile-read" aria-label="נקרא" />}
   </Link>;
 }
@@ -58,6 +61,7 @@ export default function Dictionary() {
     return categories.filter(item => used.has(item.slug));
   }, [entries]);
   const category = availableCategories.find(item => item.slug === params.get("category"));
+  const level = levelFromParam(params.get("level"))?.value;
   const requestedLetter = params.get("letter") ?? "";
   const letter = requestedLetter.length === 1 && LETTERS.includes(requestedLetter) || requestedLetter === "#" ? requestedLetter : "";
   const deferredQuery = useDeferredValue(query);
@@ -65,8 +69,9 @@ export default function Dictionary() {
   const busy = pending || query !== deferredQuery;
   const rememberLink = useBrowseReturn(busy);
   const matching = useMemo(() => searchEntries(searchable, deferredQuery)
-    .filter(entry => (!category || category.slug === entry.category) && (!type || (type === "stub") === isStubEntry(entry))),
-    [searchable, deferredQuery, type, category]);
+    .filter(entry => (!category || category.slug === entry.category)
+      && (!level || readingLevel(entry).value === level) && (!type || (type === "stub") === isStubEntry(entry))),
+    [searchable, deferredQuery, type, category, level]);
   const available = new Set(matching.map(entry => firstLetter(entry.title)));
   const filtered = letter ? matching.filter(entry => firstLetter(entry.title) === letter) : matching;
   // Keep ranked matches together when searching, so an exact title is always first.
@@ -102,6 +107,10 @@ export default function Dictionary() {
         <option value="">כל התחומים</option>
         {availableCategories.map(item => <option key={item.slug} value={item.slug}>{item.name}</option>)}
       </select>
+      <select className="dictionary-level-filter" aria-label="סינון לפי רמת קריאה" value={level ?? ""}
+        onChange={event => update({ level: event.target.value, letter: "" })}>
+        {levelOptions.map(item => <option key={item.value} value={item.value === "all" ? "" : item.value}>{item.label}</option>)}
+      </select>
       <select className="dictionary-letter-filter" aria-label="בחירת אות ראשונה" value={letter}
         onChange={event => update({ letter: event.target.value })}>
         <option value="">כל האותיות</option>
@@ -126,7 +135,7 @@ export default function Dictionary() {
     <div className="dictionary-summary">
       <div className="results-summary">
         <p role="status">{busy ? "מחפשים…" : <>{entryCountLabel(filtered.length)}{letter === "#" ? " באותיות לועזיות ובמספרים" : letter ? ` באות ${letter}` : ranked ? " בחיפוש" : " במילון"}</>}</p>
-        {(query || type || letter || category) && <button className="browse-reset" onClick={reset}><RotateCcw />איפוס</button>}
+        {(query || type || letter || category || level) && <button className="browse-reset" onClick={reset}><RotateCcw />איפוס</button>}
         {readCount > 0 && <span>קראתם {entryCountLabel(readCount)} בדפדפן הזה</span>}
       </div>
       <fieldset className="dictionary-view">
@@ -151,6 +160,7 @@ export default function Dictionary() {
           <div className="min-w-0">
             <div className="flex flex-wrap gap-2 items-center">
               <h3>{entry.title}</h3>
+              <ReadingLevel entry={entry} />
               {isStubEntry(entry) && <Badge variant="secondary">בקצרה</Badge>}
               {isRead(entry.slug) && <CheckCircle2 className="size-4 text-muted-foreground" aria-label="נקרא" />}
             </div>

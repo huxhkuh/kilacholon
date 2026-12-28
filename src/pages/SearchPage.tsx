@@ -1,3 +1,4 @@
+import { readingLevel, levelOptions, levelFromParam } from "@/lib/reading-level";
 import { useSearchCorpus } from "@/hooks/useSearchCorpus";
 import SearchRetry from "@/components/SearchRetry";
 import { useBrowseReturn, useBrowseParams } from "./useBrowseParams";
@@ -37,7 +38,8 @@ export default function SearchPage() {
   const type = saved && requestedType === "topics" ? "" : requestedType;
   const topics = type === "topics";
   const calculators = type === "calculator";
-  const level = topics ? "" : params.get("level") ?? "";
+  const selectedLevel = topics ? undefined : levelFromParam(params.get("level"));
+  const level = selectedLevel?.value ?? "";
   const sort = params.get("sort") ?? "";
   const { visible, more } = useBrowseParams(PAGE_SIZE);
   const update = (key: string, value: string) => {
@@ -45,7 +47,7 @@ export default function SearchPage() {
   };
   const candidates = useMemo(() => entries.filter(entry => isTopicRequest(entry) === topics
       && (!category || entry.category === category)
-      && (!level || entry.level === level)
+      && (!level || readingLevel(entry).value === level)
       && (!saved || savedSlugs.includes(entry.slug))
       && (!calculators || isCalculatorEntry(entry.slug))
       && (type !== "stub" || isStubEntry(entry))
@@ -63,7 +65,7 @@ export default function SearchPage() {
     [results.length, query, deferredQuery, candidates]);
   const activeFilters = [
     ["category", getCategory(category)?.name],
-    ["level", level],
+    ["level", selectedLevel?.label],
     ["type", searchTypes.find(option => option.value === type)?.label],
     ["sort", sortOptions.find(option => option.value === sort)?.label],
   ].filter((filter): filter is [string, string] => !!filter[1]);
@@ -108,7 +110,7 @@ export default function SearchPage() {
         <div id="search-filters" className={topics ? "filter-bar topic-filters" : "filter-bar"}>
           <EntryFilter label="תחום" value={category} onChange={value => update("category", value)} options={[{ value: "all", label: "כל התחומים" }, ...availableCategories.map(item => ({ value: item.slug, label: item.name }))]} />
           {!topics && <>
-            <EntryFilter label="רמת היכרות" value={level} onChange={value => update("level", value)} options={[{ value: "all", label: "כל הרמות" }, ...["מתחילים", "בינוני", "מתקדם"].map(value => ({ value, label: value }))]} />
+            <EntryFilter label="רמת היכרות" value={level} onChange={value => update("level", value)} options={levelOptions} />
             <EntryFilter label="סוג ההסבר" value={type} onChange={value => update("type", value)} options={searchTypes} />
           </>}
           <EntryFilter label="מיון" value={sort} onChange={value => update("sort", value)} options={sortOptions} />

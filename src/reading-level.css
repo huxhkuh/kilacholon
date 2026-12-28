@@ -1,0 +1,17 @@
+/* The same markup is used on the pre-rendered reading pages. */
+.reading-level {
+  display: inline-flex; align-items: center; justify-content: center; gap: .55em;
+  padding: .33em .7em; border-radius: .55em; vertical-align: middle;
+  color: #884421; background: #f6f0ec; white-space: nowrap; direction: rtl;
+  font: 710 .9rem/1.2 Assistant, Arial, sans-serif; letter-spacing: normal;
+}
+.reading-level > span {
+  display: inline-flex; direction: ltr; align-items: flex-end; flex: none;
+  gap: .18em; height: 1.12em;
+}
+.reading-level i { width: .25em; height: .375em; border-radius: .1em; background: currentColor; }
+.reading-level i:nth-child(2) { height: .625em; }
+.reading-level i:nth-child(3) { height: .875em; }
+.reading-level i:nth-child(4) { height: 100%; }
+.reading-level i.dim { opacity: .21; }
+@media print { .reading-level { print-color-adjust: exact; } }
