@@ -1,0 +1,32 @@
+.info-shell {
+  display:grid;
+  grid-template-columns: minmax(9rem, 12rem) minmax(0, 43rem);
+  justify-content:center;
+  align-items:start;
+  gap: clamp(2rem, 6vw, 6rem);
+  padding-block: clamp(2rem, 6vw, 5rem) 6rem;
+  color: #122f52;
+}
+.info-shell nav { display:flex; flex-direction:column; border-inline-start:1px solid #ddd7cd; }
+.info-shell nav a { padding: .65rem 1rem; font-size:1.08rem; color:#4d5c70; margin-inline-start:-1px; border-inline-start: 3px solid transparent; }
+.info-shell nav a[aria-current] { border-color:#a45122; color:#913e12; font-weight:750; }
+.info-shell a:hover,.info-shell button:hover { text-decoration:underline; text-underline-offset:.25em; }
+.info-shell a:focus-visible,.info-shell button:focus-visible { outline:3px solid #914416; outline-offset:4px; }
+.info-shell header { border-bottom:1px solid #e1ddd6; padding-bottom:1.7rem; }
+.info-shell h1 { font-weight:700; font-size:clamp(2.1rem,5.4vw,3.7rem); line-height:1.15; letter-spacing:-.035em; color:#09234b; }
+.info-shell h1 span { color:#a45122; }
+.info-shell p { line-height:1.72; font-size:1.16rem; color:#364961; }
+.info-shell header p { margin-top:1rem; font-size:clamp(1.2rem,2.2vw,1.45rem); line-height:1.55; }
+.info-shell h2 { font-weight:600; font-size:clamp(1.3rem,2vw,1.52rem); line-height:1.35; margin:1.85rem 0 .35rem; }
+.info-links { display:flex; flex-wrap:wrap; gap:.5rem 1.75rem; border-top:1px solid #e1ddd6; margin-top:2.2rem; padding-top:1.1rem; }
+.info-history button,.info-mail a,.info-links a { min-height:44px; display:inline-flex; gap:.5rem; align-items:center; color:#934316; font-size:1.1rem; font-weight:700; }
+.info-history button { text-decoration:underline; text-underline-offset:4px; margin-inline-end:1.25rem; }
+.info-mail { background:#fbf7ef; padding: .8rem 1.25rem 1.25rem; margin-top:1.5rem; border-inline-start:3px solid #b36533; }
+.info-mail bdi { overflow-wrap:anywhere; }
+.info-mail a { max-width:100%; }
+.info-mail p,.info-history p { font-size:1rem; }
+@media(max-width:750px){
+  .info-shell { grid-template-columns: minmax(0,1fr); gap:1.65rem; padding-block:1rem 4rem; }
+  .info-shell nav { flex-direction:row; flex-wrap:wrap; border:0; column-gap:1rem; }
+  .info-shell nav a { border:none; border-bottom:2px solid transparent; padding:.55rem 0; font-size:1rem; }
+}

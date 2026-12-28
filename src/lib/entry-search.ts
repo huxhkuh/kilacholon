@@ -30,13 +30,41 @@ export function isTopicRequest(entry: Entry) {
   return isRequestText(entry.shortDescription, entry.fullDescription);
 }
 
-/** Keep editorial prompts below the reading material in both reading views. */
+// Only these legacy stub questions address the writer. A reader's question
+// about expanding insurance coverage, for instance, still belongs in the FAQ.
+const writerQuestions = new Set([
+  "מה צריך להרחיב על ביטוח?", "מה כדאי להרחיב לגבי מחלוקת?",
+  "מה כדאי להרחיב בחישוב השווי?", "מה צריך להרחיב לגבי אובדן?",
+  "מה מחייב הרחבה משפטית?", "מה צריך להרחיב לגבי תביעה?",
+  "מה כדאי להרחיב לגבי החידוש?", "מה צריך להרחיב לגבי ספק חיצוני?",
+  "מה כדאי להרחיב לפני השוואת שירותים?", "מה צריך להרחיב לגבי כישלון העסקה?",
+  "מה נדרש להרחבה?", "מה חסר בערך המלא?", "מה חסר להרחבה?",
+]);
+
+export function readerFaq(entry: Entry) {
+  return isStubEntry(entry) ? entry.faq.filter(({ q }) => !writerQuestions.has(q.trim())) : entry.faq;
+}
+
+// In five economics stubs only the opening sentence is an instruction.
+// Keep the factual sentences that follow it in the reader's explanation.
+const writerSentence = /^## (?:מה עוד יש להרחיב|נושאים להרחבה|להרחבה בהמשך|מה נדרש להרחיב|להרחבה)\r?\n(?:יש לפרט|נדרש להסביר|הערך המלא יבחן|יש לבחון) [^.\r\n]+\.(?=\s|$)[ \t]*/m;
+
+/** Keep editorial prompts in the contribution panel in both reading views. */
 export function explanationParts(entry: Entry) {
   const body = entry.fullDescription;
-  const start = isStubEntry(entry) ? body.search(/^## (?:נושאים להרחבת הערך|שאלות להרחבה|כיווני הרחבה)\s*$/m) : -1;
-  return start > 0
-    ? { explanation: body.slice(0, start), questions: body.slice(start) }
-    : { explanation: body, questions: "" };
+  if (!isStubEntry(entry)) return { explanation: body, questions: "" };
+
+  const start = body.search(/^## (?:נושאים להרחבת הערך|שאלות להרחבה|כיווני הרחבה)\s*$/m);
+  const prompts: string[] = [];
+  const explanation = (start > 0 ? body.slice(0, start) : body).replace(writerSentence, prompt => {
+    prompts.push(prompt.trim());
+    return "";
+  });
+  if (start > 0) prompts.push(body.slice(start));
+  for (const { q, a } of entry.faq) {
+    if (writerQuestions.has(q.trim())) prompts.push(`${q} ${a}`);
+  }
+  return { explanation, questions: prompts.join("\n\n") };
 }
 
 /** Resolve an exact slug first, then a unique normalized title or alias. */
@@ -53,8 +81,8 @@ export function resolveEntry(entries: Entry[], key: string): Entry | undefined {
 }
 
 export const readingMinutes = (entry: Entry) => entry.readingTime ?? Math.max(1, Math.ceil(
-  [entry.fullDescription, entry.whyImportant, entry.example, ...entry.pros, ...entry.cons,
-    ...entry.faq.map(item => `${item.q} ${item.a}`)].join(" ").split(/\s+/).length / 180,
+  [explanationParts(entry).explanation, entry.whyImportant, entry.example, ...entry.pros, ...entry.cons,
+    ...readerFaq(entry).map(item => `${item.q} ${item.a}`)].join(" ").split(/\s+/).length / 180,
 ));
 
 export function readingTimeLabel(entry: Entry) {
@@ -104,7 +132,7 @@ function indexEntry(entry: Entry) {
   const aliases = [...new Set([baseTitle, ...(entry.aliases ?? []).map(keywords),
     ...(searchAliases.get(entry.slug) ?? []).map(keywords)])].filter(alias => alias && alias !== title);
   const tags = topicTags(entry.tags).map(keywords);
-  const body = entry.searchText ?? normalizeSearch(`${entry.fullDescription} ${entry.whyImportant} ${entry.example}`);
+  const body = entry.searchText ?? normalizeSearch(`${explanationParts(entry).explanation} ${entry.whyImportant} ${entry.example}`);
   return {
     title, aliases, tags,
     heading: " " + [title, ...aliases].join(" ") + " ",

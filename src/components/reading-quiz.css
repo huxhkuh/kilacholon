@@ -1,0 +1,51 @@
+.reading-quiz {
+  width: min(100%, 700px);
+  margin: 38px auto 0;
+  color: var(--ink);
+  background: #f3f6fa;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  line-height: 1.5;
+  font-size: var(--ci-text, 19px);
+  --rq-gap: clamp(14px, 4vw, 24px);
+}
+.reading-quiz summary, .reading-quiz button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  cursor: pointer;
+}
+.reading-quiz summary { padding: 18px var(--rq-gap); border-radius: 16px; }
+.reading-quiz summary strong { font: 600 1em var(--display); }
+.reading-quiz summary span { margin-inline-start: auto; font-size: .85em; color: var(--muted); }
+.reading-quiz summary svg:first-child { color: var(--copper); }
+.reading-quiz[open] summary svg:last-child { transform: rotate(180deg); }
+.reading-quiz :is(summary, button, h3):focus-visible { outline: 2px solid var(--copper); outline-offset: 3px; }
+.rq-body { margin-inline: var(--rq-gap); padding-block: 18px var(--rq-gap); border-top: 1px solid var(--line); }
+.rq-body h3 { font-size: 1.05em; font-weight: 550; line-height: 1.5; }
+.rq-body h3 span { display: block; color: var(--copper); font: 600 .8em/1.5 'Assistant', sans-serif; margin-bottom: 6px; }
+.rq-choices { display: grid; gap: 8px; margin-top: 16px; }
+.rq-choices button {
+  background: white;
+  border: 1px solid #cbd5e3;
+  border-radius: 10px;
+  text-align: start;
+  padding: 9px 13px;
+  font-size: .95em;
+  font-weight: 550;
+}
+.rq-choices button span { display: grid; place-items: center; width: 26px; height: 26px; flex: none; color: var(--muted); background: #f3f6fa; border-radius: 50%; }
+.rq-choices button[aria-disabled="false"]:hover { border-color: var(--copper); color: var(--copper); }
+.rq-choices button[aria-disabled="true"] { cursor: default; color: var(--muted); }
+.rq-choices button.rq-correct { color: #115843; background: #eef9f5; border-color: #478571; }
+.rq-choices button.rq-wrong { color: #8e371e; background: #fff5ee; border-color: #b36851; }
+.rq-choices :is(.rq-correct, .rq-wrong) span { color: inherit; background: transparent; }
+.rq-body [role="status"] p { margin-top: 14px; font-size: .95em; }
+.reading-quiz .rq-action { margin-top: 16px; border-radius: 9px; padding: 9px 18px; font-size: .92em; font-weight: 600; background: var(--ink); color: white; }
+.reading-quiz .rq-action:hover { color: white; background: #204372; }
+@media (max-width: 380px) {
+  .reading-quiz summary { gap: 6px; }
+  .reading-quiz summary svg:first-child { display: none; }
+}
+@media print { .reading-quiz { display: none; } }

@@ -1,3 +1,4 @@
+import { withReviewedSources } from './reviewed-sources';
 import { entries as seedEntries, type Entry } from './content';
 
 // Build/test publication gate only. The browser uses reference.ts: a complete
@@ -5,5 +6,5 @@ import { entries as seedEntries, type Entry } from './content';
 const modules = import.meta.glob<Entry[]>('./expansion/*.json', { import: 'default' });
 export async function loadCatalog(): Promise<Entry[]> {
   const topics = await Promise.all(Object.values(modules).map(load => load()));
-  return [...seedEntries, ...topics.flat()];
+  return [...seedEntries, ...topics.flat().map(withReviewedSources)];
 }

@@ -33,5 +33,10 @@ export function useReadEntries() {
     isRead: (slug: string) => readSlugs.has(slug),
     markRead,
     readCount: readSlugs.size,
+    clearHistory: () => {
+      const persisted = writeList(STORAGE_KEY, []);
+      window.dispatchEvent(new Event(CHANGE_EVENT));
+      return persisted;
+    },
   };
 }

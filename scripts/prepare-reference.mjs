@@ -1,7 +1,7 @@
 import fs from 'node:fs/promises';
 import { illustrations } from "../src/data/illustrations/index.ts";
 import { entries } from '../src/data/content.ts';
-import { normalizeSearch, readingMinutes } from '../src/lib/entry-search.ts';
+import { explanationParts, normalizeSearch, readingMinutes } from '../src/lib/entry-search.ts';
 import { sourceCatalog, entryFile } from './reference-catalog.mjs';
 
 const catalog = await sourceCatalog();
@@ -19,7 +19,7 @@ for (const entry of catalog) {
   if (seedSlugs.has(entry.slug)) continue;
   // Keep the searchable body terms out of the initial JS. Versioning by the
   // article filename prevents older text matching a newer revision.
-  search[contentFile] = [...new Set(normalizeSearch(`${entry.fullDescription} ${entry.whyImportant} ${entry.example}`).split(' '))].join(' ');
+  search[contentFile] = [...new Set(normalizeSearch(`${explanationParts(entry).explanation} ${entry.whyImportant} ${entry.example}`).split(' '))].join(' ');
   index.push({
     ...entry, fullDescription: '', whyImportant: '', example: '', pros: [], cons: [], faq: [], sources: [],
     contentFile, readingTime: readingMinutes(entry),

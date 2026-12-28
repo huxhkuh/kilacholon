@@ -4,6 +4,7 @@ import Layout from "@/components/Layout";
 import ReadingArticle from "@/components/ReadingArticle";
 import { getEntry } from "@/data/content";
 import { Button } from "@/components/ui/button";
+import { subjectArt } from "@/lib/subject-art";
 import { appUrl } from "@/lib/urls";
 import { usePublishedEntries } from "@/hooks/usePublishedEntries";
 import { useReadEntries } from "@/hooks/useReadEntries";
@@ -21,6 +22,8 @@ export default function EntryPage() {
     if (!entry) return;
     const description = isTopicRequest(entry) ? "נושא שממתין לכתיבה במיכלכלה" : entry.shortDescription.slice(0, 155);
     const canonical = appUrl(`/entry/${entry.slug}`);
+    document.querySelector('meta[property="og:image"]')?.setAttribute("content", appUrl(`subjects/${subjectArt(entry)}.webp`));
+    document.querySelector('meta[property="og:type"]')?.setAttribute("content", "article");
     document.title = `${entry.title} — מיכלכלה`;
     document.querySelector('meta[name="description"]')?.setAttribute("content", description);
     document.querySelector('meta[property="og:title"]')?.setAttribute("content", document.title);

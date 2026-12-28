@@ -118,6 +118,7 @@ export default function TalkSection({ slug }: { slug: string }) {
     <div className="space-y-5">
       {user ? (
         <div className="rounded-xl border border-border bg-card p-4">
+          <p className="text-sm text-muted-foreground">התגובה ושם התצוגה יהיו גלויים לכולם. השאירו פרטים אישיים מחוץ לדיון.</p>
           <Textarea
             aria-label="שאלה או הצעה"
             value={body}
@@ -136,7 +137,7 @@ export default function TalkSection({ slug }: { slug: string }) {
         </div>
       ) : (
         <div className="flex flex-wrap items-center gap-3">
-          <p className="text-base text-muted-foreground">כדי לשאול שאלה או להציע תיקון צריך להתחבר.</p>
+          <p className="text-base text-muted-foreground">כדי לדווח כאן על טעות יש להיכנס לחשבון. התגובה ושם התצוגה יהיו גלויים לכולם.</p>
           <Button asChild size="sm"><Link to={`/auth?returnTo=${encodeURIComponent(`/entry/${slug}#talk`)}`}>כניסה או הרשמה</Link></Button>
         </div>
       )}

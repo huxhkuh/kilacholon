@@ -44,7 +44,7 @@ export default function Auth() {
   const [notice, setNotice] = useState<AuthNotice | null>(null);
   const resumeDraft = searchParams.get("draft") === "1";
   const returnPath = safeReturnPath(searchParams.get("returnTo"), resumeDraft ? "/edit" : "/profile");
-  const returnAuthPath = `auth?returnTo=${encodeURIComponent(returnPath)}`;
+  const returnAuthPath = `auth/?returnTo=${encodeURIComponent(returnPath)}`;
 
   // signup state
   const [email, setEmail] = useState("");
@@ -129,7 +129,7 @@ export default function Auth() {
       setNotice({ kind: "success", text });
       toast.success(text);
     } else {
-      const text = "ההרשמה התקבלה. שלחנו מייל אישור; רק לאחר לחיצה על הקישור תוכלו להתחבר ולשלוח עריכות.";
+      const text = "ההרשמה התקבלה. שלחנו מייל אישור. רק לאחר לחיצה על הקישור תוכלו להתחבר ולשלוח עריכות.";
       setSigninEmail(parsed.data.email);
       setMagicEmail(parsed.data.email);
       setNotice({ kind: "success", text });
@@ -251,7 +251,11 @@ export default function Auth() {
         )}
 
         <div className="rounded-2xl border border-border bg-card shadow-card p-6 md:p-8">
-          <Tabs defaultValue="magic" className="w-full">
+          <p className="mb-5 text-sm leading-relaxed text-muted-foreground">
+            הקריאה פתוחה לכולם. לכתיבה נדרש דוא״ל לאימות הכניסה. שם התצוגה עשוי להופיע ליד תגובות ועריכות. אפשר לבחור כינוי.
+            {" "}<Link to="/privacy" className="underline underline-offset-4">פרטיות</Link> · <Link to="/terms" className="underline underline-offset-4">תנאי שימוש</Link>
+          </p>
+          <Tabs dir="rtl" defaultValue="magic" className="w-full">
             <TabsList className="grid w-full grid-cols-3 mb-6">
               <TabsTrigger value="magic">קישור כניסה</TabsTrigger>
               <TabsTrigger value="signin">סיסמה</TabsTrigger>
@@ -261,15 +265,15 @@ export default function Auth() {
             <TabsContent value="magic">
               <form onSubmit={handleMagicLink} className="space-y-4">
                 <div className="rounded-lg border border-primary/15 bg-primary/5 p-3 text-sm text-foreground/80">
-                  ללא סיסמה וללא אישור מנהל: קישור חד-פעמי יישלח לאימייל ויאמת שזה החשבון שלכם.
+                  נשלח אליכם קישור חד־פעמי לכניסה ללא סיסמה. בכניסה הראשונה ייווצר חשבון.
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="ml-email">אימייל</Label>
-                  <Input id="ml-email" type="email" value={magicEmail} onChange={e => setMagicEmail(e.target.value)} required />
+                  <Input id="ml-email" autoComplete="email" type="email" value={magicEmail} onChange={e => setMagicEmail(e.target.value)} required />
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="ml-name">שם תצוגה <span className="text-muted-foreground">(למשתמש חדש)</span></Label>
-                  <Input id="ml-name" value={magicDisplayName} onChange={e => setMagicDisplayName(e.target.value)} maxLength={60} />
+                  <Input id="ml-name" autoComplete="nickname" value={magicDisplayName} onChange={e => setMagicDisplayName(e.target.value)} maxLength={60} />
                 </div>
                 <Button type="submit" className="w-full" disabled={busy}>
                   <Mail className="h-4 w-4" />
@@ -282,11 +286,11 @@ export default function Auth() {
               <form onSubmit={handleSignIn} className="space-y-4">
                 <div className="space-y-2">
                   <Label htmlFor="si-email">אימייל</Label>
-                  <Input id="si-email" type="email" value={signinEmail} onChange={e => setSigninEmail(e.target.value)} required />
+                  <Input id="si-email" autoComplete="username" type="email" value={signinEmail} onChange={e => setSigninEmail(e.target.value)} required />
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="si-pw">סיסמה</Label>
-                  <Input id="si-pw" type="password" value={signinPassword} onChange={e => setSigninPassword(e.target.value)} required />
+                  <Input id="si-pw" autoComplete="current-password" type="password" value={signinPassword} onChange={e => setSigninPassword(e.target.value)} required />
                 </div>
                 <Button type="submit" className="w-full" disabled={busy}>
                   {busy ? "מתחבר..." : "כניסה"}
@@ -304,15 +308,15 @@ export default function Auth() {
               <form onSubmit={handleSignUp} className="space-y-4">
                 <div className="space-y-2">
                   <Label htmlFor="su-name">שם תצוגה</Label>
-                  <Input id="su-name" value={displayName} onChange={e => setDisplayName(e.target.value)} required maxLength={60} />
+                  <Input id="su-name" autoComplete="nickname" value={displayName} onChange={e => setDisplayName(e.target.value)} required maxLength={60} />
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="su-email">אימייל</Label>
-                  <Input id="su-email" type="email" value={email} onChange={e => setEmail(e.target.value)} required />
+                  <Input id="su-email" autoComplete="email" type="email" value={email} onChange={e => setEmail(e.target.value)} required />
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="su-pw">סיסמה (6+ תווים)</Label>
-                  <Input id="su-pw" type="password" value={password} onChange={e => setPassword(e.target.value)} required minLength={6} />
+                  <Input id="su-pw" autoComplete="new-password" type="password" value={password} onChange={e => setPassword(e.target.value)} required minLength={6} />
                 </div>
                 <Button type="submit" className="w-full" disabled={busy}>
                   {busy ? "נרשם..." : "הרשמה לאתר"}

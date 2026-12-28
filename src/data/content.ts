@@ -1,3 +1,4 @@
+import { withReviewedSources } from './reviewed-sources.ts';
 import { TOPIC_CONTENT, readerSummary } from '../lib/entry-search.ts';
 import { seedEnhancements } from './seed-enhancements.ts';
 import { stubEnhancements } from './stub-enhancements.ts';
@@ -34,6 +35,7 @@ export type Entry = {
   aliases?: string[];
   /** Present only on index records whose article body is loaded separately. */
   contentFile?: string;
+  communityRevision?: boolean;
   searchText?: string;
   readingTime?: number;
 };
@@ -1389,18 +1391,19 @@ export const entries: Entry[] = originalEntries.map(entry => {
   const sources = [...sourceText.matchAll(/\[(https?:\/\/[^\s\]]+)\s+([^\]]+)\]/g)]
     .map(match => ({ url: match[1], title: match[2] }));
   const body = sourceText.replace(/(?:==[^\n]*==|##[^\n]*)\n(?:\* \[[\s\S]*)$/, '').trim();
-  return {
+  return withReviewedSources<Entry>({
     ...entry, ...fields,
     fullDescription: addition ? `${body}\n\n${addition}` : sourceText,
     sources: fields.sources ?? (sources.length ? sources : undefined),
     contentStatus: entry.tags.includes('קצרמר') ? 'stub' : 'article',
     updatedAt: patch ? '2026-09-16' : entry.updatedAt,
-  };
+  });
 });
 
 // עזרים
 const entryFromRevision = (revision: ApprovedRevision, base?: Entry): Entry => ({
   slug: revision.entry_slug,
+  communityRevision: true,
   title: revision.title,
   category: revision.category,
   tags: revision.tags ?? [],

@@ -1,7 +1,8 @@
 import { createHash } from 'node:crypto';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
-import { isStubEntry, isTopicRequest } from '../src/lib/entry-search.ts';
+import { infoPages } from '../src/lib/site-info.ts';
+import { isStubEntry, isTopicRequest, readerFaq } from '../src/lib/entry-search.ts';
 import { readingLevel } from '../src/lib/reading-level.ts';
 import { learningPaths } from '../src/data/paths.ts';
 import { subjectArt } from '../src/lib/subject-art.ts';
@@ -44,6 +45,8 @@ for (const entry of catalog) {
   assert.match(explanation, /<p>[^]+?<\/p>/, `${entry.slug}: static explanation missing`);
   assert.match(reader, /<section id="related"><h2>[^<]+<\/h2><ul><li><a href="[^"]+\/entry\/[^"]+\/\?view=static"/, `${entry.slug}: related link missing`);
   assert(!/\[\[|## |נושאים להרחבת הערך|שאלות להרחבה/.test(reader), `${entry.slug}: editorial material in reading view`);
+  assert.equal((reader.match(/<details><summary>/g) ?? []).length, readerFaq(entry).length, entry.slug + ': FAQ mismatch');
+  assert.equal((html.match(/property="og:image"/g) ?? []).length, 1, entry.slug + ': sharing image');
   const art = `${subjectArt(entry)}.webp`;
   assert(reader.includes(`/subjects/${art}"`), `${entry.slug}: static image missing`);
   assert(!verifiedImages.has(art), `${entry.slug}: reused illustration ${art}`);
@@ -63,6 +66,19 @@ assert.equal((dictionary.match(/\/entry\/[^"\s]+\/\?view=static/g) ?? []).length
 assert.equal((dictionary.match(/ — בקצרה</g) ?? []).length, readable.filter(isStubEntry).length);
 assert(!dictionary.includes('קצרמר'));
 const home = await fs.readFile('dist/index.html', 'utf8');
+const sitemap = await fs.readFile('dist/sitemap.xml', 'utf8');
+for (const page of infoPages) {
+  const info = await fs.readFile(`dist${page.path}/index.html`, 'utf8');
+  assert(info.includes(`<h1>${page.title}</h1>`), page.path);
+  assert(sitemap.includes(page.path + '/</loc>'), page.path);
+}
+assert.equal((home.match(/property="og:image"/g) ?? []).length, 1);
+assert(home.includes('/share.jpg'));
+await fs.access('dist/share.jpg');
+for (const page of ['auth', 'profile', 'edit', 'edit/ribit-deribit', 'admin/users', 'admin/revisions']) {
+  assert((await fs.readFile(`dist/${page}/index.html`, 'utf8')).includes('content="noindex,nofollow"'), page);
+  assert(!sitemap.includes('/' + page + '/</loc>'), page);
+}
 const guide = await fs.readFile('dist/writing-guide/index.html', 'utf8');
 const legacy = await fs.readFile('dist/help/wiki-syntax/index.html', 'utf8');
 assert(home.includes(`<title>${tagline} — מיכלכלה</title>`));

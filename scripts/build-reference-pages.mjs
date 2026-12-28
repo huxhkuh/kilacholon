@@ -1,7 +1,8 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { brandDescription, guideDescription, guideTitle, tagline } from '../src/lib/brand.ts';
-import { explanationParts, isStubEntry, isTopicRequest, readingTimeLabel } from '../src/lib/entry-search.ts';
+import { infoPages, contactEmail, contactLink } from '../src/lib/site-info.ts';
+import { explanationParts, readerFaq, isStubEntry, isTopicRequest, readingTimeLabel } from '../src/lib/entry-search.ts';
 import { readingLevel } from '../src/lib/reading-level.ts';
 import { subjectArt } from '../src/lib/subject-art.ts';
 import { illustrations } from '../src/data/illustrations/index.ts';
@@ -129,15 +130,17 @@ function staticReader(entry, body, image) {
       </header>
       ${body}
     </article>
+    ${infoNav}
   </main>`;
 }
 
 const urls = [];
+const infoNav = `<nav aria-label="מידע ושירות" style="margin-top:2rem;display:flex;gap:1rem;flex-wrap:wrap">${infoPages.map(item => `<a href="${escape(new URL(item.path.slice(1) + '/?view=static', base).href)}">${escape(item.label)}</a>`).join('')}</nav>`;
 async function page(route, title, description, body, entry) {
   const url = new URL(route, base).href;
-  const image = entry && new URL(`subjects/${subjectArt(entry)}.webp`, base);
+  const image = new URL(entry ? `subjects/${subjectArt(entry)}.webp` : 'share.jpg', base);
   const structured = entry ? { '@context': 'https://schema.org', '@type': 'Article', headline: entry.title, description, inLanguage: 'he', dateModified: entry.updatedAt, image: image.href, mainEntityOfPage: url } : null;
-  const content = entry ? staticReader(entry, body, image) : `<main data-static-reference dir="rtl" lang="he" style="max-width:740px;margin:2rem auto;padding:1.25rem;line-height:1.8"><nav><a href="${escape(base.href)}">מיכלכלה</a> · <a href="${escape(new URL('dictionary/?view=static', base).href)}">לכל ${catalog.length} הערכים</a></nav><h1>${escape(title)}</h1><p>${escape(description)}</p>${body}</main>`;
+  const content = entry ? staticReader(entry, body, image) : `<main data-static-reference dir="rtl" lang="he" style="max-width:740px;margin:2rem auto;padding:1.25rem;line-height:1.8"><nav><a href="${escape(base.href)}">מיכלכלה</a> · <a href="${escape(new URL('dictionary/?view=static', base).href)}">לכל ${catalog.length} הערכים</a></nav><h1>${escape(title)}</h1><p>${escape(description)}</p>${body}${infoNav}</main>`;
   let html = shell.replace(/<title>.*?<\/title>/, () => `<title>${escape(title)} — מיכלכלה</title>`)
     .replace(/<meta name="description"[^>]*>/, () => `<meta name="description" content="${escape(description)}" />`)
     .replace(/<link rel="canonical"[^>]*>/, () => `<link rel="canonical" href="${escape(url)}" />`)
@@ -145,12 +148,13 @@ async function page(route, title, description, body, entry) {
     .replace(/<meta property="og:description"[^>]*>/, () => `<meta property="og:description" content="${escape(description)}" />`)
     .replace(/<meta property="og:url"[^>]*>/, () => `<meta property="og:url" content="${escape(url)}" />`)
     .replace('<div id="root"></div>', () => `<div id="root">${content}</div>`);
+  html = html.replace('</head>', () => `<meta property="og:image" content="${escape(image.href)}" /><meta property="og:locale" content="he_IL" /><meta property="og:site_name" content="מיכלכלה" /><meta name="twitter:card" content="summary_large_image" /></head>`);
   if (!route && hero) {
     html = html.replace('</head>', `<link rel="preload" as="image" fetchpriority="high" href="${escape(new URL('assets/' + hero, base).pathname)}" /></head>`);
   }
   if (structured) {
     html = html.replace('<meta property="og:type" content="website" />', '<meta property="og:type" content="article" />')
-      .replace('</head>', () => `${readerStyle}<meta property="og:image" content="${escape(image.href)}" /><script type="application/ld+json">${JSON.stringify(structured).replace(/</g, '\\u003c')}</script></head>`);
+      .replace('</head>', () => `${readerStyle}<script type="application/ld+json">${JSON.stringify(structured).replace(/</g, '\\u003c')}</script></head>`);
     const payload = JSON.stringify({ contentFile: entryFile(entry), entry }).replace(/</g, '\\u003c');
     html = html.replace('</body>', () => `<script type="application/json" id="entry-data">${payload}</script></body>`);
   }
@@ -162,6 +166,8 @@ async function page(route, title, description, body, entry) {
 for (const entry of catalog) {
   if (!/^[a-z0-9\u0590-\u05ff-]+$/.test(entry.slug)) throw new Error('Unsafe entry route');
   const { explanation } = explanationParts(entry);
+  const faq = readerFaq(entry);
+  const report = contactLink("תיקון בערך " + entry.title, new URL(`entry/${entry.slug}/`, base).href);
   const question = entry.slug === 'ribit-deribit' ? 'כמה כסף יצטבר?' : illustrations[entry.slug]?.[0];
   if (!question || !entry.example) throw new Error(`${entry.slug}: missing worked example`);
   const sources = (entry.sources ?? []).filter(source => /^https?:\/\//.test(source.url)).map(source => `<li><a href="${escape(source.url)}" rel="noopener noreferrer"><bdi>${escape(source.title)}</bdi></a></li>`).join('');
@@ -176,9 +182,9 @@ for (const entry of catalog) {
     points('מה אפשר ללמוד', entry.pros),
     points('מגבלות וטעויות נפוצות', entry.cons),
     '</div>',
-    entry.faq.length && `<section id="faq"><h2>שאלות שעולות בדרך</h2>${entry.faq.map(item => `<details><summary>${escape(item.q)}</summary><p>${inline(item.a)}</p></details>`).join('')}</section>`,
+    faq.length && `<section id="faq"><h2>שאלות שעולות בדרך</h2>${faq.map(item => `<details><summary>${escape(item.q)}</summary><p>${inline(item.a)}</p></details>`).join('')}</section>`,
     related && `<section id="related"><h2>מה עוד תרצו להבין?</h2><ul>${related}</ul></section>`,
-    `<section id="sources"><h2>מקורות ועדכונים</h2>${sources ? `<ul>${sources}</ul>` : ''}<time datetime="${escape(entry.updatedAt)}">עודכן ב־${new Date(entry.updatedAt).toLocaleDateString('he-IL', { timeZone: 'UTC' })}</time></section>`,
+    `<section id="sources"><h2>מקורות ועדכונים</h2>${sources ? `<ul>${sources}</ul>` : ''}<time datetime="${escape(entry.updatedAt)}">עודכן ב־${new Date(entry.updatedAt).toLocaleDateString('he-IL', { timeZone: 'UTC' })}</time>${report ? `<p><a href="${escape(report)}">דיווח על טעות במייל</a></p>` : ''}</section>`,
     '</div>',
   ].filter(Boolean).join('');
   await page(`entry/${entry.slug}/`, entry.title, entry.shortDescription, body, entry);
@@ -197,6 +203,30 @@ const paths = learningPaths.map(path =>
   `<section><h3>${escape(path.question)}</h3><ol>${path.steps.map(slug => `<li>${readingLink(bySlug.get(slug))}</li>`).join('')}</ol></section>`
 ).join('');
 await page('', tagline, brandDescription, `<h2 id="paths">מסלולי קריאה</h2>${paths}<h2>תחומי ידע</h2>${topics}`);
+for (const info of infoPages) {
+  const mail = contactLink(info.path === '/contact' ? 'פנייה למערכת' : info.label);
+  const address = mail && ['/contact', '/privacy', '/accessibility'].includes(info.path)
+    ? `<p><a href="${escape(mail)}"><bdi>${escape(contactEmail)}</bdi></a></p>` : '';
+  const sections = info.sections.map(([title, text]) => `<h2>${escape(title)}</h2><p>${escape(text)}</p>`).join('');
+  const links = info.links.map(([link, label]) => `<p><a href="${escape(new URL(link.slice(1), base).href)}">${escape(label)}</a></p>`).join('');
+  await page(info.path.slice(1) + '/', info.title, info.description, address + sections + links);
+}
+
+// Serve direct auth callbacks (including their fragments) and editor links
+// without an intermediary 404 page. Keep account pages out of the sitemap.
+for (const [route, title] of [
+  ['auth', 'כניסה והרשמה'], ['profile', 'הפרופיל שלי'], ['edit', 'כתיבת ערך'],
+  ['admin/revisions', 'בדיקת הצעות'], ['admin/users', 'ניהול משתמשים'],
+  ...catalog.map(entry => [`edit/${entry.slug}`, `הצעת שיפור — ${entry.title}`]),
+]) {
+  const dir = path.join('dist', route);
+  await fs.mkdir(dir, { recursive: true });
+  await fs.writeFile(path.join(dir, 'index.html'), shell
+    .replace(/<title>.*?<\/title>/, () => `<title>${escape(title)} — מיכלכלה</title><meta name="robots" content="noindex,nofollow" />`)
+    .replace(/<link rel="canonical"[^>]*>/, '')
+    .replace('<div id="root"></div>', `<div id="root"><noscript>לכניסה ולכתיבה יש להפעיל JavaScript. <a href="${escape(new URL('dictionary/?view=static', base).href)}">לקריאה במילון</a></noscript></div>`));
+}
+
 // Open search links directly on GitHub Pages, including filters and saved lists.
 await fs.mkdir('dist/search', { recursive: true });
 await fs.writeFile('dist/search/index.html', shell

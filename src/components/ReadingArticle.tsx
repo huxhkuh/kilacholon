@@ -1,9 +1,11 @@
+import ReadingQuiz from "./ReadingQuiz";
+import { contactLink } from "@/lib/site-info";
 import ReadingLevel from "@/components/ReadingLevel";
 import { lazy, useEffect, useRef, useState, type CSSProperties } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import {
   ArrowLeft, ArrowUp, ArrowUpLeft, Bookmark, BookmarkCheck, BookOpen, ChevronDown, ChevronLeft, Clock3,
-  Ellipsis, History, Pencil, Printer, RotateCcw, Share2, ZoomIn, ZoomOut,
+  Ellipsis, Flag, History, Pencil, Printer, RotateCcw, Share2, ZoomIn, ZoomOut,
 } from "lucide-react";
 import { toast } from "sonner";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
@@ -11,7 +13,7 @@ import { entries as seeds, getCategory, getEntry, type Entry } from "@/data/cont
 import { useAuth } from "@/hooks/useAuth";
 import { useSavedEntries } from "@/hooks/useSavedEntries";
 import { appUrl, isSafeExternalUrl } from "@/lib/urls";
-import { explanationParts, isStubEntry, readingTimeLabel, isTopicRequest } from "@/lib/entry-search";
+import { explanationParts, readerFaq, isStubEntry, readingTimeLabel, isTopicRequest } from "@/lib/entry-search";
 import { subjectArt } from "@/lib/subject-art";
 import { illustrations } from "@/data/illustrations";
 import ArticleExample from "./ArticleExample";
@@ -86,6 +88,7 @@ function readingSections(article: HTMLElement) {
   }
   if (article.querySelector(":scope > .ci-read > #pros-cons")) sections.set("pros-cons", "שימושים ומגבלות");
   if (article.querySelector("#faq")) sections.set("faq", "שאלות ותשובות");
+  if (article.querySelector("#quiz")) sections.set("quiz", "בדיקת הבנה");
   if (article.querySelector("#learning-path")) sections.set("learning-path", "המשך מסלול הקריאה");
   if (article.querySelector("#related")) sections.set("related", "להמשך הקריאה");
   return [...sections];
@@ -139,6 +142,8 @@ export default function ReadingArticle({entry, entries}: Props) {
   const compound = slug === seed?.slug;
   const waiting = isTopicRequest(entry);
   const {questions} = explanationParts(entry);
+  const faq = readerFaq(entry);
+  const report = contactLink("תיקון בערך " + entry.title, canonical);
   const short = isStubEntry(entry);
   const titleStyle = entry.title.length > 23 ? "ci-title-long" : entry.title.length > 15 ? "ci-title-medium" : "";
   const saved = isSaved(slug);
@@ -214,6 +219,8 @@ export default function ReadingArticle({entry, entries}: Props) {
               {font !== defaultFont && <DropdownMenuItem onSelect={()=>changeFont(defaultFont)}><RotateCcw/>חזרה לגודל הרגיל</DropdownMenuItem>}
               <DropdownMenuItem onSelect={()=>window.print()}><Printer/>הדפסה</DropdownMenuItem>
               <DropdownMenuItem onSelect={()=>{nextSection.current = "sources";}}><BookOpen/>{sources.length ? "מקורות ועדכונים" : "עדכונים"}</DropdownMenuItem>
+              {report ? <DropdownMenuItem asChild><a href={report}><Flag/>דיווח על טעות במייל</a></DropdownMenuItem>
+                : <DropdownMenuItem onSelect={()=>{nextSection.current = "talk";}}><Flag/>דיווח על טעות</DropdownMenuItem>}
               {sections.length > 0 && <>
                 <DropdownMenuSeparator/>
                 <DropdownMenuLabel>דילוג בערך</DropdownMenuLabel>
@@ -244,12 +251,13 @@ export default function ReadingArticle({entry, entries}: Props) {
       {waiting ? <section id="full"><h2>נושא שממתין לכתיבה</h2><p>אפשר להתחיל בהסבר קצר, להוסיף דוגמה ומקור ולשלוח לבדיקה.</p></section>
         : compound && !authored ? <div id="full"><CompoundArticle/></div>
         : <Explanation entry={entry} entries={entries}/>}
-      {entry.faq.length>0 && <section id="faq" className="ci-chapter">
+      {faq.length>0 && <section id="faq" className="ci-chapter">
         <h2>שאלות שעולות בדרך</h2>
-        {entry.faq.map(item=><details key={item.q} className="ci-answer">
+        {faq.map(item=><details key={item.q} className="ci-answer">
           <summary>{item.q}<ChevronDown aria-hidden="true" /></summary><p>{item.a}</p>
         </details>)}
       </section>}
+      {!waiting && !entry.communityRevision && <ReadingQuiz slug={slug} />}
       <PathContinuation slug={slug} entries={entries} />
       {links.length > 0 && <section id="related" className="ci-chapter ci-next">
         <h2>מה עוד תרצו להבין?</h2>
@@ -263,6 +271,7 @@ export default function ReadingArticle({entry, entries}: Props) {
         {sources.map((s,i)=><a href={s.url} key={i} rel="noopener noreferrer" target="_blank"><bdi>{s.title}</bdi><ArrowUpLeft/></a>)}
         {!compound && !waiting && <p className="ci-disclaimer">הדוגמאות להמחשה בלבד. התנאים בפועל תלויים במוצר, במדינה ובמועד הבדיקה.</p>}
         <div className="ci-review">
+          {report && <a href={report} className="text-primary underline underline-offset-4"><Flag aria-hidden="true"/>דיווח על טעות במייל</a>}
           <details id="history" onToggle={e=>setHistory(e.currentTarget.open)}>
             <summary aria-label={"מה השתנה? עודכן ב־"+date}><History/>עודכן ב־<time dateTime={entry.updatedAt}>{date}</time><ChevronDown/></summary>
             {history && <HistorySection slug={slug}/>}

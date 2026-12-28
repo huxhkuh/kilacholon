@@ -59,6 +59,7 @@ function Editor({ isStub }: { isStub: boolean }) {
   const [explField, setExplField] = useState(localDraft?.explField ?? "");
   const [exField, setExField] = useState(localDraft?.exField ?? "");
   const [draftState, setDraftState] = useState<"saved" | "error" | null>(null);
+  const [signInBlocked, setSignInBlocked] = useState(false);
   const [editorInitialized, setEditorInitialized] = useState(isNew);
   const submitted = useRef(false);
   const initializedSlug = useRef<string | null>(null);
@@ -102,9 +103,17 @@ function Editor({ isStub }: { isStub: boolean }) {
   }, [authLoading, user, guestDraftMode, navigate, authPath]);
 
   const currentDraft = useMemo<EditDraft>(() => ({ title, category, summary, content, tagsRaw, changeSummary, isStub, defField, explField, exField, expandMode }), [title, category, summary, content, tagsRaw, changeSummary, isStub, defField, explField, exField, expandMode]);
+
+  function saveBeforeSignIn(event: React.MouseEvent<HTMLAnchorElement>) {
+    if (writeDraft(draftId, currentDraft)) return;
+    event.preventDefault();
+    setDraftState("error");
+    setSignInBlocked(true);
+  }
+
   useEffect(() => {
     if (catalogLoading || isCommunityLoading || !editorInitialized || (!isNew && !existing) || submitted.current) return;
-    // Cleanup also saves synchronously before a link navigates to sign-in.
+    // Also persist changes that are still pending when the editor unmounts.
     const persist = () => {
       if (submitted.current) return;
       const ok = writeDraft(draftId, currentDraft);
@@ -289,8 +298,14 @@ function Editor({ isStub }: { isStub: boolean }) {
                 אפשר להתחיל לכתוב כאן. נבקש מכם להיכנס לחשבון לפני השליחה לבדיקה.
               </p>
               <Button asChild size="sm" variant="outline">
-                <Link to={authPath}>התחברות לשליחה</Link>
+                <Link to={authPath} onClick={saveBeforeSignIn}>התחברות לשליחה</Link>
               </Button>
+              {signInBlocked && draftState === "error" && (
+                <p role="alert" className="w-full text-sm text-foreground m-0">
+                  לא הצלחנו לשמור את הטיוטה. העתיקו את הטקסט למקום בטוח והדביקו אותו בעורך אחרי ההתחברות.{" "}
+                  <Link to={authPath} className="underline font-medium">העתקתי את הטקסט, אפשר להמשיך להתחברות</Link>
+                </p>
+              )}
             </div>
           )}
           <h1 className="heading-display text-3xl md:text-4xl text-primary leading-tight">

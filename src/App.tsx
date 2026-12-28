@@ -7,6 +7,8 @@ import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { AuthProvider } from "@/hooks/useAuth";
 import Index from "./pages/Index.tsx";
+import { infoPages } from "@/lib/site-info";
+const SiteInfo = lazy(() => import("./pages/SiteInfo"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 const Categories = lazy(() => import("./pages/Categories"));
 const CategoryPage = lazy(() => import("./pages/CategoryPage"));
@@ -51,7 +53,7 @@ const App = () => (
             <Route path="/profile" element={<Profile />} />
             <Route path="/admin/users" element={<AdminUsers />} />
             <Route path="/admin/revisions" element={<ReviewRevisions />} />
-            {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
+            {infoPages.map(({ path }) => <Route key={path} path={path} element={<SiteInfo />} />)}
             <Route path="*" element={<NotFound />} />
           </Routes>
           </Suspense>

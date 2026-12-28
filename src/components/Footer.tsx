@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import { infoPages } from "@/lib/site-info";
 import { writerLinks } from "@/lib/discovery";
 
 export default function Footer() {
@@ -26,6 +27,9 @@ export default function Footer() {
           <span className="text-sm text-muted-foreground">© {new Date().getFullYear()} מיכלכלה</span>
         </div>
       </div>
+      <nav className="container border-t border-border flex flex-wrap items-center gap-x-7 py-3 text-base font-semibold text-primary" aria-label="מידע ושירות">
+        {infoPages.map(({ path, label }) => <Link key={path} to={path} className="py-3 hover:underline underline-offset-4">{label}</Link>)}
+      </nav>
     </footer>
   );
 }
