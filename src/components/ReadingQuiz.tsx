@@ -1,4 +1,4 @@
-import { useId, useRef, useState } from "react";
+import { useId, useLayoutEffect, useRef, useState } from "react";
 import { ArrowLeft, Check, ChevronDown, ListChecks, RotateCcw, X } from "lucide-react";
 import { readingQuizzes, type ReadingQuestion } from "../data/reading-quiz";
 import "./reading-quiz.css";
@@ -12,6 +12,12 @@ function Quiz({ questions }: { questions: ReadingQuestion[] }) {
   const [answers, setAnswers] = useState<number[]>([]);
   const [index, setIndex] = useState(0);
   const heading = useRef<HTMLHeadingElement>(null);
+  const previousStep = useRef(index);
+  useLayoutEffect(() => {
+    if (previousStep.current === index) return;
+    previousStep.current = index;
+    heading.current?.focus();
+  }, [index]);
   const id = useId();
   const total = questions.length;
   const question = questions[index];
@@ -25,7 +31,6 @@ function Quiz({ questions }: { questions: ReadingQuestion[] }) {
       setAnswers([]);
       setIndex(0);
     }
-    requestAnimationFrame(() => heading.current?.focus());
   }
 
   return <details className="reading-quiz" dir="rtl" id="quiz">

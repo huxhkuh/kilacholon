@@ -32,6 +32,7 @@ it("locks an answer, explains it, counts the score and supports another attempt"
     fireEvent.click(container.querySelector(".rq-action")!);
   });
   expect(screen.getByRole("heading").textContent).toContain("2 מתוך 3");
+  expect(document.activeElement).toBe(screen.getByRole("heading"));
   fireEvent.click(screen.getByText("לניסיון נוסף"));
   expect(screen.getByRole("heading").textContent).toContain("1 מתוך 3");
   expect(screen.getByRole("status").textContent).toBe("");

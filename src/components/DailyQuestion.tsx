@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowLeft, Check, X } from "lucide-react";
 import { referenceBySlug } from "@/data/reference";
@@ -113,6 +113,12 @@ export default function DailyQuestion() {
   const [step, setStep] = useState(0);
   const [choice, setChoice] = useState<number | null>(null);
   const title = useRef<HTMLHeadingElement>(null);
+  const previousStep = useRef(step);
+  useLayoutEffect(() => {
+    if (previousStep.current === step) return;
+    previousStep.current = step;
+    title.current?.focus();
+  }, [step]);
   const question = questions[(start + step) % questions.length];
   const entry = referenceBySlug.get(question.slug);
   if (!entry) return null;
@@ -122,7 +128,6 @@ export default function DailyQuestion() {
   function next() {
     setChoice(null);
     setStep(previous => (previous + 1) % questions.length);
-    requestAnimationFrame(() => title.current?.focus());
   }
 
   return <section className="daily-question" id="daily-question" aria-labelledby="daily-title" dir="rtl">
