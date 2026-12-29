@@ -13,6 +13,8 @@ import { sourceCatalog, entryFile } from './reference-catalog.mjs';
 const catalog = await sourceCatalog();
 const readable = catalog.filter(entry => !isTopicRequest(entry));
 const index = JSON.parse(await fs.readFile('src/data/generated/reference-index.json', 'utf8'));
+const wordmark = await fs.readFile('dist/michlchala.svg', 'utf8');
+assert(wordmark.includes('id="wordmark"'), 'Missing SVG target for the wordmark');
 const verifiedImages = new Set();
 const imageHashes = new Map();
 const textContent = markup => markup.replace(/<[^>]*>/g, '').replace(/&quot;/g, '"').replace(/&#39;/g, "'")
@@ -28,6 +30,7 @@ for (const entry of catalog) {
   assert.deepEqual(JSON.parse(embedded), { contentFile: file, entry }, `${entry.slug}: bootstrap mismatch`);
   const reader = html.match(/<main data-static-reference class="static-reader"[^>]*>([^]*?)<\/main>/)?.[1];
   assert(reader, `${entry.slug}: static reading missing`);
+  assert(reader.includes('/michlchala.svg" alt="מיכלכלה"'), entry.slug + ': missing reader wordmark');
   const { label, rank } = readingLevel(entry);
   const badge = reader.match(/<b class="reading-level"[^>]*>(.*?)<\/b>/)?.[1] ?? '';
   assert.equal(textContent(badge), label, `${entry.slug}: incorrect reading level`);
@@ -74,6 +77,7 @@ for (const page of infoPages) {
 }
 assert.equal((home.match(/property="og:image"/g) ?? []).length, 1);
 assert(home.includes('/share.jpg'));
+assert(home.includes('/michlchala.svg" alt="מיכלכלה"'), 'Missing home wordmark');
 await fs.access('dist/share.jpg');
 for (const page of ['auth', 'profile', 'edit', 'edit/ribit-deribit', 'admin/users', 'admin/revisions']) {
   assert((await fs.readFile(`dist/${page}/index.html`, 'utf8')).includes('content="noindex,nofollow"'), page);

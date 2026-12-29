@@ -1,3 +1,4 @@
+import Wordmark from "@/components/Wordmark";
 import { Link, useNavigate } from "react-router-dom";
 import { useMemo, useState } from "react";
 import { ArrowLeft, LayoutGrid, Shuffle } from "lucide-react";
@@ -40,7 +41,7 @@ export default function Index() {
       <section className="home-hero">
         <div className="container">
           <div className="hero-copy">
-            <h1 className="hero-title">מיכלכלה<span className="brand-dot" aria-hidden="true">.</span></h1>
+            <h1 className="hero-title"><Wordmark /></h1>
             <p className="hero-lead">{tagline}.</p>
             <p className="hero-description">{brandDescription}</p>
             <HomeSearch entries={entries} />

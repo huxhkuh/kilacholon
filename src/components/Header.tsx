@@ -1,3 +1,4 @@
+import Wordmark from "@/components/Wordmark";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { ChevronDown, Menu, Search, Pencil, User, LogOut, FileCheck2, UserCog } from "lucide-react";
 import { useEffect, useState } from "react";
@@ -56,7 +57,7 @@ export default function Header() {
         {ornament}
         <Link to="/" className="brand" aria-label="מיכלכלה — לדף הבית">
           <img src={import.meta.env.BASE_URL + "coin.webp"} width="44" height="44" alt="" />
-          <span>מיכלכלה<span className="brand-dot">.</span></span>
+          <Wordmark />
         </Link>
         <nav aria-label="ניווט ראשי" className="masthead-links">{navigation}</nav>
         <div className="masthead-actions">
@@ -101,7 +102,7 @@ export default function Header() {
           <Sheet open={open} onOpenChange={setOpen}>
             <SheetTrigger asChild><Button size="icon" variant="ghost" className="masthead-menu" aria-label="פתיחת תפריט ניווט"><Menu /></Button></SheetTrigger>
             <SheetContent side="right" className="mobile-navigation overflow-y-auto pt-14" dir="rtl">
-              <SheetTitle>מיכלכלה</SheetTitle>
+              <SheetTitle><Wordmark /></SheetTitle>
               <SheetDescription>מקום פשוט להבין כסף.</SheetDescription>
               <nav aria-label="ניווט במכשיר נייד" className="flex flex-col mt-5">
                 {navigation}

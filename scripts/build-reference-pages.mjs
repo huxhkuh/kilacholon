@@ -16,6 +16,7 @@ if (!base.pathname.endsWith('/')) base.pathname += '/';
 const hero = (await fs.readdir("dist/assets")).find(name => /^hero-[\w-]+\.webp$/.test(name));
 const shell = await fs.readFile('dist/index.html', 'utf8');
 const escape = text => String(text).replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
+const homeLink = `<a class="reader-brand" href="${escape(base.href)}"><img src="${escape(new URL('michlchala.svg', base).pathname)}" alt="מיכלכלה" width="109" height="25" style="display:inline-block;vertical-align:middle"></a>`;
 const bySlug = new Map(catalog.map(entry => [entry.slug, entry]));
 const readingLink = (entry, label = entry.title) => `<a href="${escape(new URL(`entry/${entry.slug}/?view=static`, base).href)}">${escape(label)}</a>`;
 
@@ -70,8 +71,8 @@ ${levelStyle}
 .static-reader a:hover { color:#a44e20 }
 .static-reader nav { display:flex;align-items:center;gap:8px 16px;flex-wrap:wrap;font-size:16px;color:#4d5e77 }
 .static-reader nav a { font-weight:600;color:#a44e20;text-decoration:none }
-.static-reader nav a:first-child { margin-inline-end:auto;font:700 25px Rubik,Arial,sans-serif;color:#09234b }
-.static-reader nav a:first-child::after,.static-reader h1.dot::after { content:'.';color:#b25a2b }
+.static-reader nav .reader-brand { margin-inline-end:auto }
+.static-reader h1.dot::after { content:'.';color:#b25a2b }
 .static-reader header { display:grid;grid-template-columns:minmax(0,1fr) 34%;column-gap:5%;align-items:center;margin:24px 0 32px }
 .static-reader h1,.static-reader h2 { font:650 1.5em/1.2 Rubik,Arial,sans-serif;letter-spacing:-.03em;text-wrap:balance;margin:1.5em 0 .55em }
 .static-reader h1 { align-self:end;font-size:clamp(42px,5.3vw,70px);font-weight:700;margin:0 }
@@ -95,7 +96,7 @@ ${levelStyle}
 @media (max-width:650px) {
   .static-reader { font-size:18px;padding-top:14px }
   .static-reader nav { gap:6px 12px;font-size:14px }
-  .static-reader nav a:first-child { flex-basis:100%;font-size:21px }
+  .static-reader nav .reader-brand { flex-basis:100% }
   .static-reader header { grid-template-columns:minmax(0,1fr) 29%;column-gap:2%;margin:14px 0 20px }
   .static-reader header img { grid-row:1 }
   .static-reader h1 { font-size:clamp(29px,8.6vw,46px);align-self:center }
@@ -116,7 +117,7 @@ function staticReader(entry, body, image) {
   const category = categories.find(item => item.slug === entry.category);
   return `<main data-static-reference class="static-reader" dir="rtl" lang="he">
     <nav aria-label="מיקום באתר">
-      <a href="${escape(base.href)}">מיכלכלה</a>
+      ${homeLink}
       <a href="${escape(new URL('dictionary/?view=static', base).href)}">לכל ${catalog.length} הערכים</a>
       <a href="${escape(new URL(`category/${category.slug}/?view=static`, base).href)}">${escape(category.name)}</a>
       ${levelBadge(entry)}
@@ -140,7 +141,7 @@ async function page(route, title, description, body, entry) {
   const url = new URL(route, base).href;
   const image = new URL(entry ? `subjects/${subjectArt(entry)}.webp` : 'share.jpg', base);
   const structured = entry ? { '@context': 'https://schema.org', '@type': 'Article', headline: entry.title, description, inLanguage: 'he', dateModified: entry.updatedAt, image: image.href, mainEntityOfPage: url } : null;
-  const content = entry ? staticReader(entry, body, image) : `<main data-static-reference dir="rtl" lang="he" style="max-width:740px;margin:2rem auto;padding:1.25rem;line-height:1.8"><nav><a href="${escape(base.href)}">מיכלכלה</a> · <a href="${escape(new URL('dictionary/?view=static', base).href)}">לכל ${catalog.length} הערכים</a></nav><h1>${escape(title)}</h1><p>${escape(description)}</p>${body}${infoNav}</main>`;
+  const content = entry ? staticReader(entry, body, image) : `<main data-static-reference dir="rtl" lang="he" style="max-width:740px;margin:2rem auto;padding:1.25rem;line-height:1.8"><nav>${homeLink} · <a href="${escape(new URL('dictionary/?view=static', base).href)}">לכל ${catalog.length} הערכים</a></nav><h1>${escape(title)}</h1><p>${escape(description)}</p>${body}${infoNav}</main>`;
   let html = shell.replace(/<title>.*?<\/title>/, () => `<title>${escape(title)} — מיכלכלה</title>`)
     .replace(/<meta name="description"[^>]*>/, () => `<meta name="description" content="${escape(description)}" />`)
     .replace(/<link rel="canonical"[^>]*>/, () => `<link rel="canonical" href="${escape(url)}" />`)

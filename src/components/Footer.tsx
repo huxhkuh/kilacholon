@@ -1,3 +1,4 @@
+import Wordmark from "@/components/Wordmark";
 import { Link } from "react-router-dom";
 import { infoPages } from "@/lib/site-info";
 import { writerLinks } from "@/lib/discovery";
@@ -7,7 +8,10 @@ export default function Footer() {
     <footer className="site-footer">
       <div className="container grid gap-10 sm:grid-cols-2 lg:grid-cols-[1.5fr_1fr_1fr_1.25fr] py-12">
         <div>
-          <Link to="/" className="brand mb-3"><img src={import.meta.env.BASE_URL + "coin.webp"} width="44" height="44" alt="" /><span>מיכלכלה<span className="brand-dot">.</span></span></Link>
+          <Link to="/" className="brand mb-3" aria-label="מיכלכלה — לדף הבית">
+            <img src={import.meta.env.BASE_URL + "coin.webp"} width="44" height="44" alt="" />
+            <Wordmark />
+          </Link>
           <p className="text-muted-foreground leading-relaxed max-w-xs">מקום פשוט להבין כסף.</p>
         </div>
         <nav aria-label="תוכן האתר" className="footer-column">

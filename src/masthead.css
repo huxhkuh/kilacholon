@@ -28,7 +28,8 @@
   background: #0e2747; transform: skewX(-17deg); border-left: 4px solid #c58855;
 }
 .masthead .brand::after { right: auto; left: 1px; width: 2px; background: #e3b18f; border: 0; }
-.masthead .brand-dot { color: #efc092; }
+.masthead .wordmark { fill: white; color: #efc092; }
+.mobile-navigation .wordmark { width: 7.5rem; margin-bottom: .5rem; }
 .masthead .brand img { transition: transform .4s; flex: none; }
 .masthead .brand:hover img { transform: rotate(-12deg); }
 .masthead .brand:focus-visible { outline: 2px solid #ffd8b4; outline-offset: -6px; }
