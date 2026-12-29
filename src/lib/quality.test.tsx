@@ -50,6 +50,11 @@ describe('base-path URLs and editorial content', () => {
   it('removes unsubstantiated Einstein attribution and simplistic global-index claim', () => {
     expect(entries.find(entry => entry.slug === 'ribit-deribit')?.fullDescription).not.toContain('איינשטיין');
     expect(entries.find(entry => entry.slug === 'mehu-madad')?.faq[0].a).toContain('מפותחים');
-    expect(entries.filter(entry => !entry.tags.includes('קצרמר')).every(entry => entry.updatedAt === '2026-09-16')).toBe(true);
+  });
+  it('dates the December editorial pass without re-dating unchanged full articles', () => {
+    const unchanged = new Set(['keren-hishtalmut', 'machpil-revach']);
+    for (const entry of entries.filter(item => !item.tags.includes('קצרמר'))) {
+      expect(entry.updatedAt, entry.slug).toBe(unchanged.has(entry.slug) ? '2026-09-16' : '2026-12-29');
+    }
   });
 });

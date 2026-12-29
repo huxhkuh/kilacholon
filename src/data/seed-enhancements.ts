@@ -133,7 +133,11 @@ const readingSources: Record<string, {title: string; url: string}[]> = {
   "adam-smith": [
     {
       "title": "אדם סמית — עושר העמים, טקסט מלא באנגלית",
-      "url": "https://www.gutenberg.org/ebooks/3300"
+      "url": "https://www.gutenberg.org/files/3300/3300-h/3300-h.htm"
+    },
+    {
+      "title": "האנציקלופדיה לפילוסופיה של סטנפורד — מוסר ומדיניות בהגותו של אדם סמית",
+      "url": "https://plato.stanford.edu/entries/smith-moral-political/"
     }
   ],
   "john-maynard-keynes": [{title: "קרן המטבע הבין־לאומית — ביקוש מצרפי ומדיניות כלכלית לפי קיינס (PDF)",url: "https://www.imf.org/external/pubs/ft/fandd/basics/pdf/jahan_keynes.pdf#page=1"}, {title: "CORE Econ — אבטלה ומדיניות תקציבית",url: "https://books.core-econ.org/the-economy-v1/book/text/14.html"}],

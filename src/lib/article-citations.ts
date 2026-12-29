@@ -21,7 +21,11 @@ export const passages = new Map<string, [string, string][]>([
   ["tamag", [["בגישת ההוצאה", "הבנק הפדרלי של סנט לואיס"]]],
   ["macham", [["מח״מ מתוקן נגזר", "FINRA"]]],
   ["mitalon", [["ועדת NBER", "NBER"]]],
-  ["adam-smith", [["מפעל סיכות", "סמית"]]],
+  ["adam-smith", [
+    ["בפרק השביעי של הספר הראשון", "עושר העמים"],
+    ["הרגשות המוסריים", "סטנפורד"],
+    ["מפעל סיכות", "עושר העמים"],
+  ]],
   ["efficient-market-hypothesis", [["הגרסה החלשה", "CFA Institute"]]],
   ["market-failure", [["במובן הכלכלי המצומצם", "יעילות פארטו"]]],
   ["behavioral-economics", [["מדריאן ושיאה", "מדריאן ושיאה"]]],
