@@ -154,7 +154,7 @@ export default function TalkSection({ slug }: { slug: string }) {
           {comments.map(c => (
             <div key={c.id} className="rounded-xl bg-card border border-border p-4">
               <div className="flex items-start gap-3">
-                {!!c.profiles?.contributions_count ? <Link to={writerPath(c.author_id)} aria-label={"לכרטיס של " + publicName(c.profiles?.display_name)}>
+                {c.profiles?.contributions_count ? <Link to={writerPath(c.author_id)} aria-label={"לכרטיס של " + publicName(c.profiles?.display_name)}>
                   <UserAvatar userId={c.author_id} avatarUrl={c.profiles?.avatar_url} contributions={c.profiles?.contributions_count} name={publicName(c.profiles?.display_name)} size={36} />
                 </Link> : <UserAvatar userId={c.author_id} avatarUrl={c.profiles?.avatar_url} contributions={c.profiles?.contributions_count} name={publicName(c.profiles?.display_name)} size={36} />}
                 <div className="flex-1 min-w-0">
