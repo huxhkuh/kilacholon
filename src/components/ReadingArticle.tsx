@@ -18,6 +18,7 @@ import { explanationParts, readerFaq, isStubEntry, readingTimeLabel, isTopicRequ
 import { subjectArt } from "@/lib/subject-art";
 import { illustrations } from "@/data/illustrations";
 import ArticleExample from "./ArticleExample";
+import ArticleContributors from "./ArticleContributors";
 import { activeStep } from "@/data/paths";
 import PathContinuation from "@/components/PathContinuation";
 import CompoundArticle from "./CompoundArticle";
@@ -159,6 +160,7 @@ export default function ReadingArticle({entry, entries}: Props) {
   const saved = isSaved(slug);
   const category = getCategory(entry.category);
   const edit = "/edit/" + slug;
+  const editLink = user ? edit : "/auth?returnTo=" + encodeURIComponent(edit);
   const path = activeStep(new URLSearchParams(search).get("path"), slug)?.path;
   const links = entry.related.filter(s => !path?.steps.includes(s)).map(s => getEntry(s, entries)).filter((e): e is Entry => !!e && !isTopicRequest(e));
   const sources = entry.sources?.filter(s => isSafeExternalUrl(s.url)) ?? [];
@@ -258,6 +260,7 @@ export default function ReadingArticle({entry, entries}: Props) {
         </p>
         <img className={compound ? undefined : "ci-subject"} src={import.meta.env.BASE_URL + "subjects/" + subjectArt(entry) + ".webp"}
           width={compound ? 720 : 512} height={compound ? 369 : 341} alt="" />
+        <ArticleContributors slug={slug} editLink={editLink} waiting={waiting} />
       </div>
     </header>
 
@@ -295,7 +298,7 @@ export default function ReadingArticle({entry, entries}: Props) {
           <details className="ci-improve" id="improve">
             <summary><Pencil/>{waiting ? "כתיבת הערך" : "הצעת שיפור"}<ChevronDown/></summary>
             {questions && <WikiText text={questions} knownEntries={entries} className="ci-prompts"/>}
-            <Link to={user ? edit : "/auth?returnTo="+encodeURIComponent(edit)}>{user ? "פתיחת עורך התוכן" : "כניסה לחשבון והמשך לכתיבה"}<ArrowLeft/></Link>
+            <Link to={editLink}>{user ? "פתיחת עורך התוכן" : "כניסה לחשבון והמשך לכתיבה"}<ArrowLeft/></Link>
           </details>
         </div>
         <details id="talk" className="ci-answer" onToggle={e=>{if(e.currentTarget.open) setTalk(true)}}>

@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth, ROLE_LABELS, ROLE_COLORS } from "@/hooks/useAuth";
 import { toast } from "sonner";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { UserAvatar } from "@/components/avatar/UserAvatar";
 
 type Role = "viewer" | "new_writer" | "veteran_writer" | "editor" | "admin";
 type Row = { id: string; display_name: string; bio: string; avatar_url: string | null; contributions_count: number; roles: Role[] };
@@ -76,12 +76,9 @@ export default function AdminUsers() {
           {rows.map(r => (
             <div key={r.id} className="rounded-xl border border-border bg-card p-4 shadow-sm">
               <div className="flex items-start gap-4 mb-3">
-                <Avatar className="h-12 w-12">
-                  <AvatarImage src={r.avatar_url ?? undefined} />
-                  <AvatarFallback>{r.display_name.slice(0, 2)}</AvatarFallback>
-                </Avatar>
+                <UserAvatar userId={r.id} avatarUrl={r.avatar_url} name={r.display_name} size={48} />
                 <div className="flex-1 min-w-0">
-                  <div className="font-semibold text-foreground">{r.display_name}</div>
+                  <bdi className="font-semibold text-foreground [overflow-wrap:anywhere]">{r.display_name}</bdi>
                   <div className="text-xs text-muted-foreground truncate">{r.bio || "—"}</div>
                   <div className="text-xs text-muted-foreground mt-0.5">{r.contributions_count} הצעות שאושרו</div>
                 </div>

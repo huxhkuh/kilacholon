@@ -228,7 +228,7 @@ for (const info of infoPages) {
 // Serve direct auth callbacks (including their fragments) and editor links
 // without an intermediary 404 page. Keep account pages out of the sitemap.
 for (const [route, title] of [
-  ['auth', 'כניסה והרשמה'], ['profile', 'הפרופיל שלי'], ['edit', 'כתיבת ערך'],
+  ['auth', 'כניסה והרשמה'], ['avatar', 'האווטאר שלי'], ['profile', 'הפרופיל שלי'], ['edit', 'כתיבת ערך'],
   ['admin/revisions', 'בדיקת הצעות'], ['admin/users', 'ניהול משתמשים'],
   ...catalog.map(entry => [`edit/${entry.slug}`, `הצעת שיפור — ${entry.title}`]),
 ]) {

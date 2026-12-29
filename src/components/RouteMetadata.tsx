@@ -7,7 +7,7 @@ import { brandDescription, guideDescription, guideTitle, tagline } from '@/lib/b
 
 const titles: Record<string, string> = {
   '/': tagline, '/categories': 'תחומי ידע', '/dictionary': 'מילון מושגים',
-  '/search': 'חיפוש במיכלכלה', '/writing-guide': guideTitle,
+  '/search': 'חיפוש במיכלכלה', '/avatar': 'האווטאר שלי', '/writing-guide': guideTitle,
 };
 
 export default function RouteMetadata() {
@@ -21,7 +21,7 @@ export default function RouteMetadata() {
     document.querySelector('meta[property="og:url"]')?.setAttribute('content', url);
     let robots = document.querySelector<HTMLMetaElement>('meta[name="robots"]');
     if (!robots) { robots = document.createElement('meta'); robots.name = 'robots'; document.head.append(robots); }
-    robots.content = /^\/(auth|profile|edit|admin|search)(\/|$)/.test(pathname) ? 'noindex,follow' : 'index,follow';
+    robots.content = /^\/(auth|profile|avatar|edit|admin|search)(\/|$)/.test(pathname) ? 'noindex,follow' : 'index,follow';
     if (!route.startsWith('/entry/')) {
       document.querySelector('meta[property="og:image"]')?.setAttribute('content', appUrl("share.jpg"));
       document.querySelector('meta[property="og:type"]')?.setAttribute('content', 'website');

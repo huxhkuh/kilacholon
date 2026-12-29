@@ -5,7 +5,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { publicName } from '@/components/avatar/avatar';
+import { UserAvatar } from "@/components/avatar/UserAvatar";
 import { toast } from "sonner";
 
 type Comment = {
@@ -152,13 +153,10 @@ export default function TalkSection({ slug }: { slug: string }) {
           {comments.map(c => (
             <div key={c.id} className="rounded-xl bg-card border border-border p-4">
               <div className="flex items-start gap-3">
-                <Avatar className="h-9 w-9">
-                  <AvatarImage src={c.profiles?.avatar_url ?? undefined} />
-                  <AvatarFallback className="text-xs">{c.profiles?.display_name?.slice(0, 2) ?? "?"}</AvatarFallback>
-                </Avatar>
+                <UserAvatar userId={c.author_id} avatarUrl={c.profiles?.avatar_url} name={publicName(c.profiles?.display_name)} size={36} />
                 <div className="flex-1 min-w-0">
                   <div className="flex flex-wrap items-center justify-between gap-2 mb-1">
-                    <span className="font-medium text-sm text-foreground">{c.profiles?.display_name ?? "משתמש"}</span>
+                    <bdi className="font-medium text-sm text-foreground [overflow-wrap:anywhere]">{publicName(c.profiles?.display_name)}</bdi>
                     <div className="flex items-center gap-2">
                       <time className="text-xs text-muted-foreground">{new Date(c.created_at).toLocaleDateString("he-IL")}</time>
                       {(user?.id === c.author_id || isEditor) && (

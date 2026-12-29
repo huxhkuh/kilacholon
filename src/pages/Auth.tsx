@@ -2,6 +2,8 @@ import { useState, useEffect } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { z } from "zod";
 import { AlertCircle, BookOpen, CheckCircle2, Mail, ShieldCheck } from "lucide-react";
+import { decodeAvatar, example } from "@/components/avatar/avatar";
+import { PortraitArt } from "@/components/avatar/PortraitArt";
 import Layout from "@/components/Layout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -44,6 +46,7 @@ export default function Auth() {
   const [notice, setNotice] = useState<AuthNotice | null>(null);
   const resumeDraft = searchParams.get("draft") === "1";
   const returnPath = safeReturnPath(searchParams.get("returnTo"), resumeDraft ? "/edit" : "/profile");
+  const pick = returnPath.startsWith("/avatar?pick=") ? decodeAvatar(returnPath.slice("/avatar?pick=".length)) : null;
   const returnAuthPath = `auth/?returnTo=${encodeURIComponent(returnPath)}`;
 
   // signup state
@@ -206,7 +209,7 @@ export default function Auth() {
       options: {
         shouldCreateUser: true,
         emailRedirectTo: appRedirectUrl(redirectPath),
-        data: parsed.data.displayName ? { display_name: parsed.data.displayName } : undefined,
+        data: { display_name: parsed.data.displayName || "כותב" },
       },
     });
     setBusy(false);
@@ -227,11 +230,11 @@ export default function Auth() {
     <Layout>
       <div className="container max-w-md py-16">
         <div className="text-center mb-8">
-          <div className="inline-flex h-12 w-12 items-center justify-center rounded-lg bg-gradient-hero shadow-card mb-4">
+          {pick ? <div className="flex justify-center mb-4"><PortraitArt pick={pick} size={82} /></div> : <div className="inline-flex h-12 w-12 items-center justify-center rounded-lg bg-gradient-hero shadow-card mb-4">
             <BookOpen className="h-6 w-6 text-primary-foreground" />
-          </div>
+          </div>}
           <h1 className="heading-display text-3xl text-primary mb-2">ברוכים הבאים</h1>
-          <p className="text-muted-foreground">הצטרפו לקהילת הכותבים והקוראים</p>
+          <p className="text-muted-foreground">{pick ? "אחרי הכניסה תוכלו לשמור את הדמות בפרופיל." : "הצטרפו לקהילת הכותבים והקוראים"}</p>
         </div>
 
         {notice && (
@@ -252,7 +255,7 @@ export default function Auth() {
 
         <div className="rounded-2xl border border-border bg-card shadow-card p-6 md:p-8">
           <p className="mb-5 text-sm leading-relaxed text-muted-foreground">
-            הקריאה פתוחה לכולם. לכתיבה נדרש דוא״ל לאימות הכניסה. שם התצוגה עשוי להופיע ליד תגובות ועריכות. אפשר לבחור כינוי.
+            הקריאה פתוחה לכולם. לכתיבה נדרש דוא״ל לאימות הכניסה. שם התצוגה והאווטאר יופיעו ליד תגובות ובערכים שעזרתם לכתוב. אפשר לבחור כינוי.
             {" "}<Link to="/privacy" className="underline underline-offset-4">פרטיות</Link> · <Link to="/terms" className="underline underline-offset-4">תנאי שימוש</Link>
           </p>
           <Tabs dir="rtl" defaultValue="magic" className="w-full">
@@ -273,7 +276,7 @@ export default function Auth() {
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="ml-name">שם תצוגה <span className="text-muted-foreground">(למשתמש חדש)</span></Label>
-                  <Input id="ml-name" autoComplete="nickname" value={magicDisplayName} onChange={e => setMagicDisplayName(e.target.value)} maxLength={60} />
+                  <Input id="ml-name" placeholder="אפשר לבחור כינוי" autoComplete="nickname" value={magicDisplayName} onChange={e => setMagicDisplayName(e.target.value)} maxLength={60} />
                 </div>
                 <Button type="submit" className="w-full" disabled={busy}>
                   <Mail className="h-4 w-4" />
@@ -328,6 +331,11 @@ export default function Auth() {
             </TabsContent>
           </Tabs>
         </div>
+
+        {returnPath === "/profile" && <Link to="/avatar" className="mt-5 flex items-center gap-4 rounded-xl border border-border bg-card p-4 text-primary hover:underline">
+          <PortraitArt pick={example} size={56} />
+          <span><strong>עיצוב האווטאר שלי</strong><br/><span className="text-sm">אפשר לנסות לפני ההרשמה</span></span>
+        </Link>}
 
         <div className="mt-5 rounded-xl border border-border bg-card p-4">
           <p className="flex items-center gap-2 text-sm font-medium text-foreground mb-2">

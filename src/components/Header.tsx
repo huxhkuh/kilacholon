@@ -1,9 +1,10 @@
 import Wordmark from "@/components/Wordmark";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { ChevronDown, Menu, Search, Pencil, User, LogOut, FileCheck2, UserCog } from "lucide-react";
+import { ChevronDown, Menu, Search, Pencil, User, LogOut, FileCheck2, UserCog, Palette } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { useAccountAvatar } from "@/components/avatar/account";
+import { UserAvatar } from "@/components/avatar/UserAvatar";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Sheet, SheetContent, SheetTitle, SheetDescription, SheetTrigger } from "@/components/ui/sheet";
 import { cn } from "@/lib/utils";
@@ -23,6 +24,11 @@ const nav = [
   { to: "/categories", child: "/category/", label: "תחומי ידע" },
   { to: "/dictionary", child: "/entry/", label: "מילון מושגים" },
 ];
+
+function AccountAvatar({ userId }: { userId: string }) {
+  const { data } = useAccountAvatar(userId);
+  return <UserAvatar userId={userId} avatarUrl={data?.avatar_url} name="החשבון שלי" size={36} />;
+}
 
 export default function Header() {
   const [open, setOpen] = useState(false);
@@ -65,11 +71,8 @@ export default function Header() {
           {user ? (
             <DropdownMenu dir="rtl">
               <DropdownMenuTrigger asChild>
-                <button className="rounded-full" aria-label="פתיחת תפריט חשבון">
-                  <Avatar className="size-9">
-                    <AvatarImage src={user.user_metadata?.avatar_url} alt="" />
-                    <AvatarFallback>{user.email?.slice(0, 2).toUpperCase()}</AvatarFallback>
-                  </Avatar>
+                <button className="flex rounded-full" aria-label="פתיחת תפריט חשבון">
+                  <AccountAvatar userId={user.id} />
                 </button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="w-56">
@@ -77,6 +80,7 @@ export default function Header() {
                 <DropdownMenuSeparator />
                 <DropdownMenuGroup>
                   <DropdownMenuItem onClick={() => navigate("/profile")}><User />הפרופיל שלי</DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => navigate("/avatar")}><Palette />עיצוב האווטאר</DropdownMenuItem>
                   {isEditor && <DropdownMenuItem onClick={() => navigate("/admin/revisions")}><FileCheck2 />בדיקת עריכות</DropdownMenuItem>}
                   {isAdmin && <DropdownMenuItem onClick={() => navigate("/admin/users")}><UserCog />ניהול משתמשים</DropdownMenuItem>}
                 </DropdownMenuGroup>

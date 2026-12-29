@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { Camera, Save, LogOut, Shield, PenLine } from "lucide-react";
 import { z } from "zod";
 import Layout from "@/components/Layout";
@@ -7,7 +7,9 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { UserAvatar } from "@/components/avatar/UserAvatar";
+import { useQueryClient } from "@tanstack/react-query";
+import { updateAvatar } from "@/components/avatar/account";
 import { Progress } from "@/components/ui/progress";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth, ROLE_LABELS, ROLE_COLORS } from "@/hooks/useAuth";
@@ -20,6 +22,7 @@ const schema = z.object({
 
 export default function Profile() {
   const navigate = useNavigate();
+  const client = useQueryClient();
   const { user, roles, loading, signOut } = useAuth();
   const [displayName, setDisplayName] = useState("");
   const [bio, setBio] = useState("");
@@ -33,17 +36,20 @@ export default function Profile() {
     if (!loading && !user) navigate("/auth", { replace: true });
   }, [user, loading, navigate]);
 
+  const userId = user?.id;
   useEffect(() => {
-    if (!user) return;
-    supabase.from("profiles").select("*").eq("id", user.id).single().then(({ data }) => {
-      if (data) {
+    if (!userId) return;
+    let active = true;
+    supabase.from("profiles").select("display_name, bio, avatar_url, contributions_count").eq("id", userId).single().then(({ data }) => {
+      if (active && data) {
         setDisplayName(data.display_name);
         setBio(data.bio ?? "");
         setAvatarUrl(data.avatar_url);
         setContributions(data.contributions_count);
       }
     });
-  }, [user]);
+    return () => { active = false; };
+  }, [userId]);
 
   async function save() {
     if (!user) return;
@@ -59,7 +65,11 @@ export default function Profile() {
     }).eq("id", user.id);
     setSaving(false);
     if (error) toast.error(error.message);
-    else toast.success("הפרופיל נשמר");
+    else {
+      void client.invalidateQueries({ queryKey: ["account-avatar", userId] });
+      void client.invalidateQueries({ queryKey: ["article-contributors"] });
+      toast.success("הפרופיל נשמר");
+    }
   }
 
   async function uploadAvatar(e: React.ChangeEvent<HTMLInputElement>) {
@@ -74,8 +84,8 @@ export default function Profile() {
     if (upErr) { setUploading(false); toast.error(upErr.message); return; }
     const { data } = supabase.storage.from("avatars").getPublicUrl(path);
     const url = `${data.publicUrl}?v=${Date.now()}`;
-    const { error: saveError } = await supabase.from("profiles").update({ avatar_url: url }).eq("id", user.id);
-    if (saveError) { setUploading(false); toast.error("התמונה הועלתה אך עדכון הפרופיל נכשל"); return; }
+    try { await updateAvatar(client, user.id, url); }
+    catch { setUploading(false); toast.error("התמונה הועלתה אך עדכון הפרופיל נכשל"); return; }
     setAvatarUrl(url);
     setUploading(false);
     toast.success("התמונה עודכנה");
@@ -95,23 +105,27 @@ export default function Profile() {
     <Layout>
       <div className="container max-w-3xl py-12">
         <div className="rounded-2xl border border-border bg-card shadow-card overflow-hidden">
-          <div className="bg-gradient-hero h-32" />
-          <div className="px-6 md:px-10 pb-10 -mt-16">
-            <div className="flex items-end gap-5 mb-8">
+          <div className="bg-gradient-hero h-24" />
+          <div className="px-6 md:px-10 pb-10 -mt-10">
+            <div className="flex items-end gap-4 mb-4">
               <div className="relative">
-                <Avatar className="h-28 w-28 border-4 border-card shadow-md">
-                  <AvatarImage src={avatarUrl ?? undefined} />
-                  <AvatarFallback className="text-2xl bg-secondary text-primary">{displayName.slice(0, 2)}</AvatarFallback>
-                </Avatar>
-                <label className="absolute bottom-1 right-1 h-8 w-8 rounded-full bg-primary text-primary-foreground flex items-center justify-center cursor-pointer hover:bg-primary/90 shadow-md">
+                <Link to="/avatar" aria-label="עריכת האווטאר שלי" className="block rounded-full border-4 border-card shadow-md">
+                  <UserAvatar userId={user.id} avatarUrl={avatarUrl} name={displayName} size={96} />
+                </Link>
+                <label title="העלאת תמונת פרופיל" className="absolute bottom-1 right-1 h-9 w-9 focus-within:ring-2 rounded-full bg-primary text-primary-foreground flex items-center justify-center cursor-pointer hover:bg-primary/90 shadow-md">
                   <Camera className="h-4 w-4" />
-                  <input type="file" accept="image/*" className="hidden" onChange={uploadAvatar} disabled={uploading} />
+                  <input type="file" accept="image/*" className="sr-only" aria-label="העלאת תמונת פרופיל" onChange={uploadAvatar} disabled={uploading} />
                 </label>
               </div>
-              <div className="pb-2 flex-1">
+              <div className="min-w-0 flex-1 [overflow-wrap:anywhere]">
                 <h1 className="heading-display text-2xl text-primary mb-1">{displayName || "פרופיל"}</h1>
                 <p className="text-sm text-muted-foreground">{user.email}</p>
               </div>
+            </div>
+
+            <div className="mb-7">
+              <Link to="/avatar" className="font-bold text-primary underline underline-offset-4">עיצוב האווטאר שלי</Link>
+              <p className="mt-1 text-muted-foreground">הדמות ושם התצוגה גלויים בדיונים ובערכים שתרמתם להם. אפשר להשתמש בכינוי.</p>
             </div>
 
             {/* Roles */}

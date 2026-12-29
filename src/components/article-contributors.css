@@ -1,0 +1,49 @@
+.ci-contributors {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .25rem 1rem;
+  margin-top: .8rem;
+  color: var(--muted);
+  font-size: 1rem;
+  line-height: 1.35;
+}
+.ci-contributors ul {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .5rem 1rem;
+  min-width: 0;
+}
+.ci-contributors li {
+  display: flex;
+  align-items: center;
+  gap: .45rem;
+  max-width: 100%;
+  font-weight: 600;
+  color: var(--ink);
+}
+.ci-contributors li > :first-child { flex: none; }
+.ci-contributors bdi { overflow-wrap: anywhere; max-width: 13rem; }
+.ci-contributors :is(a, button) {
+  display: inline-flex;
+  gap: .35rem;
+  align-items: center;
+  min-height: 40px;
+  color: var(--copper);
+  font-weight: 600;
+}
+.ci-contributors :is(a, button):is(:hover, :focus-visible) {
+  text-decoration: underline;
+  text-underline-offset: .25em;
+}
+.ci .ci-contributors svg.lucide { width: 1rem; height: 1rem; }
+.ci-contributors button[aria-expanded=true] svg { transform: rotate(180deg); }
+@media (max-width: 650px) {
+  .ci-contributors, .ci-contributors ul { column-gap: .85rem; font-size: .95rem; }
+  .ci-contributors :is(a, button) { min-height: 44px; }
+}
+@media print {
+  .ci-contributors :is(button, a) { display: none; }
+}

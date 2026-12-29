@@ -4,12 +4,14 @@ import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/hooks/useAuth';
 import type { Tables } from '@/integrations/supabase/types';
 import { Button } from '@/components/ui/button';
+import { publicName } from '@/components/avatar/avatar';
+import { UserAvatar } from '@/components/avatar/UserAvatar';
 import { toast } from 'sonner';
 import WikiText from './WikiText';
 import { isRequestText, readerSummary, TOPIC_SUMMARY } from '@/lib/entry-search';
 import { usePublishedEntries } from '@/hooks/usePublishedEntries';
 
-type Revision = Tables<'entry_revisions'> & { profiles?: { display_name: string } };
+type Revision = Tables<'entry_revisions'> & { profiles?: { display_name: string; avatar_url: string | null } };
 const statuses = { approved: 'מאושר', pending: 'ממתין', rejected: 'נדחה' };
 export default function HistorySection({ slug }: { slug: string }) {
   const { user, isEditor } = useAuth();
@@ -30,7 +32,7 @@ export default function HistorySection({ slug }: { slug: string }) {
       .order('created_at', { ascending: false }).limit(100))
       .then(async ({ data, error: failure }) => {
         const ids = [...new Set((data ?? []).map(row => row.author_id))];
-        const profiles = ids.length ? await supabase.from('profiles').select('id, display_name').in('id', ids) : { data: [] };
+        const profiles = ids.length ? await supabase.from('profiles').select('id, display_name, avatar_url').in('id', ids) : { data: [] };
         const byId = new Map((profiles.data ?? []).map(profile => [profile.id, profile]));
         if (!active) return;
         setError(!!failure);
@@ -62,7 +64,16 @@ export default function HistorySection({ slug }: { slug: string }) {
   return <div className="space-y-3">
     <p className="text-sm text-muted-foreground">כאן אפשר לפתוח כל עדכון ולקרוא את הנוסח שנשמר. מוצגות עד 100 גרסאות לפי ההרשאות שלך.</p>
     {revisions.map(revision => <details key={revision.id} className="rounded-md border border-border bg-card p-4">
-      <summary className="cursor-pointer leading-relaxed"><span className="font-semibold">{(revision.change_summary || revision.title).replace(/קצרמרים/g, "ערכים קצרים").replace(/קצרמר/g, "ערך קצר")}</span><span className="block text-xs text-muted-foreground mt-1">{new Date(revision.created_at).toLocaleString('he-IL')} · {revision.profiles?.display_name || 'כותב'} · {statuses[revision.status]}</span></summary>
+      <summary className="cursor-pointer leading-relaxed">
+        <span className="font-semibold">{(revision.change_summary || revision.title).replace(/קצרמרים/g, "ערכים קצרים").replace(/קצרמר/g, "ערך קצר")}</span>
+        <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground mt-2">
+          <span className="flex items-center gap-2 min-w-0">
+            <UserAvatar userId={revision.author_id} avatarUrl={revision.profiles?.avatar_url} name={publicName(revision.profiles?.display_name)} size={30} />
+            <bdi className="[overflow-wrap:anywhere]">{publicName(revision.profiles?.display_name)}</bdi>
+          </span>
+          <span>{new Date(revision.created_at).toLocaleString('he-IL')} · {statuses[revision.status]}</span>
+        </span>
+      </summary>
       <div className="mt-4 pt-4 border-t border-border">
         {isRequestText(revision.summary, revision.content) ? <p>{TOPIC_SUMMARY}</p> : <>
           <p className="text-sm text-muted-foreground mb-4">{readerSummary(revision.summary)}</p>

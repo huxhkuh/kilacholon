@@ -10,6 +10,7 @@ export const writerLinks = [
   { to: "/search?type=stub", label: "ערכים שמחכים להרחבה" },
   { to: "/search?type=topics", label: "נושאים שממתינים לכתיבה" },
   { to: "/writing-guide", label: "מדריך לכותבים" },
+  { to: "/avatar", label: "עיצוב האווטאר" },
 ];
 
 export const entryCountLabel = (count: number) =>

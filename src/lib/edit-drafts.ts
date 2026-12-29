@@ -25,5 +25,6 @@ export function removeDraft(slug: string) {
 
 /** Keep sign-in return paths inside the app. */
 export function safeReturnPath(value: string | null, fallback = '/profile') {
+  if (value && /^\/avatar(?:\?pick=michlchala:v1:[0-9a-f]{12})?$/.test(value)) return value;
   return value && /^\/(edit|entry)(\/|\?|$)/.test(value) && !/[\\\r\n]/.test(value) ? value : fallback;
 }
