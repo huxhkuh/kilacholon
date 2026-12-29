@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Check, RotateCcw, Shuffle, Undo2 } from "lucide-react";
-import { colorNames, encodeAvatar, palettes, publicName, randomAvatar, styles, type Portrait } from "./avatar";
+import { colorNames, encodeAvatar, palettes, publicName, randomAvatar, styles, visibleSkinTones, type Portrait } from "./avatar";
 import { PortraitArt } from "./PortraitArt";
 import "./editor.css";
 
@@ -29,6 +29,7 @@ type Props = {
 export default function AvatarEditor({ initial, name, action, onSave, cancel, error }: Props) {
   const [section, setSection] = useState(sections[0]);
   const [history, setHistory] = useState([initial]);
+  const [moreTones, setMoreTones] = useState(false);
   const [busy, setBusy] = useState(false);
   const pick = history[history.length - 1];
   const { field, color, label, colorLabel } = section;
@@ -41,6 +42,7 @@ export default function AvatarEditor({ initial, name, action, onSave, cancel, er
     try { await onSave(pick); } finally { setBusy(false); }
   }
   const lostColor = field === "glasses" && pick.glasses === 0;
+  const swatches = color === "skin" ? visibleSkinTones(pick.skin, moreTones) : palettes[color].map((_, i) => i);
   return <fieldset className="portrait-editor" disabled={busy} dir="rtl" aria-label="עיצוב האווטאר">
     <div className="portrait-stage">
       <div className="portrait-preview" role="img" aria-label={(Object.keys(styles) as Style[]).map(k => styles[k][pick[k]]).join(", ")}>
@@ -67,9 +69,15 @@ export default function AvatarEditor({ initial, name, action, onSave, cancel, er
         </button>)}
       </div>}
       {!lostColor && <div className="portrait-colors" role="group" aria-label={colorLabel}>
-        <p>{colorLabel} <span>· {colorNames[color][pick[color]]}</span></p>
-        <div className={field ? "" : "portrait-backdrops"}>
-          {palettes[color].map((hex, i) => {
+        <p>{colorLabel} <span>· {colorNames[color][pick[color]]}</span>
+          {color === "skin" && <button type="button" className="portrait-more-tones"
+            aria-expanded={moreTones} onClick={() => setMoreTones(value => !value)}>
+            {moreTones ? "פחות גוונים" : "עוד גוונים"}
+          </button>}
+        </p>
+        <div className={!field ? "portrait-backdrops" : color === "skin" ? "portrait-tones" : ""}>
+          {swatches.map(i => {
+            const hex = palettes[color][i];
             const active = pick[color] === i;
             const colorName = colorNames[color][i];
             return <button type="button" aria-pressed={active} key={hex} title={colorName} aria-label={colorName}

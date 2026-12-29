@@ -1,7 +1,8 @@
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { QueryClient } from "@tanstack/react-query";
 import { afterEach, expect, it, vi } from "vitest";
-import { decodeAvatar, encodeAvatar, example, initialAvatar, palettes, randomAvatar, styles } from "./avatar";
+import { colorNames, decodeAvatar, encodeAvatar, example, initialAvatar, palettes, randomAvatar, styles, visibleSkinTones } from "./avatar";
+import { PortraitArt } from "./PortraitArt";
 import { UserAvatar } from "./UserAvatar";
 import { updateAvatar } from "./account";
 import AvatarEditor from "./AvatarEditor";
@@ -56,15 +57,16 @@ it("previews changes, undoes, resets and saves only when requested", async () =>
   const save = vi.fn();
   const { container } = render(<AvatarEditor initial={example} onSave={save} action="שמירה בפרופיל" />);
   const click = (name: string) => fireEvent.click(screen.getByRole("button", { name }));
-  const current = () => container.querySelector(".portrait-preview")?.innerHTML;
-  const initial = current();
+  // SVG attributes can be reinserted in a different order after e.g. a wink.
+  const current = () => container.querySelector(".portrait-preview svg")!;
+  const initial = current().cloneNode(true);
   click("שטריימל");
-  expect(current()).not.toEqual(initial);
+  expect(current().isEqualNode(initial)).toBe(false);
   click("ביטול השינוי האחרון");
-  expect(current()).toEqual(initial);
+  expect(current().isEqualNode(initial)).toBe(true);
   click("הפתיעו אותי");
   click("חזרה לדמות ההתחלתית");
-  expect(current()).toEqual(initial);
+  expect(current().isEqualNode(initial)).toBe(true);
   click("זקן");
   click("זקן ארוך");
   click("נחושת");
@@ -89,3 +91,48 @@ it("writes only to the current profile, refreshing the header and bylines on a c
   expect(client.getQueryState(["article-contributors", "a"])?.isInvalidated).toBe(true);
   client.clear();
 });
+
+it("uses the selected colour independently of the hat and scopes gradients to each portrait", () => {
+  const { container } = render(<>{styles.hat.map((_, hat) =>
+    <PortraitArt key={hat} pick={{ ...example, hat, hatColor: 8 }} size={hat % 2 ? 36 : 256} />)}</>);
+  const allIds = Array.from(container.querySelectorAll("[id]"), el => el.id);
+  expect(new Set(allIds).size).toBe(allIds.length);
+  for (const svg of container.querySelectorAll("svg")) {
+    const felt = svg.querySelector('[id$="-hat-felt"] stop[offset=".61"]');
+    expect(felt?.getAttribute("stop-color")).toBe(palettes.hatColor[8]);
+    for (const el of svg.querySelectorAll('[fill^="url"], [stroke^="url"]')) {
+      for (const value of [el.getAttribute("fill"), el.getAttribute("stroke")]) {
+        if (value?.startsWith("url(#")) expect(svg.contains(document.getElementById(value.slice(5, -1)))).toBe(true);
+      }
+    }
+  }
+});
+
+it("preserves old skin codes and keeps the active shade visible in both swatch lists", () => {
+  const original = ["#ffdfbf", "#fac69b", "#edae79", "#d58b5e", "#b9734e", "#965639", "#764531", "#58322a"];
+  for (const [index, hex] of original.entries()) {
+    const restored = decodeAvatar("michlchala:v1:002100" + index + "20010")!;
+    expect(palettes.skin[restored.skin]).toBe(hex);
+    expect(visibleSkinTones(restored.skin, false)).toContain(index);
+  }
+  expect(new Set(visibleSkinTones(1, true))).toEqual(new Set(palettes.skin.keys()));
+  expect(colorNames.skin).toHaveLength(palettes.skin.length);
+  const values = Array.from({ length: 1000 }, (_, i) => randomAvatar(() => (i + .5) / 1000).skin);
+  expect(values.filter(i => [8, 0, 9, 10, 1, 2].includes(i))).toHaveLength(900);
+  expect(values.every(i => visibleSkinTones(1, false).includes(i))).toBe(true);
+});
+
+it("allows a stored extended tone and a new light tone to be picked and saved", async () => {
+  const save = vi.fn();
+  render(<AvatarEditor initial={{...example, skin: 7}} action="שמירה" onSave={save} />);
+  const button = (name: string) => screen.getByRole("button", { name });
+  fireEvent.click(button("פנים"));
+  expect(button("ערמון כהה").getAttribute("aria-pressed")).toBe("true");
+  fireEvent.click(button("עוד גוונים"));
+  fireEvent.click(button("קקאו"));
+  fireEvent.click(button("פחות גוונים"));
+  expect(button("קקאו").getAttribute("aria-pressed")).toBe("true");
+  fireEvent.click(button("ורדרד"));
+  fireEvent.click(button("שמירה"));
+  await waitFor(() => expect(save).toHaveBeenCalledWith({...example, skin: 9}));
+}, 20000);
