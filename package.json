@@ -13,6 +13,7 @@
     "test:watch": "vitest",
     "typecheck": "tsc --noEmit -p tsconfig.app.json",
     "test:database": "node scripts/verify-revision-policy.mjs && node scripts/check-community-database.mjs",
+    "prepare:community": "node scripts/prepare-community.mjs",
     "check:community": "node scripts/check-community-api.mjs",
     "predev": "node scripts/prepare-reference.mjs",
     "prebuild": "node scripts/prepare-reference.mjs",

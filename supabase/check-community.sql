@@ -53,6 +53,15 @@ SELECT core_schema, core_rls,
     ) g(client, rel, rights), unnest(string_to_array(rights, ' ')) AS p(priv)
     WHERE has_table_privilege(client, to_regclass('public.' || rel), priv) IS NOT TRUE
   ) AS table_grants,
+  has_schema_privilege('anon', 'public', 'USAGE')
+    AND has_schema_privilege('authenticated', 'public', 'USAGE')
+    AND has_function_privilege('anon', to_regprocedure('public.is_editor_or_admin(uuid)'), 'EXECUTE') IS TRUE
+    AND has_function_privilege('authenticated', to_regprocedure('public.is_editor_or_admin(uuid)'), 'EXECUTE') IS TRUE
+    AND EXISTS (SELECT FROM pg_proc p
+      WHERE p.pronamespace = 'public'::regnamespace AND p.proname = 'has_role'
+        AND p.pronargs = 2 AND p.proargtypes[0] = 'uuid'::regtype
+        AND p.proargtypes[1] = to_regtype('public.app_role')
+        AND has_function_privilege('authenticated', p.oid, 'EXECUTE')) AS policy_access,
   CASE WHEN accounts THEN
     has_column_privilege('authenticated','public.profiles','display_name','UPDATE')
     AND has_column_privilege('authenticated','public.profiles','bio','UPDATE')
