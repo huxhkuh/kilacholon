@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useId, useState, useEffect } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { z } from "zod";
 import { AlertCircle, BookOpen, CheckCircle2, Mail, ShieldCheck } from "lucide-react";
@@ -8,13 +8,47 @@ import Layout from "@/components/Layout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Switch } from "@/components/ui/switch";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { toast } from "sonner";
 import { safeReturnPath } from "@/lib/edit-drafts";
 
+const communityRulesVersion = "community-v1";
+const consentMessage = "כדי להצטרף יש לאשר את כללי הקהילה.";
+const acceptedRules = z.literal(communityRulesVersion, { error: consentMessage });
+
+function PolicyLinks() {
+  return <p className="flex flex-wrap gap-x-3 gap-y-1 text-sm text-primary">
+    <Link to="/terms" target="_blank" rel="noopener noreferrer" className="underline underline-offset-4">
+      תנאי השימוש<span className="sr-only"> (נפתחים בלשונית חדשה)</span>
+    </Link>
+    <Link to="/privacy" target="_blank" rel="noopener noreferrer" className="underline underline-offset-4">
+      מדיניות הפרטיות<span className="sr-only"> (נפתחת בלשונית חדשה)</span>
+    </Link>
+  </p>;
+}
+
+function CommunityRules() {
+  const id = useId();
+  return <div className="space-y-2 rounded-lg border border-primary/15 bg-primary/5 p-3 text-sm leading-relaxed">
+    <label className="flex cursor-pointer items-start gap-2.5">
+      <input type="checkbox" name="community_rules_version" value={communityRulesVersion} required autoComplete="off"
+        aria-labelledby={id} aria-describedby={id + "-rules"} className="mt-0.5 h-5 w-5 shrink-0 cursor-pointer accent-primary"
+        onInvalid={e => e.currentTarget.setCustomValidity(consentMessage)}
+        onChange={e => e.currentTarget.setCustomValidity("")} />
+      <span>
+        <strong id={id} className="block text-primary">כללי הקהילה מקובלים עליי</strong>
+        <span id={id + "-rules"}>אכתוב במילים שלי ובכבוד. אציין מקורות אמינים, אשמור על פרטיות הזולת ואשתף רק תוכן שיש לי רשות לפרסם.</span>
+      </span>
+    </label>
+    <PolicyLinks />
+  </div>;
+}
+
 const signUpSchema = z.object({
+  rules: acceptedRules,
   email: z.string().trim().email("כתובת אימייל לא תקינה").max(255),
   password: z.string().min(6, "סיסמה חייבת להיות לפחות 6 תווים").max(72),
   displayName: z.string().trim().min(2, "שם תצוגה חייב להיות לפחות 2 תווים").max(60),
@@ -25,13 +59,17 @@ const signInSchema = z.object({
   password: z.string().min(1, "נא להזין סיסמה"),
 });
 
-const magicLinkSchema = z.object({
-  email: z.string().trim().email("כתובת אימייל לא תקינה").max(255),
-  displayName: z.string().trim().max(60),
-}).refine(data => !data.displayName || data.displayName.length >= 2, {
-  message: "שם תצוגה חייב להיות לפחות 2 תווים",
-  path: ["displayName"],
-});
+const magicLinkSchema = z.discriminatedUnion("existingOnly", [
+  z.object({ existingOnly: z.literal(true), email: signUpSchema.shape.email }),
+  z.object({
+    existingOnly: z.literal(false),
+    email: signUpSchema.shape.email,
+    rules: acceptedRules,
+    displayName: z.string().trim().max(60).refine(name => !name || name.length >= 2, {
+      message: "שם תצוגה חייב להיות לפחות 2 תווים",
+    }),
+  }),
+]);
 
 type AuthNotice = {
   kind: "success" | "error";
@@ -59,6 +97,7 @@ export default function Auth() {
   const [signinPassword, setSigninPassword] = useState("");
 
   // passwordless state
+  const [existingOnly, setExistingOnly] = useState(false);
   const [magicEmail, setMagicEmail] = useState("");
   const [magicDisplayName, setMagicDisplayName] = useState("");
 
@@ -105,10 +144,12 @@ export default function Auth() {
     if (!loading && user) navigate(returnPath, { replace: true });
   }, [user, loading, navigate, returnPath]);
 
-  async function handleSignUp(e: React.FormEvent) {
+  async function handleSignUp(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setNotice(null);
-    const parsed = signUpSchema.safeParse({ email, password, displayName });
+    const parsed = signUpSchema.safeParse({
+      email, password, displayName, rules: new FormData(e.currentTarget).get("community_rules_version"),
+    });
     if (!parsed.success) {
       toast.error(parsed.error.issues[0].message);
       return;
@@ -119,7 +160,7 @@ export default function Auth() {
       password: parsed.data.password,
       options: {
         emailRedirectTo: appRedirectUrl(returnAuthPath),
-        data: { display_name: parsed.data.displayName },
+        data: { display_name: parsed.data.displayName, community_rules_version: parsed.data.rules },
       },
     });
     setBusy(false);
@@ -193,35 +234,44 @@ export default function Auth() {
     toast.success(text);
   }
 
-  async function handleMagicLink(e: React.FormEvent) {
+  async function handleMagicLink(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setNotice(null);
-    const parsed = magicLinkSchema.safeParse({ email: magicEmail, displayName: magicDisplayName });
+    const parsed = magicLinkSchema.safeParse({
+      existingOnly, email: magicEmail, displayName: magicDisplayName,
+      rules: new FormData(e.currentTarget).get("community_rules_version"),
+    });
     if (!parsed.success) {
       toast.error(parsed.error.issues[0].message);
       return;
     }
 
     setBusy(true);
-    const redirectPath = returnAuthPath;
     const { error } = await supabase.auth.signInWithOtp({
       email: parsed.data.email,
       options: {
-        shouldCreateUser: true,
-        emailRedirectTo: appRedirectUrl(redirectPath),
-        data: { display_name: parsed.data.displayName || "כותב" },
+        shouldCreateUser: !parsed.data.existingOnly,
+        emailRedirectTo: appRedirectUrl(returnAuthPath),
+        ...(parsed.data.existingOnly === false && {
+          data: { display_name: parsed.data.displayName || "כותב", community_rules_version: parsed.data.rules },
+        }),
       },
     });
     setBusy(false);
 
-    if (error) {
+    // Keep the same response for an unregistered email in sign-in-only mode.
+    const unknownAccount = parsed.data.existingOnly && (error?.code === "user_not_found" ||
+      error?.message.toLowerCase().includes("signups not allowed for otp"));
+    if (error && !unknownAccount) {
       const text = explainAuthError(error, "email");
       setNotice({ kind: "error", text });
       toast.error(text);
       return;
     }
 
-    const text = "שלחנו קישור כניסה מאובטח לאימייל. לחצו עליו כדי להתחיל לכתוב.";
+    const text = parsed.data.existingOnly
+      ? "אם יש חשבון לכתובת הזו, תקבלו קישור כניסה באימייל."
+      : "שלחנו קישור כניסה מאובטח לאימייל. לחצו עליו כדי להתחיל לכתוב.";
     setNotice({ kind: "success", text });
     toast.success(text);
   }
@@ -255,8 +305,7 @@ export default function Auth() {
 
         <div className="rounded-2xl border border-border bg-card shadow-card p-6 md:p-8">
           <p className="mb-5 text-sm leading-relaxed text-muted-foreground">
-            הקריאה פתוחה לכולם. לכתיבה נדרש דוא״ל לאימות הכניסה. שם התצוגה והאווטאר יופיעו ליד תגובות ובערכים שעזרתם לכתוב. אפשר לבחור כינוי.
-            {" "}<Link to="/privacy" className="underline underline-offset-4">פרטיות</Link> · <Link to="/terms" className="underline underline-offset-4">תנאי שימוש</Link>
+            אפשר לקרוא בלי הרשמה. בכתיבה יופיעו שם התצוגה והאווטאר ליד תגובות ובערכים שעזרתם לכתוב. אפשר לבחור כינוי.
           </p>
           <Tabs dir="rtl" defaultValue="magic" className="w-full">
             <TabsList className="grid w-full grid-cols-3 mb-6">
@@ -266,18 +315,27 @@ export default function Auth() {
             </TabsList>
 
             <TabsContent value="magic">
+              <div className="mb-3 flex items-center gap-2.5">
+                <Switch id="ml-existing" dir="ltr" disabled={busy} checked={existingOnly}
+                  onCheckedChange={checked => { setExistingOnly(checked); setNotice(null); }} />
+                <Label className="cursor-pointer" htmlFor="ml-existing">כבר יש לי חשבון</Label>
+              </div>
               <form onSubmit={handleMagicLink} className="space-y-4">
-                <div className="rounded-lg border border-primary/15 bg-primary/5 p-3 text-sm text-foreground/80">
-                  נשלח אליכם קישור חד־פעמי לכניסה ללא סיסמה. בכניסה הראשונה ייווצר חשבון.
-                </div>
+                <p className="text-sm leading-relaxed text-muted-foreground">
+                  {existingOnly ? "הקישור יאפשר כניסה לחשבון קיים בלבד."
+                    : "נשלח לאימייל קישור חד־פעמי לכניסה בלי סיסמה. בכניסה הראשונה ייווצר חשבון."}
+                </p>
                 <div className="space-y-2">
                   <Label htmlFor="ml-email">אימייל</Label>
                   <Input id="ml-email" autoComplete="email" type="email" value={magicEmail} onChange={e => setMagicEmail(e.target.value)} required />
                 </div>
-                <div className="space-y-2">
-                  <Label htmlFor="ml-name">שם תצוגה <span className="text-muted-foreground">(למשתמש חדש)</span></Label>
-                  <Input id="ml-name" placeholder="אפשר לבחור כינוי" autoComplete="nickname" value={magicDisplayName} onChange={e => setMagicDisplayName(e.target.value)} maxLength={60} />
-                </div>
+                {existingOnly ? <PolicyLinks /> : <>
+                  <div className="space-y-2">
+                    <Label htmlFor="ml-name">שם תצוגה <span className="text-muted-foreground">(לחשבון חדש)</span></Label>
+                    <Input id="ml-name" placeholder="אפשר לבחור כינוי" autoComplete="nickname" value={magicDisplayName} onChange={e => setMagicDisplayName(e.target.value)} maxLength={60} />
+                  </div>
+                  <CommunityRules />
+                </>}
                 <Button type="submit" className="w-full" disabled={busy}>
                   <Mail className="h-4 w-4" />
                   {busy ? "שולח..." : "שלחו לי קישור כניסה"}
@@ -304,6 +362,7 @@ export default function Auth() {
                 <p className="text-xs text-muted-foreground text-center">
                   נרשמתם עכשיו? יש ללחוץ על הקישור באימייל לפני כניסה עם סיסמה.
                 </p>
+                <PolicyLinks />
               </form>
             </TabsContent>
 
@@ -321,12 +380,10 @@ export default function Auth() {
                   <Label htmlFor="su-pw">סיסמה (6+ תווים)</Label>
                   <Input id="su-pw" autoComplete="new-password" type="password" value={password} onChange={e => setPassword(e.target.value)} required minLength={6} />
                 </div>
+                <CommunityRules />
                 <Button type="submit" className="w-full" disabled={busy}>
                   {busy ? "נרשם..." : "הרשמה לאתר"}
                 </Button>
-                <p className="text-xs text-muted-foreground text-center">
-                  בהרשמה אתם מסכימים לכתוב בכבוד ולהקפיד על אמינות המידע.
-                </p>
               </form>
             </TabsContent>
           </Tabs>

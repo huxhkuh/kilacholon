@@ -27,3 +27,7 @@ jobs:
       - run: npm run build
         env:
           VITE_BASE_PATH: /kilacholon/
+      - name: Check public community services
+        if: github.event_name == 'push'
+        continue-on-error: true
+        run: npm run check:community

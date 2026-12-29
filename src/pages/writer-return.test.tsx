@@ -57,6 +57,7 @@ it.each([
   expect(readDraft(key)?.title).toBe(title);
   expect(readDraft(key === "" ? "/topic" : "")).toBeNull();
   fireEvent.change(screen.getByLabelText("אימייל"), { target: { value: email } });
+  fireEvent.click(screen.getByRole("checkbox", { name: "כללי הקהילה מקובלים עליי" }));
   fireEvent.click(screen.getByRole("button", { name: "שלחו לי קישור כניסה" }));
   await screen.findByRole("alert");
   const url = new URL(auth.signInWithOtp.mock.calls[0][0].options.emailRedirectTo);
@@ -76,6 +77,7 @@ it("retains the article destination for confirmation and resend", async () => {
   fireEvent.change(screen.getByLabelText("שם תצוגה"), { target: { value: "כותב בדיקה" } });
   fireEvent.change(screen.getByLabelText("אימייל"), { target: { value: email } });
   fireEvent.change(screen.getByLabelText(/^סיסמה/, { selector: "input" }), { target: { value: "local-test-123" } });
+  fireEvent.click(screen.getByRole("checkbox", { name: "כללי הקהילה מקובלים עליי" }));
   fireEvent.click(screen.getByRole("button", { name: "הרשמה לאתר" }));
   await screen.findByRole("alert");
   expect(auth.signUp.mock.calls[0][0].options.emailRedirectTo).toBe(callback(path).href);
