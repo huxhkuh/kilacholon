@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto';
+import { passages } from '../src/lib/article-citations.ts';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import { infoPages } from '../src/lib/site-info.ts';
@@ -39,12 +40,28 @@ for (const entry of catalog) {
   assert.equal(textContent(reader.match(/<h1[^>]*>(.*?)<\/h1>/)?.[1] ?? ''), entry.title, `${entry.slug}: static title missing`);
   const summary = reader.match(/<div id="summary">[^]*?<p>([^]*?)<\/p>/)?.[1] ?? '';
   assert.equal(textContent(summary), entry.shortDescription, `${entry.slug}: static summary mismatch`);
+  const references = entry.sources ?? [];
+  assert(references.length > 0, entry.slug + ': missing sources');
+  assert.equal(new Set(references.map(s => s.url)).size, references.length, entry.slug + ': duplicate sources');
+  const marked = reader.match(/<div class="reader-refs">([^]*?)<\/div>/)?.[1] ?? '';
+  assert.equal((marked.match(/class="reader-cite"/g) ?? []).length, references.length, entry.slug + ': missing source links');
+  const ld = JSON.parse(html.match(/<script type="application\/ld\+json">([^]*?)<\/script>/)[1]);
+  assert.deepEqual(ld.citation, references.map(s => s.url), entry.slug + ': structured references');
+  const full = reader.split('id="full"')[1].split('</section>')[0];
+  for (const [phrase, label] of passages.get(entry.slug) ?? []) {
+    const source = references.filter(s => s.title.includes(label));
+    assert.equal(source.length, 1, entry.slug + ': ambiguous or missing link for ' + label);
+    const paragraphs = [...full.matchAll(/<p>([^]*?)<\/p>/g)].filter(m => textContent(m[1]).includes(phrase));
+    assert.equal(paragraphs.length, 1, entry.slug + ': citation anchor ' + phrase);
+    const urls = [...paragraphs[0][1].matchAll(/<sup><a class="reader-cite" href="([^"]+)"/g)].map(m => textContent(m[1]));
+    assert(urls.includes(source[0].url), entry.slug + ': citation for ' + phrase);
+  }
   const example = reader.match(/<section id="example"><h2>([^]*?)<\/h2><p>([^]*?)<\/p>/);
   assert(example, `${entry.slug}: static example missing`);
   const question = entry.slug === 'ribit-deribit' ? 'כמה כסף יצטבר?' : illustrations[entry.slug]?.[0];
   assert.equal(textContent(example[1]), question, `${entry.slug}: example question mismatch`);
   assert.equal(textContent(example[2]), entry.example, `${entry.slug}: static example mismatch`);
-  const explanation = reader.match(/<section id="full"[^>]*>([^]*?)<\/section>/)?.[1] ?? '';
+  const explanation = full;
   assert.match(explanation, /<p>[^]+?<\/p>/, `${entry.slug}: static explanation missing`);
   assert.match(reader, /<section id="related"><h2>[^<]+<\/h2><ul><li><a href="[^"]+\/entry\/[^"]+\/\?view=static"/, `${entry.slug}: related link missing`);
   assert(!/\[\[|## |נושאים להרחבת הערך|שאלות להרחבה/.test(reader), `${entry.slug}: editorial material in reading view`);

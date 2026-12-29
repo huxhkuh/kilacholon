@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { ArrowLeft, Mail } from "lucide-react";
 import Layout from "@/components/Layout";
-import { infoPages, contactEmail, contactLink } from "@/lib/site-info";
+import { infoPages, serviceReferences, contactEmail, contactLink } from "@/lib/site-info";
 import { useReadEntries } from "@/hooks/useReadEntries";
 import "./site-info.css";
 
@@ -40,6 +40,8 @@ export default function SiteInfo() {
         </div>}
       {page.sections.map(([title, text], index) => <section key={title}>
         <h2>{title}</h2><p>{text}</p>
+        {serviceReferences[title]?.map(([label, url]) =>
+          <p key={url}><a className="underline underline-offset-4" href={url} target="_blank" rel="noopener noreferrer">{label} ↗</a></p>)}
         {index === 0 && route === "/privacy" && <ReadingHistory />}
       </section>)}
       <div className="info-links">

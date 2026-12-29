@@ -63,7 +63,7 @@ function Quiz({ questions }: { questions: ReadingQuestion[] }) {
         </div>
         <div role="status" aria-atomic="true">
           {answered && <p><strong>{answer === question[2] ? "נכון." :
-            <>התשובה הנכונה היא <bdi>{question[1][question[2]]}</bdi>.</>}</strong> {question[3]}</p>}
+            <>התשובה הנכונה היא <bdi>{question[1][question[2]]}</bdi>.</>}</strong> {question[3]} <a className="underline underline-offset-4" href="#sources">למקורות הערך</a></p>}
         </div>
       </>}
       {(answered || !question) && <button type="button" className="rq-action" onClick={advance}>

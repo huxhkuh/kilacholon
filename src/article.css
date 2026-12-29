@@ -178,3 +178,13 @@ article.ci [id] { scroll-margin-block-start: 8px; }
   .ci-meta > span { font-size: .94rem; padding-inline-start: .75rem; }
   .ci .ci-meta ~ img { grid-row: 2; }
 }
+
+/* Source numbers stay adjacent to the definition even in the two-column header. */
+.ci .ci-references { display:flex; flex-wrap:wrap; align-items:center; gap:2px; margin-block-start:10px; font-size:16px; line-height:1.4; }
+.ci .ci-references > a:first-child { margin-inline-end:5px; color:#344e69; text-decoration:underline; text-underline-offset:4px; }
+.ci a.ci-cite { color:#91431a; text-decoration:none; display:inline-flex; justify-content:center; align-items:center; min-width:28px; min-height:28px; font-size:15px; font-weight:600; border-radius:4px; }
+.ci a.ci-cite:hover, .ci a.ci-cite:focus-visible { background:#f5e9dd; text-decoration:underline; }
+.ci .ci-sources > a { overflow-wrap:anywhere; }
+.ci .ci-sources > a bdi:first-child { color:#91431a; }
+.ci .ci-sources > a svg { flex-shrink:0; }
+.ci .ci-sources { scroll-margin-top:110px; }

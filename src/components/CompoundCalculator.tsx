@@ -152,7 +152,7 @@ export default function CompoundCalculator() {
       </div>
     </div>
     <div className="ci-notes">
-      <p>ההפקדה בסוף החודש. הריבית השנתית הנומינלית קבועה ומחושבת מדי חודש. החישוב להמחשה בלבד, ללא מס, דמי ניהול או אינפלציה.</p>
+      <p>ההפקדה בסוף החודש. הריבית השנתית הנומינלית קבועה ומחושבת מדי חודש. החישוב להמחשה בלבד, ללא מס, דמי ניהול או אינפלציה. <a className="underline" href="#sources">מקורות ושיטות חישוב</a></p>
       <details>
         <summary><Table2 />פירוט לפי שנה<ChevronDown /></summary>
         <div className="ci-rows" role="region" aria-label="נתונים לפי שנה" tabIndex={0}>

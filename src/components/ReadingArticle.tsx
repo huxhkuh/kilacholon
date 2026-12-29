@@ -1,3 +1,4 @@
+import { citedIn, type ReadingSource } from "@/lib/article-citations";
 import ReadingQuiz from "./ReadingQuiz";
 import { contactLink } from "@/lib/site-info";
 import ReadingLevel from "@/components/ReadingLevel";
@@ -105,7 +106,14 @@ const nextQuestions: Record<string, string> = {
 const seed = getEntry("ribit-deribit", seeds);
 type Props = { entry: Entry; entries: Entry[] };
 
-function Explanation({entry, entries}: Props) {
+function SourceNumber({ source, number }: { source: ReadingSource; number: number }) {
+  return <a className="ci-cite" href={source.url} rel="noopener noreferrer" target="_blank"
+    title={source.title} aria-label={`מקור ${number} · ${source.title} (נפתח בלשונית חדשה)`}>
+    <bdi dir="ltr">[{number}]</bdi>
+  </a>;
+}
+
+function Explanation({entry, entries, sources}: Props & { sources: ReadingSource[] }) {
   const {explanation} = explanationParts(entry);
   const titled = /^(?:#{2,6}\s|={2,6}[^=])/.test(explanation.trimStart());
   return <>
@@ -115,7 +123,9 @@ function Explanation({entry, entries}: Props) {
     </section>}
     <section id="full" className="ci-chapter" aria-label="הסבר">
       {!titled && <h2>{entry.category === "people" ? "הרקע והרעיונות" : "איך זה עובד?"}</h2>}
-      <WikiText previewLinks knownEntries={entries} text={explanation} className="article-content" />
+      <WikiText previewLinks knownEntries={entries} text={explanation} className="article-content"
+        afterParagraph={entry.communityRevision ? undefined : text => citedIn(entry.slug, text, sources).map(ref =>
+          <sup key={ref.number}><SourceNumber {...ref}/></sup>)} />
     </section>
     {(entry.pros.length > 0 || entry.cons.length > 0) && <section className="ci-chapter ci-uses" id="pros-cons" aria-label="שימושים ומגבלות">
       {[["מה אפשר ללמוד מזה?", entry.pros], ["מה חשוב להביא בחשבון?", entry.cons]].map(([title, items]: [string,string[]]) =>
@@ -240,7 +250,12 @@ export default function ReadingArticle({entry, entries}: Props) {
         </div>}
         <h1 className={titleStyle}><bdi dir="rtl">{entry.title}</bdi>{!/[?!.]$/.test(entry.title) && <span aria-hidden="true">.</span>}</h1>
         <p>{!compound || entry.shortDescription !== seed?.shortDescription ? entry.shortDescription :
-          <>הריבית שקיבלתם מצטרפת לחיסכון. בפעם הבאה תקבלו ריבית גם על הכסף שהפקדתם וגם על <strong>הריבית שכבר צברתם.</strong></>}</p>
+          <>הריבית שקיבלתם מצטרפת לחיסכון. בפעם הבאה תקבלו ריבית גם על הכסף שהפקדתם וגם על <strong>הריבית שכבר צברתם.</strong></>}
+          {sources.length > 0 && !entry.communityRevision && <span className="ci-references">
+            <a href="#sources">מקורות לערך</a>
+            {sources.map((source, i) => <SourceNumber key={source.url} source={source} number={i + 1}/>)}
+          </span>}
+        </p>
         <img className={compound ? undefined : "ci-subject"} src={import.meta.env.BASE_URL + "subjects/" + subjectArt(entry) + ".webp"}
           width={compound ? 720 : 512} height={compound ? 369 : 341} alt="" />
       </div>
@@ -250,7 +265,7 @@ export default function ReadingArticle({entry, entries}: Props) {
     <div className="ci-read">
       {waiting ? <section id="full"><h2>נושא שממתין לכתיבה</h2><p>אפשר להתחיל בהסבר קצר, להוסיף דוגמה ומקור ולשלוח לבדיקה.</p></section>
         : compound && !authored ? <div id="full"><CompoundArticle/></div>
-        : <Explanation entry={entry} entries={entries}/>}
+        : <Explanation entry={entry} entries={entries} sources={sources}/>}
       {faq.length>0 && <section id="faq" className="ci-chapter">
         <h2>שאלות שעולות בדרך</h2>
         {faq.map(item=><details key={item.q} className="ci-answer">
@@ -268,7 +283,8 @@ export default function ReadingArticle({entry, entries}: Props) {
       </section>}
       <section className="ci-sources" id="sources">
         <h2>{sources.length ? "מקורות ועדכונים" : "עדכונים"}</h2>
-        {sources.map((s,i)=><a href={s.url} key={i} rel="noopener noreferrer" target="_blank"><bdi>{s.title}</bdi><ArrowUpLeft/></a>)}
+        {sources.length > 0 && entry.communityRevision && <p>המקורות שלהלן שייכים לגרסת הבסיס. עריכות הקהילה עשויות לכלול טענות נוספות.</p>}
+        {sources.map((s,i)=><a href={s.url} key={i} rel="noopener noreferrer" target="_blank"><bdi dir="ltr">[{i + 1}]</bdi><bdi>{s.title}</bdi><ArrowUpLeft aria-hidden="true"/></a>)}
         {!compound && !waiting && <p className="ci-disclaimer">הדוגמאות להמחשה בלבד. התנאים בפועל תלויים במוצר, במדינה ובמועד הבדיקה.</p>}
         <div className="ci-review">
           {report && <a href={report} className="text-primary underline underline-offset-4"><Flag aria-hidden="true"/>דיווח על טעות במייל</a>}

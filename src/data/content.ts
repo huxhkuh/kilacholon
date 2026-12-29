@@ -121,7 +121,7 @@ const originalEntries: Entry[] = [
     shortDescription: 'מניה היא חלק קטן בבעלות על חברה. כשאדם רוכש מניה, הוא הופך לשותף קטן בחברה ונהנה מהצלחותיה.',
     fullDescription: `מניה (Share או Stock) היא נייר ערך המייצג בעלות חלקית בחברה. חברה יכולה להנפיק מניות כדי לגייס הון, והמשקיע עשוי ליהנות מעליית מחיר או מ-[[dividend|דיבידנד]] שהחברה מחליטה לחלק. החזקה במניה אינה מבטיחה רווח: המחיר משתנה לפי ציפיות לגבי עסקי החברה, מצב השוק, הריבית והסיכון.
 
-מניה בודדת שונה מהחזקה מפוזרת דרך [[keren-sal|קרן סל]] או [[mehu-madad|מדד]]. בבחינת חברה משקיעים משתמשים לעיתים בנתונים כגון רווח, חוב ו-[[machpil-revach|מכפיל רווח]], אך שום יחס יחיד אינו מחליף מחקר והבנת הסיכון.
+אפשר להשקיע במניה אחת או להיחשף למניות של חברות רבות דרך [[keren-sal|קרן סל]] העוקבת אחר [[mehu-madad|מדד]] רחב. בבחינת חברה משקיעים משתמשים לעיתים בנתונים כגון רווח, חוב ו-[[machpil-revach|מכפיל רווח]], אך שום יחס יחיד אינו מחליף מחקר והבנת הסיכון.
 
 == לקריאה נוספת ==
 * [https://www.investor.gov/introduction-investing/investing-basics/investment-products/stocks Investor.gov — Stocks]`,
@@ -136,7 +136,8 @@ const originalEntries: Entry[] = [
     ],
     related: ['dividend', 'machpil-revach', 'keren-sal'],
     views: 12450,
-    updatedAt: '2025-03-12',
+    updatedAt: "2026-12-29",
+    sources: [{url: "https://www.investor.gov/introduction-investing/investing-basics/investment-products/stocks",title: "Investor.gov — Stocks"}, {title: "Investor.gov — איך קרן עוקבת אחר מדד",url: "https://www.investor.gov/introduction-investing/investing-basics/investment-products/mutual-funds-and-exchange-traded-4"}],
   },
   {
     slug: 'mehu-madad',
@@ -161,7 +162,8 @@ const originalEntries: Entry[] = [
     ],
     related: ['keren-sal', 'pizur-sikunim', 'tashua'],
     views: 9820,
-    updatedAt: '2025-03-10',
+    updatedAt: "2026-12-29",
+    sources: [{title: "MSCI — הרכב מדד MSCI World והשווקים הכלולים בו",url: "https://www.msci.com/indexes/index/990100/msci-world-index"}, {url: "https://www.investor.gov/introduction-investing/investing-basics/glossary/market-index",title: "Investor.gov — Market Index"}, {title: "Investor.gov — איך קרן עוקבת אחר מדד",url: "https://www.investor.gov/introduction-investing/investing-basics/investment-products/mutual-funds-and-exchange-traded-4"}],
   },
   {
     slug: 'keren-sal',
@@ -170,14 +172,14 @@ const originalEntries: Entry[] = [
     tags: ['קרנות סל', 'ETF', 'מדדים', 'פיזור'],
     level: 'מתחילים',
     shortDescription: 'קרן סל היא מכשיר השקעה שעוקב אחרי מדד שלם, ומאפשר להשקיע בעשרות או מאות חברות בקנייה אחת.',
-    fullDescription: `קרן סל (Exchange Traded Fund — ETF) היא קרן שיחידותיה נסחרות בבורסה במהלך יום המסחר. קרנות רבות עוקבות אחר [[mehu-madad|מדד]], אך קיימות גם קרנות עם מדיניות אחרת. הקונה מחזיק יחידות בקרן, ולא את כל ניירות הערך ישירות על שמו.
+    fullDescription: `קרן סל (Exchange Traded Fund — ETF) היא קרן שיחידותיה נסחרות בבורסה במהלך יום המסחר. בישראל קרן סל היא קרן מחקה סגורה. בקרן שעוקבת אחר [[mehu-madad|מדד]] בודקים אילו נכסים נכללים בו ומה משקלם. הקונה מחזיק יחידות בקרן, ולא את כל ניירות הערך ישירות על שמו.
 
-בעת השוואת קרנות בוחנים את המדד או המדיניות, [[dmei-nihul|דמי הניהול]], נזילות, אופן המיסוי, [[sikun-matah|סיכון מטבע]] וסטיית מעקב. קרן סל עשויה לסייע ב-[[pizur-sikunim|פיזור]], אך היא אינה מבטיחה שהפיזור מתאים לצורכי המשקיע.
+בעת השוואת קרנות בוחנים את המדד או המדיניות, [[dmei-nihul|דמי הניהול]], נזילות, אופן המיסוי, [[sikun-matah|סיכון מטבע]] וסטיית עקיבה. קרן סל עשויה לסייע ב-[[pizur-sikunim|פיזור]], אך היא אינה מבטיחה שהפיזור מתאים לצורכי המשקיע.
 
 == לקריאה נוספת ==
 * [https://www.investor.gov/introduction-investing/investing-basics/investment-products/mutual-funds-and-exchange-traded-2 Investor.gov — Exchange-Traded Funds]`,
     whyImportant: 'קרנות סל חוללו מהפכה בעולם ההשקעות. הן מאפשרות גם למשקיע קטן ליהנות מפיזור רחב כמו של גופים מוסדיים, בעלות נמוכה ובשקיפות מלאה. כיום זהו אחד הכלים הפופולריים ביותר לחיסכון לטווח ארוך.',
-    example: 'משפחה רוצה לחסוך לטווח ארוך. במקום לבחור עשרות מניות בעצמה, היא קונה כל חודש יחידות בקרן סל שעוקבת אחרי מדד עולמי בעלות של 0.2% בשנה. כך היא משקיעה במאות חברות מסביב לעולם בקלות ובזול.',
+    example: "משפחה קונה בכל חודש יחידות בקרן סל שעוקבת אחר מדד עולמי הכולל מאות חברות. בדוגמה זו דמי הניהול השנתיים הם 0.2% משווי ההשקעה. גם עמלות מסחר, מרווח בין מחירי הקנייה והמכירה ועלויות המרת מטבע עשויים להשפיע על העלות הכוללת.",
     pros: ['פיזור רחב במחיר נמוך', 'דמי ניהול נמוכים מאוד', 'נזילות גבוהה — נסחרות כמו מניה', 'שקיפות מלאה לגבי האחזקות'],
     cons: ['אין ניהול אקטיבי — עוקבות עיוורות אחרי המדד', 'יורדות יחד עם השוק', 'לא כל הקרנות באותה איכות — חשוב לבדוק'],
     faq: [
@@ -186,7 +188,8 @@ const originalEntries: Entry[] = [
     ],
     related: ['mehu-madad', 'dmei-nihul', 'sikun-matah'],
     views: 11200,
-    updatedAt: '2025-03-15',
+    updatedAt: "2026-12-29",
+    sources: [{title: "Investor.gov — חישוב שווי הנכסים הנקי של הקרן וליחידה (NAV)",url: "https://www.investor.gov/introduction-investing/investing-basics/glossary/net-asset-value"}, {title: "רשות ניירות ערך בישראל — מבנה קרן סל, מסחר, יצירה ופדיון (PDF)",url: "https://www.new.isa.gov.il/images/Fittings/isa/asset_library_pic/al_mutualfunds_asset_library/tax_mutualfunds_tree-630210a273a87/staff%20resolution22.10.2018.pdf#page=1"}, {url: "https://www.investor.gov/introduction-investing/investing-basics/investment-products/mutual-funds-and-exchange-traded-2",title: "Investor.gov — Exchange-Traded Funds"}, {title: "Investor.gov — סוגי קרנות ETF בארה״ב ועלויות המסחר",url: "https://www.investor.gov/introduction-investing/general-resources/news-alerts/alerts-bulletins/investor-bulletins-24"}],
   },
   {
     slug: 'ribit-deribit',
@@ -194,19 +197,19 @@ const originalEntries: Entry[] = [
     category: 'beginners',
     tags: ['ריבית', 'חיסכון', 'זמן'],
     level: 'מתחילים',
-    shortDescription: 'ריבית דריבית היא הכוח של זמן וכסף יחד — הריבית מצטרפת לקרן ומתחילה גם היא לצבור ריבית.',
+    shortDescription: "ריבית דריבית נוצרת כשהריבית מצטרפת לקרן. בתקופה הבאה גם הריבית שנצברה נושאת ריבית.",
     fullDescription: 'ריבית דריבית (Compound Interest) היא תופעה שבה הרווחים על הכסף שלנו מתחילים בעצמם להניב רווחים. כלומר, אם הפקדנו 1,000 שקלים בריבית של 5% בשנה — בסוף השנה הראשונה יש לנו 1,050 שקלים. בשנה השנייה הריבית מחושבת על 1,050 ולא על 1,000, ולכן נצבור 52.50 שקלים נוספים. ככל שהזמן ארוך יותר, האפקט מתעצם דרמטית. אלברט איינשטיין כינה את ריבית הדריבית "הפלא השמיני של היקום". זהו עיקרון יסוד בכל תכנון פיננסי לטווח ארוך — חיסכון לפנסיה, חיסכון לילדים, או צבירת הון משפחתי.',
-    whyImportant: 'ההבנה של ריבית דריבית משנה את הגישה לחיסכון. היא מסבירה למה כדאי להתחיל לחסוך מוקדם ככל האפשר, גם בסכומים קטנים. ההבדל בין מי שהתחיל לחסוך בגיל 25 לבין מי שהתחיל בגיל 40 — יכול להיות פי שלושה ויותר בסוף הדרך, גם אם הסכום החודשי דומה.',
+    whyImportant: "כשמפקידים אותו סכום בכל חודש עד גיל נתון, התחלה מוקדמת מאפשרת להפקיד יותר פעמים. בריבית חיובית קבועה, גם לכל הפקדה מוקדמת יש יותר זמן לצבור ריבית.",
     example: 'אבא חוסך 500 ש"ח בחודש לבן שנולד עכשיו, בתשואה ממוצעת של 7% בשנה. כשהבן יגיע לגיל 20 — יהיו לו כ-260,000 ש"ח, אף שהאבא הפקיד "רק" 120,000 ש"ח. ההפרש — כ-140,000 ש"ח — הוא כולו פרי של ריבית דריבית.',
-    pros: ['ככל שמתחילים מוקדם — האפקט גדול יותר', 'מתאים לחיסכון פסיבי וקבוע', 'עובד אוטומטית לטובתנו', 'בסיס לכל תכנון פיננסי לטווח ארוך'],
-    cons: ['דורש סבלנות וזמן ארוך', 'משיכות באמצע הדרך פוגעות באפקט', 'בכרטיסי אשראי וחובות — עובד נגדנו'],
+    pros: ["בחיסכון בריבית חיובית קבועה, התוספת גדלה מתקופה לתקופה", "אפשר להשוות מועדי התחלה ותדירויות צבירה", "אפשר להפריד בין סכומי ההפקדות לריבית שנצברה"],
+    cons: ["עלויות ומסים מקטינים את הסכום שיישאר", "סכומים שנמשכו מפסיקים לצבור ריבית", "גם ריבית על חוב עלולה להצטרף לקרן, לפי ההסכם"],
     faq: [
       { q: 'מה המפתח להצלחה בריבית דריבית?', a: 'זמן. ככל שמתחילים מוקדם יותר ולא מושכים — האפקט עוצמתי יותר.' },
       { q: 'האם ריבית דריבית עובדת גם נגדנו?', a: 'בהחלט. בחובות, במשיכות יתר ובכרטיסי אשראי — הריבית מצטברת באותו אופן ויוצרת חובות הולכים וגדלים.' },
     ],
     related: ['kupat-gemel', 'pension', 'tashua'],
     views: 15300,
-    updatedAt: '2025-03-18',
+    updatedAt: "2026-12-29",
   },
   {
     slug: 'kupat-gemel',
@@ -226,7 +229,7 @@ const originalEntries: Entry[] = [
     ],
     related: ['keren-hishtalmut', 'pension', 'dmei-nihul'],
     views: 8730,
-    updatedAt: '2025-03-08',
+    updatedAt: "2026-12-29",
   },
   {
     slug: 'keren-hishtalmut',
@@ -272,7 +275,8 @@ const originalEntries: Entry[] = [
     ],
     related: ['kupat-gemel', 'dmei-nihul', 'ribit-deribit'],
     views: 14100,
-    updatedAt: '2025-03-16',
+    updatedAt: "2026-12-29",
+    sources: [{title: "רשות שוק ההון — דוח שנתי לעמית בקרן פנסיה והנחות לחישוב קצבת הזקנה (PDF)",url: "https://www.gov.il/BlobFolder/dynamiccollectorresultitem/r_2020-9-22/he/2020-9-22.pdf#page=47"}, {url: "https://pensyanet.cma.gov.il/",title: "פנסיה נט — רשות שוק ההון"}],
   },
   {
     slug: 'dmei-nihul',
@@ -280,7 +284,7 @@ const originalEntries: Entry[] = [
     category: 'beginners',
     tags: ['דמי ניהול', 'עלויות', 'פנסיה', 'גמל'],
     level: 'מתחילים',
-    shortDescription: 'דמי ניהול הם העמלה שגוף ההשקעות גובה תמורת ניהול הכסף — וההפרש ביניהם יכול להגיע למאות אלפי שקלים.',
+    shortDescription: "דמי ניהול הם תשלום לגוף שמנהל את החיסכון. בחלק מהמוצרים גובים אחוז מכל הפקדה, אחוז מהיתרה שנצברה או שילוב של השניים.",
     fullDescription: `דמי ניהול הם עלות שנגבית בעבור ניהול מוצר פיננסי. ב-[[pension|חיסכון פנסיוני]] וב-[[kupat-gemel|קופות גמל]] עשויים להיות דמי ניהול מהפקדות ומצבירה; ב-[[keren-sal|קרנות סל]] או קרנות אחרות מבנה העלויות שונה.
 
 גם פער קטן בעלות שנתית יכול להצטבר לאורך זמן, אך אין לבחור מוצר על בסיס מחיר בלבד: חשוב לבחון התאמה, מסלול, שירות, מיסוי וסיכון. להשוואה יש להסתמך על נתונים מעודכנים וכלים רשמיים.
@@ -288,17 +292,18 @@ const originalEntries: Entry[] = [
 == כלים רשמיים ==
 * [https://nihul.cma.gov.il/ מחשבון דמי ניהול — רשות שוק ההון]
 * [https://gemelnet.cma.gov.il/ גמל נט — נתוני קופות גמל]`,
-    whyImportant: 'דמי ניהול הם אחד הגורמים המשפיעים ביותר על התשואה הסופית של החיסכון לטווח ארוך. הפחתה של חצי אחוז בדמי הניהול שווה הרבה יותר מאשר ניסיונות "להכות את השוק". זהו ההישג הקל ביותר לכל חוסך.',
+    whyImportant: "על יתרה קבועה של 100,000 ש״ח, הפחתת דמי הניהול מהצבירה מ־1% ל־0.5% חוסכת כ־500 ש״ח בשנה. אם הסכום נשאר בחיסכון, גם הוא עשוי לצבור תשואה.",
     example: 'שני חוסכים בעלי הפקדות ומסלול זהים, אך דמי ניהול שונים, עשויים לצבור סכומים שונים לאורך שנים משום שכל עמלה מפחיתה כסף שיכול היה להמשיך לצבור תשואה.',
-    pros: ['ניתנים להפחתה בקלות יחסית', 'שקיפות מלאה לפי החוק', 'קל להשוות בין גופים'],
-    cons: ['רובם לא בודקים — וזה עולה ביוקר', 'דמי הניהול עולים ויורדים — צריך לבדוק תקופתית'],
+    pros: ["אפשר להשוות הצעות לפי יתרת החיסכון וגובה ההפקדות", "הדוח התקופתי מציג כמה נגבה בפועל", "אפשר לברר אם מוצעים תנאים משופרים"],
+    cons: ["הנחה עשויה להיות מוגבלת בזמן", "אחוז נמוך יותר מההפקדה אינו מבטיח עלות כוללת נמוכה יותר", "דמי הניהול הם רק חלק מעלויות החיסכון"],
     faq: [
       { q: 'מהם דמי ניהול סבירים?', a: 'התשובה משתנה לפי מוצר ותנאי השוק. כדאי להשוות בכלים רשמיים ולבדוק את ההצעה האישית שקיבלתם.' },
       { q: 'איך מפחיתים דמי ניהול?', a: 'משווים הצעות, פונים לגוף המנהל ומבקשים תנאים עדכניים, ובוחנים את כלל מאפייני המוצר לפני מעבר.' },
     ],
     related: ['pension', 'kupat-gemel', 'keren-sal'],
     views: 16800,
-    updatedAt: '2025-03-17',
+    updatedAt: "2026-12-29",
+    sources: [{url: "https://gemelnet.cma.gov.il/",title: "גמל נט — נתוני קופות גמל"}],
   },
   {
     slug: 'mas-revachei-hon',
@@ -323,7 +328,8 @@ const originalEntries: Entry[] = [
     ],
     related: ['keren-hishtalmut', 'tashua', 'izun-mihdash'],
     views: 7240,
-    updatedAt: '2025-03-09',
+    updatedAt: "2026-12-29",
+    sources: [{title: "רשות המסים — טופס 1322 לשנת 2025, ניירות ערך סחירים (PDF)",url: "https://www.gov.il/BlobFolder/service/reporting-and-payment-2025-annual-tax-report-for-individuals/ar/Service_Pages_Income_tax_annual-report-2026_1322-2025-ACC.pdf#page=1"}, {title: "רשות המסים — מדריך לדוח השנתי לשנת 2025, רווחי הון וקיזוז הפסדים (PDF)",url: "https://www.gov.il/BlobFolder/generalpage/income-tax-guide-knowyourright/he/Guides_IncomeTax_da-2025.pdf#page=47"}],
   },
   {
     slug: 'tik-hashkaot',
@@ -333,9 +339,9 @@ const originalEntries: Entry[] = [
     level: 'בינוני',
     shortDescription: 'תיק השקעות הוא הרכב הנכסים שבהם מושקע הכסף — מניות, אג"ח, מזומן ועוד — לפי יעדים ורמת סיכון.',
     fullDescription: 'תיק השקעות (Investment Portfolio) הוא ה"סל" שמכיל את כל ההשקעות של אדם או משפחה — מניות, אגרות חוב, קרנות, פיקדונות, נדל"ן וכדומה. בנייה נכונה של תיק השקעות מתחילה בהגדרת היעדים: לאיזה זמן מיועד הכסף? מה רמת הסיכון הנסבלת? מה הצרכים החודשיים? לפי תשובות אלו נקבעת חלוקת הנכסים (Asset Allocation) — למשל 70% מניות ו-30% אג"ח לחוסך צעיר, או היפוך מסוים בגיל מבוגר. תיק טוב הוא תיק מפוזר, שמתאים לאישיות ולנסיבות של בעליו, ולא תיק "מנצח" שמשתנה כל הזמן.',
-    whyImportant: 'תיק השקעות מותאם הוא ההבדל בין שלוות נפש לחרדה. הוא מאפשר עמידה בזמני משבר בלי למכור בפאניקה, וצמיחה לאורך זמן בהתאם ליעדים האישיים.',
+    whyImportant: "משפחה שתזדקק לחלק מהכסף בשנה הקרובה יכולה לתכנן איזה סכום לשמור זמין. כך היא עשויה לצמצם את הצורך למכור השקעות בזמן ירידות.",
     example: 'אברך בן 30, חוסך לטווח ארוך מאוד, יכול לבנות תיק של 80% קרנות סל מנייתיות עולמיות ו-20% אג"ח. בן 65 שכבר משתמש בכסף, יבחר אולי 30% מניות ו-70% אג"ח ופיקדונות.',
-    pros: ['התאמה אישית לפי צרכים', 'פיזור מפחית סיכונים', 'שליטה ברמת הסיכון הכוללת', 'בסיס לתכנון פיננסי שלם'],
+    pros: ["התאמה אישית לפי צרכים", "אפשרות לצמצם תלות בנכס יחיד", "שליטה ברמת הסיכון הכוללת", "בסיס לתכנון פיננסי שלם"],
     cons: ['דורש הבנה ולמידה', 'צריך התאמות תקופתיות (איזון מחדש)', 'פיתוי לבחירות רגשיות'],
     faq: [
       { q: 'מה זה איזון מחדש (Rebalancing)?', a: 'התאמה תקופתית של חלקים בתיק לחלוקה המקורית — אם המניות עלו ושינו את היחס, מוכרים חלק וקונים אג"ח, או להפך.' },
@@ -343,7 +349,7 @@ const originalEntries: Entry[] = [
     ],
     related: ['haktsaat-nechasim', 'pizur-sikunim', 'keren-sal'],
     views: 9540,
-    updatedAt: '2025-03-11',
+    updatedAt: "2026-12-29",
   },
   {
     slug: 'pizur-sikunim',
@@ -351,7 +357,7 @@ const originalEntries: Entry[] = [
     category: 'beginners',
     tags: ['פיזור', 'סיכון', 'אסטרטגיה'],
     level: 'מתחילים',
-    shortDescription: 'פיזור הוא הכלל הזהב של ההשקעות — לא לשים את כל הביצים בסל אחד, אלא לחלק את ההשקעה בין נכסים רבים.',
+    shortDescription: "פיזור סיכונים הוא חלוקת ההשקעה בין נכסים שונים כדי לצמצם את השפעתה של פגיעה בנכס יחיד על התיק כולו.",
     fullDescription: `פיזור סיכונים (Diversification) הוא עיקרון יסוד בעולם ההשקעות. במקום להחזיק רק [[mania|מניה]] אחת או רק סוג נכס אחד, מחלקים את החיסכון בין נכסים, מדינות וענפים שונים. כך אירוע שלילי בחברה אחת משפיע פחות על התמונה הכוללת.
 
 [[keren-sal|קרן סל]] על מדד רחב יכולה להעניק פיזור בין חברות רבות בקנייה אחת, אך גם תיק מפוזר יכול לרדת בתקופות משבר. הפיזור אינו מבטל סיכון; הוא מצמצם סיכון שנובע מריכוז יתר.
@@ -359,21 +365,22 @@ const originalEntries: Entry[] = [
 == לקריאה נוספת ==
 * [https://www.investor.gov/introduction-investing/investing-basics/glossary/diversification Investor.gov — Diversification]
 * [[haktsaat-nechasim|הקצאת נכסים]] ו-[[izun-mihdash|איזון מחדש]]`,
-    whyImportant: 'פיזור הוא היחיד "ארוחת חינם" בעולם הפיננסי — הוא מפחית סיכון מבלי להפחית את התשואה הצפויה. כל מי שלא מפזר — נוטל סיכון מיותר.',
+    whyImportant: "פיזור מחלק את ההשקעה בין נכסים שונים ועשוי לצמצם את הנזק מפגיעה בנכס יחיד. התשואה הצפויה תלויה בהרכב החדש.",
     example: 'משקיע ששם את כל כספו במניית חברה ישראלית אחת, ראה את ההשקעה נמחקת כשהחברה נקלעה לקשיים. שכן שלו השקיע באותו סכום בקרן סל עולמית — לא הרגיש כלל את הקריסה של אותה חברה.',
-    pros: ['הפחתת סיכון משמעותית', 'יציבות גבוהה יותר לאורך זמן', 'קל להשגה דרך קרנות סל', 'מתאים לכל רמת משקיע'],
-    cons: ['לא יאפשר תשואות חריגות מבודדות', 'דורש עקביות ומשמעת', 'יותר נכסים — יותר לעקוב'],
+    pros: ["צמצום החשיפה לחברה בודדת", "אפשרות לפזר את ההשקעה בין ענפים ומדינות", "גישה לנכסים רבים דרך קרן רחבה"],
+    cons: ["גם נכסים שונים עלולים לרדת יחד", "קרנות שונות עשויות להחזיק אותן מניות", "שינוי הרכב התיק עשוי לשנות את התשואה הצפויה"],
     faq: [
       { q: 'כמה מניות צריך לתיק מפוזר?', a: 'מחקרים מראים ש-20-30 מניות מספיקות לפיזור סביר; בקרנות סל מקבלים מאות במכה אחת.' },
       { q: 'האם אפשר לפזר יותר מדי?', a: 'תיאורטית כן, אבל בפועל קרן סל עולמית אחת זולה ופשוטה יותר מ-50 קרנות שונות.' },
     ],
     related: ['haktsaat-nechasim', 'keren-sal', 'izun-mihdash'],
     views: 10200,
-    updatedAt: '2025-03-13',
+    updatedAt: "2026-12-29",
+    sources: [{title: "Investor.gov — חלוקת ההשקעות והפחתת סיכון הריכוז",url: "https://www.investor.gov/introduction-investing/getting-started/asset-allocation"}, {url: "https://www.investor.gov/introduction-investing/investing-basics/glossary/diversification",title: "Investor.gov — Diversification"}],
   },
   {
     slug: 'agach',
-    title: 'אגרת חוב (אג"ח)',
+    title: "איגרת חוב (אג״ח)",
     category: 'beginners',
     tags: ['אג"ח', 'הלוואות', 'אגרות חוב'],
     level: 'בינוני',
@@ -386,7 +393,7 @@ const originalEntries: Entry[] = [
 * [https://www.investor.gov/introduction-investing/investing-basics/investment-products/bonds-or-fixed-income-products Investor.gov — Corporate Bonds]
 * [[haktsaat-nechasim|הקצאת נכסים]]`,
     whyImportant: 'אגרות חוב הן רכיב יציבות חיוני בכל תיק השקעות מאוזן. הן מפחיתות את התנודתיות, מספקות תשלומים שוטפים, ובמיוחד חשובות ככל שמתקרבים לגיל הפרישה.',
-    example: 'קונים אג"ח ממשלתית של 10,000 ש"ח עם ריבית של 4% בשנה ל-10 שנים. כל שנה מקבלים 400 ש"ח, ובסוף 10 שנים מקבלים בחזרה את ה-10,000 ש"ח. סה"כ קיבלו 4,000 ש"ח ריבית.',
+    example: "לאיגרת חוב ערך נקוב של 10,000 ש״ח וקופון שנתי קבוע של 4%. אם כל התשלומים יבוצעו במועדם, המשקיעים יקבלו 400 ש״ח בכל שנה במשך עשר שנים, ובסך הכול 4,000 ש״ח ריבית לפני מס. בסוף השנה העשירית תוחזר גם הקרן בסך 10,000 ש״ח.",
     pros: ['פחות תנודתיות ממניות', 'תזרים מזומנים קבוע וצפוי', 'מגוון רמות סיכון לבחירה', 'שמירה על ערך הקרן'],
     cons: ['תשואה נמוכה יחסית', 'רגישה לשינויי ריבית במשק', 'חשיפה לאינפלציה', 'אג"ח חברות עלולה לקרוס'],
     faq: [
@@ -395,7 +402,8 @@ const originalEntries: Entry[] = [
     ],
     related: ['haktsaat-nechasim', 'tik-hashkaot', 'inflatzia'],
     views: 6840,
-    updatedAt: '2025-03-07',
+    updatedAt: "2026-12-29",
+    aliases: ["אגרת חוב (אג\"ח)", "אגרת חוב"],
   },
   {
     slug: 'tashua',
@@ -411,8 +419,8 @@ const originalEntries: Entry[] = [
 == לקריאה נוספת ==
 * [https://www.investor.gov/introduction-investing/investing-basics/glossary/total-return Investor.gov — Total Return]`,
     whyImportant: 'הבנת תשואה נכונה מאפשרת להשוות בין השקעות שונות, להציב יעדים ריאליים, ולהבין אם המסלול שבחרנו אכן עומד בציפיות.',
-    example: 'אברך השקיע 20,000 ש"ח לפני 5 שנים. כיום התיק שווה 30,000 ש"ח. תשואה כוללת: 50%. תשואה שנתית ממוצעת מורכבת: כ-8.4% בשנה.',
-    pros: ['מאפשר השוואה בין השקעות', 'בסיס לקבלת החלטות מושכלת', 'מודד הצלחה אובייקטיבית'],
+    example: "אברך השקיע 20,000 ש״ח. כעבור חמש שנים שווי התיק הגיע ל־30,000 ש״ח, ללא הפקדות, משיכות או חלוקות מחוץ לתיק. הרווח הוא 10,000 ש״ח, כלומר תשואה מצטברת של 50%. שיעור הצמיחה השנתי המורכב הוא כ־8.45%.",
+    pros: ["התשואה מאפשרת להשוות ביצועים באותה תקופה", "אפשר להבחין בין הרווח בשקלים לשיעור הרווח", "אפשר להשוות את התוצאה ליעד, בהתחשב בסיכון ובעלויות"],
     cons: ['נתוני עבר אינם מבטיחים את העתיד', 'תשואה גבוהה לרוב מלווה בסיכון גבוה', 'לפעמים מטעה בלי בחינת אינפלציה ועלויות'],
     faq: [
       { q: 'מהי תשואה ריאלית?', a: 'תשואה אחרי קיזוז שיעור האינפלציה. אם השקעה עלתה 7% ואינפלציה הייתה 3% — התשואה הריאלית היא כ-4%.' },
@@ -420,7 +428,8 @@ const originalEntries: Entry[] = [
     ],
     related: ['inflatzia', 'dividend', 'tshua-lapidyon'],
     views: 8120,
-    updatedAt: '2025-03-06',
+    updatedAt: "2026-12-29",
+    sources: [{title: "FINRA — חישוב תשואה כוללת ותשואה שנתית",url: "https://syndication.finra.org/content/key-concepts-return-and-rate-return"}],
   },
   {
     slug: 'inflatzia',
@@ -431,21 +440,22 @@ const originalEntries: Entry[] = [
     shortDescription: 'אינפלציה היא עלייה כללית במחירים, שגורמת לכוח הקנייה של הכסף לרדת לאורך זמן.',
     fullDescription: `אינפלציה (Inflation) היא עלייה מתמשכת ברמת המחירים הכללית, ולכן סכום כסף קבוע קונה פחות מוצרים ושירותים לאורך זמן. בישראל היא נמדדת באמצעות מדד המחירים לצרכן.
 
-למי שחוסך, המשמעות היא שיש לבדוק לא רק [[tashua|תשואה]] נומינלית אלא גם תשואה לאחר שחיקת המחירים. כסף שנדרש בקרוב יכול להישמר באפיק נזיל כמו [[pikadon-bankai|פיקדון בנקאי]] או [[keren-kaspit|קרן כספית]], בעוד שכסף לטווח ארוך דורש בחינה רחבה של סיכון ופיזור.
+למי שחוסך, המשמעות היא שיש לבדוק לא רק [[tashua|תשואה]] נומינלית אלא גם תשואה לאחר שחיקת המחירים. כשמשווים [[pikadon-bankai|פיקדון בנקאי]] ל[[keren-kaspit|קרן כספית]], כדאי לבדוק גם מתי ניתן למשוך את הכסף ומה עלות המשיכה.
 
 == מקור רשמי ==
 * [https://www.boi.org.il/ בנק ישראל — מידע על מדיניות מוניטרית ואינפלציה]`,
-    whyImportant: 'אינפלציה היא "מס שקט" על המזומן והחיסכון. כסף שנשמר במזומן מאבד מערכו כל שנה. הבנת האינפלציה מסבירה למה כל כך חשוב להשקיע ולא רק לחסוך.',
-    example: 'משפחה החזיקה 100,000 ש"ח במזומן בבנק במשך 20 שנה, באינפלציה ממוצעת של 3% בשנה. הכוח הקנייה של אותם 100,000 ש"ח ירד לכ-55,000 ש"ח בערכים של היום. כמעט חצי מהחיסכון "נמחק" בשקט.',
-    pros: ['אינפלציה מתונה מעודדת השקעה וצריכה', 'מאזנת חובות ישנים', 'סימן לכלכלה פעילה'],
-    cons: ['פוגעת בחוסכים שמחזיקים מזומן', 'מקטינה ערך קצבאות קבועות', 'מקשה על תכנון לטווח ארוך', 'יוצרת אי-ודאות כלכלית'],
+    whyImportant: "כשמחיר סל הקניות עולה וההכנסה נשארת קבועה, אותה הכנסה מספיקה לפחות מוצרים. כך גם בחיסכון. כדי להבין מה אפשר לקנות בסוף התקופה, משווים בין השינוי ביתרה לבין השינוי במחירים.",
+    example: "נניח שבחשבון ללא ריבית יש 100,000 ש״ח והמחירים עולים ב־3% בכל שנה. אחרי 20 שנה היתרה עדיין תהיה 100,000 ש״ח, אבל היא תקנה מה שכ־55,368 ש״ח קונים היום. לחישוב מחלקים 100,000 ב־1.03 בחזקת 20.",
+    pros: ["השוואת כוח הקנייה בתקופות שונות", "חישוב תשואה ריאלית על חיסכון", "בחינת השפעתה של הצמדה על שכר או חוב"],
+    cons: ["סל הקניות המשפחתי עשוי להיות שונה מהסל הממוצע", "קצבה קבועה שאינה מתעדכנת נשחקת כשהמחירים עולים", "האינפלציה לבדה אינה מעידה אם המשק צומח"],
     faq: [
       { q: 'איך מתגוננים מאינפלציה?', a: 'בעיקר על ידי השקעה בנכסים שעולים יחד עם האינפלציה — מניות, נדל"ן, אג"ח צמודות מדד.' },
       { q: 'מה קורה כשהאינפלציה גבוהה מאוד?', a: 'בנק המרכזי מעלה ריבית כדי לקרר את הכלכלה. ריבית גבוהה מייקרת משכנתאות והלוואות.' },
     ],
     related: ['pikadon-bankai', 'keren-kaspit', 'agach'],
     views: 7950,
-    updatedAt: '2025-03-05',
+    updatedAt: "2026-12-29",
+    sources: [{title: "Investor.gov — אינפלציה וכוח הקנייה של הכסף",url: "https://www.investor.gov/introduction-investing/investing-basics/glossary/purchasing-power"}],
   },
   {
     slug: 'memutza-aluyot',
@@ -453,8 +463,8 @@ const originalEntries: Entry[] = [
     category: 'beginners',
     tags: ['DCA', 'אסטרטגיה', 'הפקדות חודשיות'],
     level: 'בינוני',
-    shortDescription: 'שיטת השקעה פשוטה שבה מפקידים סכום קבוע במועדים קבועים, ללא ניסיון לתזמן את השוק.',
-    fullDescription: 'ממוצע עלות (Dollar Cost Averaging — DCA) היא אסטרטגיית השקעה שבה אדם מפקיד סכום קבוע במועדים קבועים — לדוגמה 1,000 ש"ח ב-1 בכל חודש — ללא קשר למצב השוק. כשהמחירים גבוהים — קונים פחות יחידות; כשהמחירים נמוכים — קונים יותר. התוצאה: עלות הקנייה הממוצעת מתאזנת לאורך זמן, והמשקיע נחסך מהפיתוי לנסות "לקלוע" לעיתוי המושלם של הכניסה. זוהי השיטה הטבעית של הפקדות לפנסיה, לקרן השתלמות ולקופת גמל — ולכן רוב הציבור משתמש בה מבלי שיודע.',
+    shortDescription: "בשיטת מיצוע עלויות משקיעים סכום קבוע במועדים קבועים, ללא ניסיון לתזמן את השוק.",
+    fullDescription: "בשיטת מיצוע עלויות (Dollar Cost Averaging, DCA) משקיעים סכום קבוע במועדים קבועים, למשל 1,000 ש״ח בתחילת כל חודש. באותו סכום קונים יותר יחידות כשהמחיר נמוך ופחות יחידות כשהמחיר גבוה. הפקדות תקופתיות לפנסיה עשויות להמחיש עיקרון דומה, אבל גובהן יכול להשתנות עם השכר ומועד ההפקדה אינו בהכרח מועד רכישת הנכסים.",
     whyImportant: 'מחקרים רבים מראים שאף משקיע מקצועי לא מצליח לתזמן את השוק לאורך זמן. ממוצע עלות מנטרל את הצורך בכך, מפחית סיכון פסיכולוגי, ומאפשר השקעה שלווה ועקבית — בדיוק מה שבנה הון לרבים.',
     example: 'מפקידים 1,000 ש"ח בחודש בקרן סל. ביוני המחיר היה 100 ש"ח ליחידה (קנינו 10), ביולי המחיר ירד ל-80 (קנינו 12.5), באוגוסט עלה ל-120 (קנינו 8.33). הקנייה הממוצעת — נמוכה יותר מאשר אם היינו קונים בחודש אחד בלבד.',
     pros: ['פשוט ליישום — אוטומטי לחלוטין', 'מנטרל את הפיתוי לתזמון השוק', 'מתאים לכל משקיע בכל גודל הון', 'מפחית סיכון פסיכולוגי'],
@@ -465,7 +475,7 @@ const originalEntries: Entry[] = [
     ],
     related: ['ribit-deribit', 'keren-sal', 'tik-hashkaot'],
     views: 6420,
-    updatedAt: '2025-03-04',
+    updatedAt: "2026-12-29",
   },
   {
     slug: 'keren-herum',
@@ -478,7 +488,7 @@ const originalEntries: Entry[] = [
 
 == איך מתחילים ==
 * רושמים את הוצאות החובה החודשיות של הבית.
-* מציבים יעד הדרגתי: תחילה חודש אחד, ובהמשך מספר חודשי מחיה בהתאם לצורכי המשפחה.
+* אפשר להתחיל ביעד קטן שמתאים לתקציב ולהגדיל אותו בהדרגה לפי צורכי המשפחה.
 * שומרים את הכסף במקום נזיל וברור, למשל [[pikadon-bankai|פיקדון בנקאי]] נגיש או [[keren-kaspit|קרן כספית]], לאחר בדיקת התנאים והסיכון.
 
 == לקריאה נוספת ==
@@ -493,7 +503,8 @@ const originalEntries: Entry[] = [
     ],
     related: ['pikadon-bankai', 'keren-kaspit', 'tik-hashkaot'],
     views: 0,
-    updatedAt: '2026-05-27',
+    updatedAt: "2026-12-29",
+    sources: [{url: "https://www.investor.gov/introduction-investing/investing-basics/save-and-invest",title: "Investor.gov — Save and Invest"}, {title: "בנק ישראל — הכנת תקציב משפחתי והיערכות להוצאות בלתי צפויות (PDF)",url: "https://www.boi.org.il/media/dq3ldai0/בנק-ישראל_התנהלות-פיננסית-בחברה-הערבית-heb_22092022.pdf?v=2GsP3AMHEDI#page=8"}],
   },
   {
     slug: 'pikadon-bankai',
@@ -501,7 +512,7 @@ const originalEntries: Entry[] = [
     category: 'beginners',
     tags: ['פיקדון', 'ריבית', 'חיסכון קצר טווח'],
     level: 'מתחילים',
-    shortDescription: 'פיקדון בנקאי הוא סכום שמופקד בבנק לתקופה ובתנאים מוגדרים, בדרך כלל בתמורה לריבית ידועה מראש.',
+    shortDescription: "פיקדון הוא סכום שמפקידים בבנק לתקופה מוסכמת, בריבית קבועה או משתנה לפי תנאי ההסכם.",
     fullDescription: `פיקדון בנקאי מתאים לכסף שאמור להישמר לתקופה קצרה או בינונית ושאין רצון לחשוף אותו לתנודתיות של [[mania|מניות]]. לפני הפקדה בודקים את שיעור הריבית, האם היא קבועה או משתנה, מועד היציאה, קנס או מגבלה על משיכה מוקדמת, ומיסוי הריבית.
 
 פיקדון עשוי להתאים לחלק מ-[[keren-herum|קרן חירום]] רק אם תנאי המשיכה מאפשרים זמינות בעת הצורך. להשוואה, [[keren-kaspit|קרן כספית]] היא מוצר שוק הון ולא פיקדון, ולכן יש לה מאפיינים אחרים.
@@ -517,7 +528,8 @@ const originalEntries: Entry[] = [
     ],
     related: ['keren-herum', 'keren-kaspit', 'inflatzia'],
     views: 0,
-    updatedAt: '2026-05-27',
+    updatedAt: "2026-12-29",
+    sources: [{title: "בנק ישראל — קרן כספית כחלופה לפיקדון והבדלי נזילות",url: "https://www.boi.org.il/information/bank-paymnts/savingsandinvestmentproducts/moneyfund/"}],
   },
   {
     slug: 'keren-kaspit',
@@ -533,7 +545,7 @@ const originalEntries: Entry[] = [
 == בדיקה והשוואה ==
 * [https://www.magna.isa.gov.il/ מערכת מגנא של רשות ניירות ערך — דיווחי קרנות]
 * [[dmei-nihul|דמי ניהול]]`,
-    whyImportant: 'משפחות רבות משאירות כסף נזיל בלי להבין חלופות. היכרות עם הקרן הכספית מאפשרת השוואה מושכלת, בלי להציג אותה כפתרון שמתאים אוטומטית לכל אחד.',
+    whyImportant: "כשמשווים קרן כספית לפיקדון, כדאי לבדוק תוך כמה זמן הכסף זמין ומהן העלויות והסיכונים בכל חלופה.",
     example: 'משפחה שומרת חלק מכסף לטווח קצר בקרן כספית לאחר שבדקה דמי ניהול וזמן פדיון, ואת יתרת החירום מחזיקה בזמינות מיידית בבנק.',
     pros: ['נזילות יחסית גבוהה', 'סיכון ותנודתיות נמוכים יחסית', 'אפשרות להשוואה בין קרנות'],
     cons: ['אין הבטחת תשואה', 'כפופה לדמי ניהול ולמס', 'אינה תחליף לבדיקה של צרכי נזילות'],
@@ -542,7 +554,8 @@ const originalEntries: Entry[] = [
     ],
     related: ['pikadon-bankai', 'keren-herum', 'dmei-nihul'],
     views: 0,
-    updatedAt: '2026-05-27',
+    updatedAt: "2026-12-29",
+    sources: [{title: "בנק ישראל — מסלולי ריבית ונזילות בפיקדון בנקאי",url: "https://www.boi.org.il/information/bank-paymnts/savingsandinvestmentproducts/pikadon/"}],
   },
   {
     slug: 'haktsaat-nechasim',
@@ -566,7 +579,8 @@ const originalEntries: Entry[] = [
     ],
     related: ['pizur-sikunim', 'izun-mihdash', 'tik-hashkaot'],
     views: 0,
-    updatedAt: '2026-05-27',
+    updatedAt: "2026-12-29",
+    sources: [{url: "https://www.investor.gov/introduction-investing/getting-started/asset-allocation",title: "Investor.gov — Asset Allocation"}, {title: "Investor.gov — מהו איזון מחדש של התיק",url: "https://www.investor.gov/introduction-investing/investing-basics/glossary/rebalancing"}],
   },
   {
     slug: 'izun-mihdash',
@@ -583,14 +597,15 @@ const originalEntries: Entry[] = [
 * [https://www.investor.gov/introduction-investing/getting-started/asset-allocation Investor.gov — הקצאה ואיזון]`,
     whyImportant: 'איזון מחדש עוזר לשמור על רמת הסיכון שבחרנו ולא לתת לעליות או לירידות להחליט במקומנו על מבנה התיק.',
     example: 'תיק שתוכנן להיות חצי מניות וחצי אג"ח הופך לאחר עליות ל-65% מניות. המשפחה בוחנת החזרה הדרגתית ליעד באמצעות ההפקדות הבאות.',
-    pros: ['שומר על משמעת', 'מונע ריכוז סיכון לא מתוכנן', 'אפשר לבצע בהדרגה'],
+    pros: ["שומר על משמעת", "עוזר לצמצם סטייה מהחלוקה שנבחרה", "אפשר לבצע בהדרגה"],
     cons: ['עלול לגרור מס ועלויות', 'דורש תכנית מראש ולא תגובה רגשית'],
     faq: [
       { q: 'באיזו תדירות מאזנים?', a: 'לרוב קובעים כלל מראש: בדיקה תקופתית או סטייה מוגדרת מהיעד, תוך התחשבות בעלויות ובמס.' },
     ],
     related: ['haktsaat-nechasim', 'pizur-sikunim', 'mas-revachei-hon'],
     views: 0,
-    updatedAt: '2026-05-27',
+    updatedAt: "2026-12-29",
+    sources: [{title: "Investor.gov — החזרת משקלי הנכסים בתיק ליעד",url: "https://www.investor.gov/introduction-investing/investing-basics/glossary/rebalancing"}, {url: "https://www.investor.gov/introduction-investing/getting-started/asset-allocation",title: "Investor.gov — הקצאה ואיזון"}],
   },
   {
     slug: 'ribit-bank-israel',
@@ -614,7 +629,8 @@ const originalEntries: Entry[] = [
     ],
     related: ['inflatzia', 'pikadon-bankai', 'agach'],
     views: 0,
-    updatedAt: '2026-05-27',
+    updatedAt: "2026-12-29",
+    sources: [{url: "https://www.boi.org.il/roles/monetary-policy/",title: "בנק ישראל — מדיניות מוניטרית"}, {title: "הבנק הפדרלי של ניו יורק — הריבית הצפויה ופרמיית הטווח",url: "https://www.newyorkfed.org/research/data-indicators/term-premia-tabs"}],
   },
   {
     slug: 'tamag',
@@ -622,7 +638,7 @@ const originalEntries: Entry[] = [
     category: 'economy',
     tags: ['תוצר', 'צמיחה', 'מאקרו'],
     level: 'בינוני',
-    shortDescription: 'תמ"ג הוא מדד לערך המוצרים והשירותים שיוצרו במשק בתקופה מסוימת, ומשמש לתיאור היקף הפעילות הכלכלית.',
+    shortDescription: "תמ״ג מודד את ערך המוצרים והשירותים הסופיים שיוצרו בתחומי המשק בתקופה נתונה.",
     fullDescription: `תוצר מקומי גולמי (GDP) מודד את הערך הכולל של מוצרים ושירותים סופיים שיוצרו בתוך משק בתקופה נתונה. נהוג לבחון את השינוי בתוצר כדי לדבר על צמיחה או התכווצות, ולעיתים להשוות תוצר לנפש בין תקופות או מדינות.
 
 תמ"ג אינו מודד לבדו רווחה, חלוקת הכנסות או יוקר מחיה. קריאת מצב המשק משלבת אותו עם מדדים נוספים כגון [[inflatzia|אינפלציה]], תעסוקה, פריון ו-[[ribit-bank-israel|ריבית]].
@@ -638,7 +654,8 @@ const originalEntries: Entry[] = [
     ],
     related: ['inflatzia', 'ribit-bank-israel', 'sikun-matah'],
     views: 0,
-    updatedAt: '2026-05-27',
+    updatedAt: "2026-12-29",
+    sources: [{title: "קרן המטבע הבין־לאומית — מדידת התוצר וגישת ההוצאה (PDF)",url: "https://www.imf.org/-/media/files/publications/fandd/back-to-basics/callen-gdp.pdf#page=1"}, {url: "https://www.cbs.gov.il/he/subjects/Pages/%D7%97%D7%A9%D7%91%D7%95%D7%A0%D7%95%D7%AA-%D7%9C%D7%90%D7%95%D7%9E%D7%99%D7%99%D7%9D.aspx",title: "הלשכה המרכזית לסטטיסטיקה — חשבונות לאומיים"}, {title: "הבנק הפדרלי של סנט לואיס — רכיבי התמ״ג ותפקיד היבוא בחישוב",url: "https://www.stlouisfed.org/publications/page-one-economics/2018/09/04/how-do-imports-affect-gdp"}],
   },
   {
     slug: 'sikun-matah',
@@ -662,7 +679,8 @@ const originalEntries: Entry[] = [
     ],
     related: ['keren-sal', 'tashua', 'ribit-bank-israel'],
     views: 0,
-    updatedAt: '2026-05-27',
+    updatedAt: "2026-12-29",
+    sources: [{title: "Investor.gov — השפעת שער החליפין על התשואה מהשקעה בחו״ל",url: "https://www.investor.gov/introduction-investing/investing-basics/investment-products/international-investing"}, {url: "https://www.boi.org.il/roles/statistics/foreign-exchange-market/exchange-rates/",title: "בנק ישראל — שערי חליפין"}],
   },
   {
     slug: 'dividend',
@@ -671,22 +689,23 @@ const originalEntries: Entry[] = [
     tags: ['מניות', 'חלוקת רווחים', 'תשואה'],
     level: 'בינוני',
     shortDescription: 'דיבידנד הוא חלוקה שחברה מחליטה להעביר לבעלי מניותיה מתוך רווחים או עודפים, בכפוף להחלטות ולדין.',
-    fullDescription: `דיבידנד הוא תשלום לבעלי [[mania|מניות]] כאשר חברה מחליטה לחלק חלק ממשאביה במקום להשאירם בעסק. חברה אינה חייבת לחלק דיבידנד בכל תקופה, וחלוקה בעבר אינה מבטיחה חלוקה בעתיד.
+    fullDescription: `דיבידנד הוא חלוקה של חברה לבעלי [[mania|מניות]] הזכאים לה. החברה יכולה לחלק מזומן או מניות. חלוקה בתקופה אחת אינה מבטיחה חלוקה גם בתקופה הבאה.
 
-בהשוואת השקעות חשוב לבחון [[tashua|תשואה]] כוללת: שינוי במחיר בתוספת חלוקות, לאחר מס ועלויות. ביום שבו מניה נסחרת ללא הזכות לדיבידנד, מחירה עשוי לשקף את יציאת הסכום מן החברה.
+כדי להשוות בין השקעות בוחנים את ה[[tashua|תשואה]] הכוללת. היא מביאה בחשבון את השינוי בשווי ההחזקה ואת התשלומים שהתקבלו במזומן. בחישוב התשואה נטו מביאים בחשבון גם מס ועלויות.
 
 == לקריאה נוספת ==
 * [https://www.investor.gov/introduction-investing/investing-basics/glossary/dividend Investor.gov — Dividend]`,
     whyImportant: 'דיבידנד הוא חלק מתשואת בעל מניות, אך אינו כסף חינם ואינו תחליף לבחינת החברה עצמה.',
-    example: 'חברה מחלקת סכום לבעלי המניות הרשומים במועד הקובע; המשקיע מקבל את החלוקה, בכפוף למס החל.',
+    example: "חברה מחליטה לחלק דיבידנד במזומן. במועד הקובע נקבע מי זכאי לחלוקה, ובמועד התשלום מקבלים בעלי המניות הזכאים את הסכום המגיע להם, בכפוף למס החל.",
     pros: ['עשוי לייצר תזרים למשקיע', 'מרכיב בתשואה הכוללת'],
-    cons: ['אינו מובטח', 'כרוך בדרך כלל במס', 'חלוקה מקטינה משאבים שנותרים בחברה'],
+    cons: ["אינו מובטח", "כרוך בדרך כלל במס", "דיבידנד במזומן מקטין את יתרת המזומנים של החברה"],
     faq: [
       { q: 'האם מניה שמחלקת דיבידנד תמיד עדיפה?', a: 'לא. יש לבחון את העסק, המחיר, המס והצרכים של המשקיע, ולא רק את החלוקה.' },
     ],
     related: ['mania', 'tashua', 'mas-revachei-hon'],
     views: 0,
-    updatedAt: '2026-05-27',
+    updatedAt: "2026-12-29",
+    sources: [{title: "OpenStax — ההשפעה של דיבידנד במזומן ושל דיבידנד במניות על נכסי החברה והבעלות בה",url: "https://openstax.org/books/principles-financial-accounting/pages/14-3-record-transactions-and-the-effects-on-financial-statements-for-cash-dividends-property-dividends-stock-dividends-and-stock-splits"}, {title: "Investor.gov — הזכאות לדיבידנד במזומן ובמניות",url: "https://www.investor.gov/introduction-investing/investing-basics/glossary/ex-dividend-dates-when-are-you-entitled-stock-and"}, {url: "https://www.investor.gov/introduction-investing/investing-basics/glossary/dividend",title: "Investor.gov — Dividend"}],
   },
   {
     slug: 'machpil-revach',
@@ -718,8 +737,8 @@ const originalEntries: Entry[] = [
     category: 'bonds',
     tags: ['אג"ח', 'תשואה', 'ריבית'],
     level: 'מתקדם',
-    shortDescription: 'תשואה לפדיון היא אומדן לתשואה השנתית של אג"ח אם מוחזקת עד הפדיון ובהנחות חישוב מסוימות.',
-    fullDescription: `תשואה לפדיון (Yield to Maturity) היא שיעור שמסכם את מחיר ה-[[agach|אג"ח]], תשלומי הריבית והחזר הקרן עד מועד הפדיון. החישוב מניח בדרך כלל שהתשלומים מתקבלים כנדרש ושניתן להשקיעם מחדש בתנאים הנגזרים מן החישוב.
+    shortDescription: "תשואה לפדיון היא שיעור ההיוון שבו הערך הנוכחי של התשלומים המתוכננים עד הפדיון שווה למחיר האיגרת.",
+    fullDescription: `תשואה לפדיון (Yield to Maturity) היא שיעור שמסכם את מחיר ה-[[agach|אג"ח]], תשלומי הריבית והחזר הקרן עד מועד הפדיון. כדי לקבל בפועל את שיעור התשואה המורכבת הזה עד הפדיון, כל התשלומים צריכים להתקבל במועדם ואת הקופונים צריך להשקיע מחדש באותו שיעור, לפני מס ועלויות.
 
 תשואה לפדיון אינה הבטחה: קיים סיכון אשראי, שינוי מחיר אם מוכרים לפני הפדיון, ולעיתים גם סיכון הצמדה או מטבע. רגישות מחיר האג"ח לשינויי ריבית קשורה ל-[[macham|מח"מ]].
 
@@ -734,7 +753,8 @@ const originalEntries: Entry[] = [
     ],
     related: ['agach', 'macham', 'tashua'],
     views: 0,
-    updatedAt: '2026-05-27',
+    updatedAt: "2026-12-29",
+    sources: [{title: "FINRA — תשואה לפדיון והשקעת הקופונים מחדש (PDF)",url: "https://www.finra.org/sites/default/files/NoticeDocument/p013616.pdf#page=13"}, {url: "https://www.investor.gov/introduction-investing/investing-basics/glossary/yield",title: "Investor.gov — Yield"}],
   },
   {
     slug: 'macham',
@@ -749,7 +769,7 @@ const originalEntries: Entry[] = [
 
 == לקריאה נוספת ==
 * [https://www.investor.gov/introduction-investing/investing-basics/investment-products/bonds-or-fixed-income-products Investor.gov — Bonds and interest-rate risk]`,
-    whyImportant: 'זהו כלי בסיסי להבנת מדוע שני תיקי אג"ח עשויים להגיב אחרת לאותה תנועת ריבית.',
+    whyImportant: "המח״מ עוזר להבין מדוע שני תיקי אג״ח עשויים להגיב אחרת לאותו שינוי בריבית.",
     example: 'כאשר הריבית עולה, מחיר אג"ח ארוכה עשוי להיפגע יותר ממחיר אג"ח קצרה, מפני שתזרימיה הרחוקים מקבלים ערך נוכחי נמוך יותר.',
     pros: ['מסייע למדידת סיכון ריבית', 'שימושי בהשוואת תיקי אג"ח'],
     cons: ['אינו מכסה סיכון אשראי', 'הקשר בין מח"מ למחיר הוא קירוב'],
@@ -758,7 +778,8 @@ const originalEntries: Entry[] = [
     ],
     related: ['agach', 'tshua-lapidyon', 'ribit-bank-israel'],
     views: 0,
-    updatedAt: '2026-05-27',
+    updatedAt: "2026-12-29",
+    sources: [{title: "FINRA — מח״מ ורגישות מחיר האיגרת לריבית",url: "https://syndication.finra.org/content/duration-what-interest-rate-hike-could-do-your-bond-portfolio"}, {url: "https://www.investor.gov/introduction-investing/investing-basics/investment-products/bonds-or-fixed-income-products",title: "Investor.gov — Bonds and interest-rate risk"}],
   },
   {
     slug: 'mitalon',
@@ -767,9 +788,9 @@ const originalEntries: Entry[] = [
     tags: ['מחזור עסקים', 'תוצר', 'אבטלה'],
     level: 'בינוני',
     shortDescription: 'מיתון הוא תקופה של חולשה כלכלית רחבה, המתבטאת בדרך כלל בירידה בפעילות ובהרעה בשוק העבודה.',
-    fullDescription: `מיתון הוא מונח המתאר ירידה משמעותית ומתמשכת יחסית בפעילות הכלכלית. לעיתים משתמשים בכלל אצבע של ירידה ב-[[tamag|תוצר]] במשך שני רבעונים, אך גופים מקצועיים בוחנים תמונה רחבה יותר: תעסוקה, הכנסות, ייצור וצריכה.
+    fullDescription: `מיתון הוא מונח המתאר ירידה משמעותית ומתמשכת יחסית בפעילות הכלכלית. כלל אצבע מקובל הוא ירידה ב[[tamag|תוצר הריאלי]] בשני רבעונים רצופים. בארה״ב, למשל, ועדת NBER בוחנת גם תעסוקה, הכנסה, ייצור וצריכה.
 
-בזמן האטה עשויים להשתנות החלטות ה-[[ribit-bank-israel|ריבית]], רווחי חברות, ביקוש לאשראי ומחירי נכסים. אין פירוש הדבר שכל השקעה מתנהגת באותה דרך.
+בזמן האטה עשויים להשתנות שיעורי ה-[[ribit-bank-israel|ריבית]], רווחי חברות, ביקוש לאשראי ומחירי נכסים. אין פירוש הדבר שכל השקעה מתנהגת באותה דרך.
 
 == מקור לנתונים בישראל ==
 * [https://www.cbs.gov.il/ הלשכה המרכזית לסטטיסטיקה]`,
@@ -782,7 +803,8 @@ const originalEntries: Entry[] = [
     ],
     related: ['tamag', 'ribit-bank-israel', 'inflatzia'],
     views: 0,
-    updatedAt: '2026-05-27',
+    updatedAt: "2026-12-29",
+    sources: [{title: "NBER — כיצד מזהים מיתון בארצות הברית",url: "https://www.nber.org/research/business-cycle-dating/business-cycle-dating-procedure-frequently-asked-questions"}],
   },
   {
     slug: 'adam-smith',
@@ -795,7 +817,7 @@ const originalEntries: Entry[] = [
 
 הדימוי המפורסם של "היד הנעלמה" מתאר מצב שבו אנשים הפועלים למען עניינם האישי עשויים, בתנאים מסוימים, לקדם תוצאה חברתית רחבה. עם זאת, סמית לא טען שכל שוק תמיד עובד היטב; הוא כתב גם על מוסר, מוסדות, חינוך וכוח פוליטי.
 
-במילון מיכלכלה חשוב לקרוא את סמית לצד [[comparative-advantage|יתרון יחסי]], [[market-failure|כשל שוק]] ו-[[keynesian-economics|כלכלה קיינסיאנית]], כדי להבין כיצד השתנה הדיון הכלכלי מאז המאה ה-18.`,
+בספר הראשון של ״עושר העמים״ המחיש סמית את השפעתה של חלוקת העבודה על התפוקה באמצעות תיאור של מפעל סיכות.`,
     whyImportant: 'סמית הוא שער כניסה להבנת השוק כמערכת מבוזרת, אך גם להבנת המגבלות של סיסמאות פשטניות על "שוק חופשי".',
     example: 'במפעל סיכות, חלוקת עבודה לשלבים קטנים מאפשרת לכל עובד להתמחות בפעולה אחת, וכך הייצור הכולל גדל.',
     pros: ['מבהיר את חשיבות ההתמחות והתחרות', 'השפיע על כלכלה, מדיניות ופילוסופיה פוליטית'],
@@ -803,9 +825,9 @@ const originalEntries: Entry[] = [
     faq: [
       { q: 'האם אדם סמית התנגד לכל התערבות ממשלתית?', a: 'לא. הוא תמך בתפקידים ציבוריים מסוימים כמו ביטחון, משפט ותשתיות, וביקר מונופולים ופריבילגיות.' },
     ],
-    related: ['classical-economics', 'comparative-advantage', 'market-failure'],
+    related: ["classical-economics", "comparative-advantage", "market-failure", "keynesian-economics"],
     views: 0,
-    updatedAt: '2026-06-08',
+    updatedAt: "2026-12-29",
   },
   {
     slug: 'john-maynard-keynes',
@@ -818,8 +840,8 @@ const originalEntries: Entry[] = [
 
 הגישה הקיינסיאנית מדגישה את [[aggregate-demand|הביקוש המצרפי]], ציפיות, אי-ודאות, מדיניות תקציבית ולעיתים גם [[liquidity-trap|מלכודת נזילות]]. מכאן נולד דיון מרכזי: מתי על ממשלה להגדיל הוצאות או להפחית מסים, ומתי הדבר יוצר חוב, [[inflatzia|אינפלציה]] או [[crowding-out|דחיקה]].
 
-קיינס אינו רק "בעד בזבוז ממשלתי"; הוא פתח שפה לניתוח [[mitalon|מיתון]], תעסוקה ומחזורי עסקים.`,
-    whyImportant: 'כמעט כל דיון מודרני על משבר, גירעון, ריבית ואבטלה משתמש במושגים שקיינס עזר להגדיר.',
+קיינס בחן כיצד ירידה בהוצאות של משקי בית ועסקים עלולה להאריך [[mitalon|מיתון]] ומה יכולה הממשלה לעשות במצב כזה.`,
+    whyImportant: "הרעיונות של קיינס עוזרים להסביר מדוע ממשלות עשויות להגדיל את הוצאותיהן בזמן מיתון גם כשההכנסות ממסים יורדות.",
     example: 'במיתון עמוק, משקי בית וחברות מצמצמים הוצאות יחד. קיינסיאנים יטענו שהממשלה יכולה לייצב ביקוש זמנית.',
     pros: ['מספק כלים לחשיבה על משברים', 'מחבר בין מאקרו, תעסוקה ומדיניות'],
     cons: ['יישום לא זהיר עלול להגדיל חוב ואינפלציה', 'יש מחלוקת על תזמון ועוצמת ההתערבות'],
@@ -828,7 +850,7 @@ const originalEntries: Entry[] = [
     ],
     related: ['keynesian-economics', 'mitalon', 'ribit-bank-israel'],
     views: 0,
-    updatedAt: '2026-06-08',
+    updatedAt: "2026-12-29",
   },
   {
     slug: 'milton-friedman',
@@ -839,19 +861,17 @@ const originalEntries: Entry[] = [
     shortDescription: 'פרידמן היה כלכלן אמריקאי מרכזי שקידם את המוניטריזם, שווקים חופשיים וחשיבה מחודשת על אינפלציה.',
     fullDescription: `מילטון פרידמן (Milton Friedman) היה כלכלן אמריקאי, מזוהה במיוחד עם [[monetarism|מוניטריזם]] ועם הטענה ש[[inflatzia|אינפלציה]] מתמשכת קשורה בסופו של דבר להתנהלות הכסף והבנק המרכזי.
 
-פרידמן ביקר התערבות ממשלתית רחבה, תמך בכלים מבוססי שוק, והשפיע על דיונים בנוגע ל[[ribit-bank-israel|ריבית]], שערי חליפין, חינוך ומדיניות רווחה. עם זאת, חלק מהצעותיו ומסקנותיו נמצאות במחלוקת עד היום.
+הוא בחן את השפעתם של שינויים בכמות הכסף ושל החלטות [[ribit-bank-israel|ריבית]] על המשק. עם זאת, חלק מהצעותיו ומסקנותיו נמצאות במחלוקת עד היום.
 
 קריאה בפרידמן חשובה לצד [[keynesian-economics|קיינסיאנים]], [[hayek|האייק]] ודיונים על [[quantity-theory-money|תורת כמות הכסף]].`,
     whyImportant: 'פרידמן עיצב את השפה שבה מדברים על אינפלציה, בנקים מרכזיים ותפקיד המדינה בשוק.',
     example: 'במקום להגדיל הוצאות ממשלה בזמן כל האטה, מוניטריסטים יבדקו קודם את תנאי הכסף, האשראי והציפיות לאינפלציה.',
-    pros: ['מחדד את תפקיד המדיניות המוניטרית', 'השפיע על בנקים מרכזיים וכלכלת מדיניות'],
+    pros: ["מחדד את תפקיד המדיניות המוניטרית", "מסייע לבחון את היתרונות והמגבלות של כללים קבועים לבנק המרכזי"],
     cons: ['ביקורתו על התערבות ממשלתית אינה מתאימה לכל כשל שוק', 'מחלוקת קיימת לגבי פרשנותו למשברים'],
-    faq: [
-      { q: 'האם פרידמן אמר שכל אינפלציה היא רק הדפסת כסף?', a: 'הציטוט המפורסם מתייחס לאינפלציה מתמשכת, אך בפועל יש גם שוקי סחורות, מלחמות, ציפיות ומוסדות.' },
-    ],
+    faq: [{q: "איך המוניטריזם מסביר עלייה מתמשכת במחירים?", a: "לפי הגישה המוניטריסטית, כאשר מהירות המחזור יציבה וכמות הכסף גדלה לאורך זמן מהר מהתוצר הריאלי, רמת המחירים עולה."}],
     related: ['monetarism', 'inflatzia', 'ribit-bank-israel'],
     views: 0,
-    updatedAt: '2026-06-08',
+    updatedAt: "2026-12-29",
   },
   {
     slug: 'hayek',
@@ -862,11 +882,11 @@ const originalEntries: Entry[] = [
     shortDescription: 'האייק הדגיש את בעיית הידע המבוזר, חשיבות המחירים והסכנה שבתכנון מרכזי רחב מדי.',
     fullDescription: `פרידריך האייק (F. A. Hayek) היה כלכלן ופילוסוף פוליטי המזוהה עם [[austrian-school|האסכולה האוסטרית]]. תרומתו המרכזית היא ההדגשה שמידע כלכלי מפוזר בין מיליוני אנשים, ושמחירים בשוק יכולים להעביר אותות שאף מתכנן מרכזי אינו מחזיק בשלמותם.
 
-האייק אינו רק טיעון "נגד ממשלה"; הוא טיעון על מגבלות ידע, תמריצים ומוסדות. לפי גישה זו, תכנון מרכזי עלול להיכשל לא בגלל כוונות רעות אלא בגלל חוסר יכולת לאסוף ולעבד את כל המידע הרלוונטי בזמן.
+האייק בחן כיצד מחירים מסייעים לתיאום בין אנשים שלכל אחד מהם מידע אחר. לפי גישה זו, תכנון מרכזי עלול להיכשל לא בגלל כוונות רעות אלא בגלל חוסר יכולת לאסוף ולעבד את כל המידע הרלוונטי בזמן.
 
 הדיון בהאייק משתלב עם [[adam-smith|אדם סמית]], [[market-failure|כשל שוק]], [[principal-agent|בעיית סוכן-ממונה]] ותכנון מדיניות.`,
     whyImportant: 'האייק מסביר למה שווקים לפעמים יעילים יותר ממנגנוני תכנון, אך גם למה צריך מוסדות וכללים כדי ששוק יעבוד.',
-    example: 'אם הביקוש לנחושת עולה, מחיר הנחושת עולה ומאות יצרנים חוסכים או מחפשים תחליפים גם בלי לדעת את הסיבה המקורית.',
+    example: "נניח שבעקבות גידול בביקוש לנחושת מחירה עולה. יצרן עשוי לחסוך בנחושת או לחפש חומר חלופי גם בלי לדעת מדוע המחיר עלה.",
     pros: ['מחדד את תפקיד המחירים כמידע', 'חשוב בדיונים על רגולציה ותכנון'],
     cons: ['עלול להתעלם מכשלים כמו זיהום או כוח שוק', 'אינו מספק לבדו פתרון לחלוקת הכנסות'],
     faq: [
@@ -874,7 +894,7 @@ const originalEntries: Entry[] = [
     ],
     related: ['austrian-school', 'adam-smith', 'market-failure'],
     views: 0,
-    updatedAt: '2026-06-08',
+    updatedAt: "2026-12-29",
   },
   {
     slug: 'elinor-ostrom',
@@ -890,14 +910,14 @@ const originalEntries: Entry[] = [
 במילון שיתופי כמו מיכלכלה, אוסטרום רלוונטית במיוחד: גם ידע הוא משאב משותף שדורש כללים, עורכים ותרבות תרומה.`,
     whyImportant: 'אוסטרום מספקת דרך לחשוב על שיתוף פעולה, קהילות וכללים בלי להניח שכל בעיה נפתרת רק בהפרטה או רק ברגולציה.',
     example: 'קהילת חקלאים יכולה לקבוע תורנות השקיה, מדידה וסנקציות כדי למנוע ניצול יתר של מקור מים משותף.',
-    pros: ['פותחת מודל מורכב של ניהול משאבים', 'מבוססת על מחקרי שדה רבים'],
-    cons: ['פתרונות מקומיים לא תמיד ניתנים להעתקה', 'דורש אמון ומנגנוני אכיפה'],
+    pros: ["מחקרי השדה של אוסטרום ממחישים כיצד קהילות יוצרות כללים לניהול משאב משותף", "השוואה בין קהילות עוזרת לזהות אילו מנגנוני פיקוח מתאימים לכל מצב"],
+    cons: ["פתרונות מקומיים לא תמיד ניתנים להעתקה", "יישום הכללים עשוי לדרוש אמון, ניטור ומנגנוני אכיפה"],
     faq: [
       { q: 'מהו משאב משותף?', a: 'משאב שקשה למנוע מאנשים להשתמש בו, אך שימוש יתר בו מפחית את הזמינות לאחרים.' },
     ],
     related: ['institutional-economics', 'market-failure', 'principal-agent'],
     views: 0,
-    updatedAt: '2026-06-08',
+    updatedAt: "2026-12-29",
   },
   {
     slug: 'daniel-kahneman',
@@ -910,9 +930,9 @@ const originalEntries: Entry[] = [
 
 כלכלה מסורתית מניחה לעיתים אדם רציונלי ועקבי. כהנמן וטברסקי הראו שבני אדם משתמשים בקיצורי דרך מחשבתיים, מושפעים ממסגור, מגיבים להפסדים בעוצמה גבוהה יותר מרווחים, ולעיתים מקבלים החלטות שאינן תואמות את המודל הפשוט.
 
-הדבר חשוב למשקיעים משום שהטיות יכולות להשפיע על [[memutza-aluyot|השקעה שיטתית]], מכירה בפאניקה, הערכת [[sikun-matah|סיכונים]] ובחירת מוצרים.`,
+הדבר חשוב למשקיעים משום שהטיות יכולות להשפיע על [[memutza-aluyot|השקעה שיטתית]], מכירה בפאניקה, הערכת סיכונים ובחירת מוצרים.`,
     whyImportant: 'כהנמן עוזר להבין מדוע ידע פיננסי לבדו אינו מספיק: צריך גם לעצב התנהגות וסביבה שמקטינות טעויות.',
-    example: 'משקיע שמפסיד 10% עשוי להרגיש כאב חזק יותר מהשמחה על רווח של 10%, ולכן לקבל החלטות לא עקביות.',
+    example: "נניח שמשקיע מתחיל ב־10,000 ש״ח. הפסד של 10% ורווח של 10% שווים כל אחד ל־1,000 ש״ח מאותה נקודת מוצא. ההפסד עשוי להשפיע על בחירתו יותר מרווח באותו גודל.",
     pros: ['מחבר כלכלה להתנהגות אנושית אמיתית', 'רלוונטי מאוד למשקיעים פרטיים'],
     cons: ['הטיות אינן מתכון פעולה חד-משמעי', 'קשה למדוד כל הטיה בכל מצב'],
     faq: [
@@ -920,7 +940,7 @@ const originalEntries: Entry[] = [
     ],
     related: ['behavioral-economics', 'memutza-aluyot', 'pizur-sikunim'],
     views: 0,
-    updatedAt: '2026-06-08',
+    updatedAt: "2026-12-29",
   },
   {
     slug: 'efficient-market-hypothesis',
@@ -943,7 +963,7 @@ const originalEntries: Entry[] = [
     ],
     related: ['keren-sal', 'mehu-madad', 'behavioral-economics'],
     views: 0,
-    updatedAt: '2026-06-08',
+    updatedAt: "2026-12-29",
   },
   {
     slug: 'keynesian-economics',
@@ -966,7 +986,7 @@ const originalEntries: Entry[] = [
     ],
     related: ['john-maynard-keynes', 'mitalon', 'aggregate-demand'],
     views: 0,
-    updatedAt: '2026-06-08',
+    updatedAt: "2026-12-29",
   },
   {
     slug: 'monetarism',
@@ -980,16 +1000,16 @@ const originalEntries: Entry[] = [
 לפי הגישה, מדיניות מוניטרית לא יציבה יכולה להחריף מחזורי עסקים, ואינפלציה מתמשכת דורשת הסבר בצד הכסף. לכן המוניטריסטים נטו להעדיף כללים יציבים למדיניות, במקום ניסיונות תכופים "לכוון" את המשק.
 
 מאז שנות ה-80 השתנה הדיון: בנקים מרכזיים משתמשים לרוב ביעדי אינפלציה ובריבית, ולא בכלל פשוט של צמיחת כסף. ועדיין, המוניטריזם נשאר בסיס להבנת [[ribit-bank-israel|ריבית]] ובנקים מרכזיים.`,
-    whyImportant: 'אי אפשר להבין אינפלציה ומדיניות ריבית בלי להכיר את הטיעון המוניטריסטי ואת הביקורת עליו.',
+    whyImportant: "הגישה המוניטריסטית מציעה דרך לבחון את הקשר בין קצב הגידול בכמות הכסף, פעילות המשק והאינפלציה.",
     example: 'אם כמות הכסף והאשראי גדלות מהר יותר מהיכולת של המשק לייצר מוצרים ושירותים, עשוי להיווצר לחץ אינפלציוני.',
     pros: ['מחדד את תפקיד הבנק המרכזי', 'חשוב להבנת אינפלציה'],
-    cons: ['הקשר בין כסף, אשראי ומחירים אינו מכני', 'פחות מתאים לכל משבר מודרני'],
+    cons: ["הקשר בין כסף, אשראי ומחירים אינו מכני", "כשמהירות המחזור משתנה, קשה יותר להסיק מהגידול בכמות הכסף מה יקרה למחירים."],
     faq: [
       { q: 'האם מוניטריזם זה רק "להעלות ריבית"?', a: 'לא. זו מסגרת רחבה על כסף, אשראי וציפיות, אף שריבית היא כלי מרכזי כיום.' },
     ],
     related: ['milton-friedman', 'inflatzia', 'ribit-bank-israel'],
     views: 0,
-    updatedAt: '2026-06-08',
+    updatedAt: "2026-12-29",
   },
   {
     slug: 'comparative-advantage',
@@ -997,22 +1017,20 @@ const originalEntries: Entry[] = [
     category: 'theory',
     tags: ['סחר', 'תזה', 'התמחות'],
     level: 'בינוני',
-    shortDescription: 'יתרון יחסי מסביר מדוע צדדים יכולים להרוויח מסחר גם אם אחד מהם יעיל יותר בכל התחומים.',
+    shortDescription: "יתרון יחסי מסביר מדוע שני צדדים יכולים להרוויח מהמסחר ביניהם גם אם אחד מהם יעיל יותר בכל התחומים.",
     fullDescription: `יתרון יחסי הוא רעיון יסוד בכלכלה של סחר והתמחות. הוא אומר שלא חשוב רק מי יעיל יותר באופן מוחלט, אלא מה העלות האלטרנטיבית של כל פעולה עבור כל צד.
 
-אם אדם, חברה או מדינה מוותרת על מעט יחסית כדי לייצר מוצר מסוים, יש לה יתרון יחסי בו. התמחות לפי יתרון יחסי יכולה להגדיל את העוגה הכוללת, גם כאשר צד אחד חזק יותר כמעט בכל דבר.
+ליצרן יש יתרון יחסי במוצר אם הוא מוותר על פחות יחידות של מוצר אחר בהשוואה ליצרנים האחרים. התמחות לפי יתרון יחסי יכולה להגדיל את העוגה הכוללת, גם כאשר צד אחד חזק יותר כמעט בכל דבר.
 
 הרעיון קשור ל[[adam-smith|חלוקת עבודה]], [[tamag|תוצר]], סחר בינלאומי ושערי חליפין, אך הוא אינו מבטל שאלות של חלוקת רווחים, תעסוקה ופוליטיקה.`,
     whyImportant: 'זהו אחד ההסברים החזקים בעד סחר והתמחות, וגם בסיס לדיון על הגלובליזציה.',
     example: 'רופא שהוא גם קלדן מהיר עשוי עדיין להעסיק קלדן, כי שעת רפואה שלו יקרה הרבה יותר משעת הקלדה.',
-    pros: ['מסביר רווח הדדי מסחר', 'שימושי גם בין אנשים, חברות ומדינות'],
+    pros: ["מסביר כיצד שני הצדדים יכולים להרוויח מהמסחר", "שימושי גם בין אנשים, חברות ומדינות"],
     cons: ['אינו מבטיח שכל אדם מרוויח מהשינוי', 'מתעלם לעיתים מעלויות מעבר ופוליטיקה'],
-    faq: [
-      { q: 'מה ההבדל בין יתרון יחסי ליתרון מוחלט?', a: 'יתרון מוחלט הוא מי מייצר יותר טוב; יתרון יחסי הוא מי מוותר על פחות כדי לייצר.' },
-    ],
+    faq: [{q: "מה ההבדל בין יתרון יחסי ליתרון מוחלט?", a: "יתרון מוחלט פירושו לייצר יותר מאותם משאבים. יתרון יחסי פירושו לוותר על פחות מן המוצר האחר."}],
     related: ['adam-smith', 'tamag', 'sikun-matah'],
     views: 0,
-    updatedAt: '2026-06-08',
+    updatedAt: "2026-12-29",
   },
   {
     slug: 'creative-destruction',
@@ -1020,8 +1038,8 @@ const originalEntries: Entry[] = [
     category: 'theory',
     tags: ['חדשנות', 'צמיחה', 'שומפטר'],
     level: 'בינוני',
-    shortDescription: 'הרס יצירתי מתאר תהליך שבו חדשנות מחליפה עסקים וטכנולוגיות ישנים ויוצרת צמיחה לצד כאב מעבר.',
-    fullDescription: `הרס יצירתי הוא מושג המזוהה עם [[joseph-schumpeter|יוזף שומפטר]]. הוא מתאר את הדינמיקה שבה יזמים, טכנולוגיות ומודלים עסקיים חדשים מחליפים ישנים: מפעלים נסגרים, מקצועות משתנים, אך נוצרים מוצרים, פריון ושווקים חדשים.
+    shortDescription: "הרס יצירתי הוא תהליך שבו חדשנות מחליפה טכנולוגיות ועסקים ישנים ופותחת אפשרויות לייצור ולתעסוקה בתחומים חדשים.",
+    fullDescription: `הרס יצירתי הוא מושג המזוהה עם [[joseph-schumpeter|יוזף שומפטר]]. יזמים וטכנולוגיות חדשות עשויים להעלות את הפריון וליצור שווקים חדשים. במקביל, מפעלים עלולים להיסגר ועובדים עשויים להזדקק להכשרה מחדש.
 
 המושג עוזר להבין מדוע [[tamag|צמיחה]] אינה תהליך חלק. היא כוללת גם הפסדים מקומיים, שינוי תעסוקתי וצורך בהכשרה מחדש. בשוק ההון, הרס יצירתי מסביר מדוע חברות מובילות היום לא בהכרח יהיו מובילות בעתיד.
 
@@ -1035,7 +1053,7 @@ const originalEntries: Entry[] = [
     ],
     related: ['joseph-schumpeter', 'mania', 'tamag'],
     views: 0,
-    updatedAt: '2026-06-08',
+    updatedAt: "2026-12-29",
   },
   {
     slug: 'market-failure',
@@ -1043,8 +1061,8 @@ const originalEntries: Entry[] = [
     category: 'theory',
     tags: ['תזות', 'רגולציה', 'מוסדות'],
     level: 'בינוני',
-    shortDescription: 'כשל שוק הוא מצב שבו השוק לבדו אינו מוביל לתוצאה יעילה או הוגנת, למשל בגלל זיהום או מידע חסר.',
-    fullDescription: `כשל שוק מתאר מצב שבו מנגנון המחירים והתחרות אינם מספיקים כדי להגיע לתוצאה רצויה. דוגמאות נפוצות הן השפעות חיצוניות כמו זיהום, [[public-goods|מוצרים ציבוריים]], כוח שוק, מידע לא סימטרי ו[[principal-agent|בעיות סוכן-ממונה]].
+    shortDescription: "כשל שוק נוצר כאשר השוק אינו מביא להקצאה יעילה של משאבים. למשל, מפעל עלול לייצר יותר מדי זיהום אם אינו נושא במלוא עלותו.",
+    fullDescription: `כשל שוק מתאר מצב שבו מנגנון המחירים והתחרות אינם מספיקים כדי להקצות את המשאבים ביעילות. דוגמאות נפוצות הן השפעות חיצוניות כמו זיהום, [[public-goods|מוצרים ציבוריים]], כוח שוק, מידע לא סימטרי ו[[principal-agent|בעיות סוכן-ממונה]].
 
 כשל שוק אינו אומר שכל התערבות ממשלתית תצליח. הוא אומר שיש בעיה שצריך לנתח: מה מקור הכשל, מי נפגע, אילו תמריצים פועלים, ומה העלות של פתרונות אפשריים.
 
@@ -1058,7 +1076,7 @@ const originalEntries: Entry[] = [
     ],
     related: ['principal-agent', 'elinor-ostrom', 'public-goods'],
     views: 0,
-    updatedAt: '2026-06-08',
+    updatedAt: "2026-12-29",
   },
   {
     slug: 'principal-agent',
@@ -1066,22 +1084,22 @@ const originalEntries: Entry[] = [
     category: 'theory',
     tags: ['תמריצים', 'ממשל תאגידי', 'מידע'],
     level: 'מתקדם',
-    shortDescription: 'בעיית סוכן-ממונה נוצרת כשאדם שמקבל החלטות עבור אחר אינו נושא בכל התוצאות של החלטותיו.',
+    shortDescription: "בעיית הנציג נוצרת כשאדם פועל בשם אחר, האינטרסים שלהם שונים וקשה למי שמינה אותו לעקוב אחר פעולותיו.",
     fullDescription: `בעיית סוכן-ממונה (Principal-Agent Problem) מופיעה כאשר ממונה מעביר סמכות לסוכן, אך לשניים יש מידע ותמריצים שונים. בעלי מניות ממנים מנהלים, אזרחים בוחרים פוליטיקאים, וחוסכים נותנים כסף למנהלי השקעות.
 
 הבעיה אינה בהכרח חוסר יושר. גם סוכן הגון עשוי לפעול לפי מדדים, בונוסים או מגבלות שאינם זהים לטובת הממונה. לכן נוצרים מנגנונים כמו שקיפות, פיקוח, חוזים, דמי הצלחה או רגולציה.
 
 המושג חשוב במיוחד ל[[dmei-nihul|דמי ניהול]], [[pension|פנסיה]], [[mania|מניות]] וממשל תאגידי.`,
-    whyImportant: 'הוא מסביר מדוע צריך לשאול מי מקבל החלטות, לפי איזה תמריץ, ומי משלם על טעויות.',
+    whyImportant: "בעיית הנציג מסבירה מדוע חשוב לבדוק מי מקבל את ההחלטות, אילו תמריצים מנחים אותו ומי נושא בעלות הטעויות.",
     example: 'מנהל חברה עשוי להעדיף צמיחה מהירה שמגדילה את שכרו, גם אם בעלי המניות היו מעדיפים רווחיות וזהירות.',
-    pros: ['מסביר בעיות ניהול ותמריצים', 'רלוונטי לפיננסים, פוליטיקה וחברות'],
+    pros: ["מסבירה כיצד תמריצים משפיעים על החלטות ניהוליות", "רלוונטית לניהול השקעות, לממשל תאגידי ולפוליטיקה"],
     cons: ['קשה למדוד תמריצים בפועל', 'חוזים מושלמים כמעט לא קיימים'],
     faq: [
       { q: 'איך מצמצמים את הבעיה?', a: 'באמצעות שקיפות, פיקוח, מבנה תגמול נכון, תחרות ואפשרות להחליף את הסוכן.' },
     ],
     related: ['dmei-nihul', 'pension', 'market-failure'],
     views: 0,
-    updatedAt: '2026-06-08',
+    updatedAt: "2026-12-29",
   },
   {
     slug: 'behavioral-economics',
@@ -1092,9 +1110,9 @@ const originalEntries: Entry[] = [
     shortDescription: 'כלכלה התנהגותית חוקרת כיצד אנשים באמת מחליטים, כולל הטיות, רגשות, מסגור והרגלים.',
     fullDescription: `כלכלה התנהגותית משלבת כלכלה, פסיכולוגיה ומדעי החלטה. במקום להניח שכל אדם מחשב באופן מושלם, היא בוחנת איך אנשים מגיבים להפסדים, עומס מידע, ברירות מחדל, לחץ חברתי ומסגור.
 
-התחום מזוהה בין היתר עם [[daniel-kahneman|דניאל כהנמן]] ועמוס טברסקי. הוא חשוב במיוחד לחיסכון, [[pension|פנסיה]], השקעות, צרכנות ומדיניות ציבורית. לדוגמה, ברירת מחדל של הצטרפות לחיסכון עשויה לשנות התנהגות יותר מהרצאה ארוכה על חשיבות החיסכון.
+התחום מזוהה בין היתר עם [[daniel-kahneman|דניאל כהנמן]] ועמוס טברסקי. הוא חשוב במיוחד לחיסכון, [[pension|פנסיה]], השקעות, צרכנות ומדיניות ציבורית. במחקר על תוכנית חיסכון אצל מעסיק בארה״ב, שיעור ההשתתפות עלה לאחר מעבר להצטרפות אוטומטית עם אפשרות יציאה. המחקר של מדריאן ושיאה בחן מקום עבודה אחד, ולכן גודל ההשפעה עשוי להשתנות במקומות אחרים.
 
-כלכלה התנהגותית אינה אומרת שאנשים "טיפשים"; היא אומרת שהסביבה והתמריצים מעצבים החלטות.`,
+ניסוח האפשרויות, הסביבה והתמריצים עשויים להשפיע על ההחלטה גם כשהאפשרויות עצמן אינן משתנות.`,
     whyImportant: 'היא מחברת בין ידע פיננסי לבין ההתנהגות בפועל של חוסכים ומשקיעים.',
     example: 'משקיע שמתכנן להחזיק לטווח ארוך עשוי למכור בירידה חדה כי הפחד מהפסד חזק מן התכנית המקורית.',
     pros: ['רלוונטית מאוד למשקי בית', 'מסבירה טעויות חוזרות בשוק ובחיסכון'],
@@ -1104,7 +1122,7 @@ const originalEntries: Entry[] = [
     ],
     related: ['daniel-kahneman', 'pension', 'memutza-aluyot'],
     views: 0,
-    updatedAt: '2026-06-08',
+    updatedAt: "2026-12-29",
   },
   {
     slug: 'pareto-efficiency',
@@ -1127,7 +1145,7 @@ const originalEntries: Entry[] = [
     ],
     related: ['market-failure', 'tamag', 'principal-agent'],
     views: 0,
-    updatedAt: '2026-06-08',
+    updatedAt: "2026-12-29",
   },
   makeStubEntry({
     slug: 'david-ricardo',
@@ -1201,7 +1219,7 @@ const originalEntries: Entry[] = [
     title: 'היימן מינסקי',
     category: 'people',
     tags: ['אישים', 'משברים פיננסיים', 'חוב'],
-    shortDescription: 'כלכלן שכתב על חוסר יציבות פיננסית ועל הדרך שבה תקופות שקט יוצרות נטילת סיכונים.',
+    shortDescription: "לפי השערת מינסקי, תקופה ממושכת של יציבות עלולה לעודד נטילת סיכונים ולהגביר את פגיעות המערכת הפיננסית.",
     related: ['mitalon', 'ribit-bank-israel', 'agach'],
     level: 'מתקדם',
   }),
@@ -1226,7 +1244,7 @@ const originalEntries: Entry[] = [
     title: 'האסכולה האוסטרית',
     category: 'theory',
     tags: ['אסכולות', 'ידע', 'מחירים'],
-    shortDescription: 'זרם המדגיש יזמות, ידע מבוזר, מחירים, תהליך שוק וביקורת על תכנון מרכזי.',
+    shortDescription: "האסכולה האוסטרית מדגישה יזמות, ידע המבוזר בין אנשים ותחרות כתהליך של גילוי. היא בוחנת כיצד המחירים מתאמים בין החלטות של יצרנים וצרכנים.",
     related: ['hayek', 'creative-destruction', 'market-failure'],
     level: 'מתקדם',
   }),
@@ -1243,7 +1261,7 @@ const originalEntries: Entry[] = [
     title: 'ביקוש מצרפי',
     category: 'theory',
     tags: ['מאקרו', 'קיינס', 'ביקוש'],
-    shortDescription: 'הביקוש הכולל במשק למוצרים ושירותים בתקופה מסוימת.',
+    shortDescription: "ביקוש מצרפי הוא סך ההוצאה המתוכננת על מוצרים ושירותים סופיים המיוצרים במשק, בתקופה מסוימת וברמת מחירים נתונה.",
     related: ['keynesian-economics', 'mitalon', 'tamag'],
   }),
   makeStubEntry({
@@ -1251,7 +1269,7 @@ const originalEntries: Entry[] = [
     title: 'מלכודת נזילות',
     category: 'theory',
     tags: ['מאקרו', 'ריבית', 'משבר'],
-    shortDescription: 'מצב שבו ריבית נמוכה מאוד אינה מצליחה לעודד אשראי והשקעה במידה מספקת.',
+    shortDescription: "במלכודת נזילות הציבור מוכן להחזיק עוד כסף נזיל, ולכן הזרמת כסף עשויה להשפיע מעט בלבד על הריבית ועל ההוצאה.",
     related: ['keynesian-economics', 'ribit-bank-israel', 'mitalon'],
     level: 'מתקדם',
   }),
@@ -1309,7 +1327,7 @@ const originalEntries: Entry[] = [
     title: 'ברירה שלילית',
     category: 'theory',
     tags: ['מידע', 'שוק', 'ביטוח'],
-    shortDescription: 'בעיה שבה צד בעל מידע עדיף נכנס לעסקה דווקא כאשר הדבר פחות טוב לצד השני.',
+    shortDescription: "ברירה שלילית מתרחשת כשפערי מידע גורמים לכך שתנאי העסקה מושכים בעיקר משתתפים בעלי סיכון גבוה או מוצרים באיכות נמוכה.",
     related: ['market-failure', 'joseph-stiglitz', 'principal-agent'],
     level: 'מתקדם',
   }),
@@ -1318,7 +1336,7 @@ const originalEntries: Entry[] = [
     title: 'הון אנושי',
     category: 'theory',
     tags: ['עבודה', 'חינוך', 'פריון'],
-    shortDescription: 'הידע, הכישורים, הבריאות והניסיון שמגדילים את יכולת ההשתכרות והייצור של אדם.',
+    shortDescription: "הון אנושי הוא מכלול הידע, הכישורים, הניסיון והבריאות המשפיעים על יכולתו של אדם ללמוד, לעבוד ולייצר.",
     related: ['tamag', 'gary-becker', 'ribit-deribit'],
   }),
   makeStubEntry({
@@ -1360,7 +1378,7 @@ const originalEntries: Entry[] = [
     title: 'הכנסה בסיסית אוניברסלית',
     category: 'theory',
     tags: ['מדיניות', 'רווחה', 'עבודה'],
-    shortDescription: 'הצעה להעביר לכל אדם סכום קבוע ללא מבחן הכנסה או תנאי עבודה.',
+    shortDescription: "הכנסה בסיסית אוניברסלית היא תשלום כספי תקופתי לכל אדם באוכלוסייה שהוגדרה, ללא מבחן הכנסה או דרישת עבודה.",
     related: ['behavioral-economics', 'tamag', 'mas-revachei-hon'],
   }),
   makeStubEntry({
@@ -1376,7 +1394,7 @@ const originalEntries: Entry[] = [
     title: 'שיווי משקל נאש',
     category: 'theory',
     tags: ['תורת המשחקים', 'אסטרטגיה', 'מודלים'],
-    shortDescription: 'מצב שבו אף משתתף אינו רוצה לשנות לבדו את אסטרטגייתו בהינתן בחירות האחרים.',
+    shortDescription: "שיווי משקל נאש הוא מצב שבו אף שחקן אינו יכול לשפר את מצבו בשינוי חד־צדדי, כל עוד האחרים נשארים עם האסטרטגיות שבחרו.",
     related: ['game-theory', 'principal-agent', 'market-failure'],
     level: 'מתקדם',
   }),
@@ -1394,9 +1412,9 @@ export const entries: Entry[] = originalEntries.map(entry => {
   return withReviewedSources<Entry>({
     ...entry, ...fields,
     fullDescription: addition ? `${body}\n\n${addition}` : sourceText,
-    sources: fields.sources ?? (sources.length ? sources : undefined),
+    sources: fields.sources ?? entry.sources ?? (sources.length ? sources : undefined),
     contentStatus: entry.tags.includes('קצרמר') ? 'stub' : 'article',
-    updatedAt: patch ? '2026-09-16' : entry.updatedAt,
+    updatedAt: fields.updatedAt ?? (patch && entry.updatedAt < '2026-09-16' ? '2026-09-16' : entry.updatedAt),
   });
 });
 

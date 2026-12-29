@@ -1,7 +1,8 @@
+import { citedIn } from '../src/lib/article-citations.ts';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { brandDescription, guideDescription, guideTitle, tagline } from '../src/lib/brand.ts';
-import { infoPages, contactEmail, contactLink } from '../src/lib/site-info.ts';
+import { infoPages, serviceReferences, contactEmail, contactLink } from '../src/lib/site-info.ts';
 import { explanationParts, readerFaq, isStubEntry, isTopicRequest, readingTimeLabel } from '../src/lib/entry-search.ts';
 import { readingLevel } from '../src/lib/reading-level.ts';
 import { subjectArt } from '../src/lib/subject-art.ts';
@@ -33,7 +34,12 @@ function inline(text) {
   return output + escape(text.slice(cursor));
 }
 
-function readingBlocks(text) {
+function sourceNumber(source, number) {
+  const label = escape(source.title);
+  return `<a class="reader-cite" href="${escape(source.url)}" title="${label}" aria-label="מקור ${number} · ${label} (נפתח בלשונית חדשה)" target="_blank" rel="noopener noreferrer"><bdi dir="ltr">[${number}]</bdi></a>`;
+}
+
+function readingBlocks(text, entry) {
   // Many reference articles separate headings with just one newline.
   const blocks = [];
   let list = false;
@@ -50,7 +56,7 @@ function readingBlocks(text) {
     const heading = line.match(/^#{2,6}\s+(.+)$/)?.[1] ?? line.match(/^={2,6}\s*(.+?)\s*={2,6}$/)?.[1];
     blocks.push(heading
       ? `<h2 id="${escape(heading.trim().replace(/\s+/g, '_'))}">${inline(heading)}</h2>`
-      : `<p>${inline(line)}</p>`);
+      : `<p>${inline(line)}${citedIn(entry.slug, line, entry.sources ?? []).map(({source, number}) => `<sup>${sourceNumber(source, number)}</sup>`).join('')}</p>`);
   }
   if (list) blocks.push('</ul>');
   return blocks.join('');
@@ -91,6 +97,8 @@ ${levelStyle}
 .static-reader summary { cursor:pointer;font-weight:700;padding:.7em 0 }
 .static-reader details { border-bottom:1px solid #dce2ea }
 .static-reader details p { padding-bottom:1em }
+.static-reader .reader-refs { display:flex; align-items:center; gap:6px; flex-wrap:wrap; font-size:16px }
+.static-reader .reader-cite { display:inline-block; color:#91431a; min-width:26px; text-align:center; direction:ltr }
 .static-reader #sources { font-size:.9em;color:#4d5e77 }
 .static-reader time { display:inline-block;margin-top:1em }
 @media (max-width:650px) {
@@ -126,7 +134,8 @@ function staticReader(entry, body, image) {
     <article>
       <header>
         <h1${/[?!.]$/.test(entry.title) ? '' : ' class="dot"'}>${escape(entry.title)}</h1>
-        <div id="summary">${isStubEntry(entry) ? '<h2>הערך בקצרה</h2>' : ''}<p>${inline(entry.shortDescription)}</p></div>
+        <div id="summary">${isStubEntry(entry) ? '<h2>הערך בקצרה</h2>' : ''}<p>${inline(entry.shortDescription)}</p>
+          <div class="reader-refs"><a href="#sources">מקורות לערך</a> ${(entry.sources ?? []).map((source, i) => sourceNumber(source, i+1)).join(' ')}</div></div>
         <img src="${escape(image.pathname)}" width="${entry.slug === "ribit-deribit" ? 720 : 512}" height="${entry.slug === "ribit-deribit" ? 369 : 341}" alt="">
       </header>
       ${body}
@@ -140,7 +149,7 @@ const infoNav = `<nav aria-label="מידע ושירות" style="margin-top:2rem;
 async function page(route, title, description, body, entry) {
   const url = new URL(route, base).href;
   const image = new URL(entry ? `subjects/${subjectArt(entry)}.webp` : 'share.jpg', base);
-  const structured = entry ? { '@context': 'https://schema.org', '@type': 'Article', headline: entry.title, description, inLanguage: 'he', dateModified: entry.updatedAt, image: image.href, mainEntityOfPage: url } : null;
+  const structured = entry ? { '@context': 'https://schema.org', '@type': 'Article', headline: entry.title, description, inLanguage: 'he', dateModified: entry.updatedAt, citation: (entry.sources ?? []).map(s => s.url), image: image.href, mainEntityOfPage: url } : null;
   const content = entry ? staticReader(entry, body, image) : `<main data-static-reference dir="rtl" lang="he" style="max-width:740px;margin:2rem auto;padding:1.25rem;line-height:1.8"><nav>${homeLink} · <a href="${escape(new URL('dictionary/?view=static', base).href)}">לכל ${catalog.length} הערכים</a></nav><h1>${escape(title)}</h1><p>${escape(description)}</p>${body}${infoNav}</main>`;
   let html = shell.replace(/<title>.*?<\/title>/, () => `<title>${escape(title)} — מיכלכלה</title>`)
     .replace(/<meta name="description"[^>]*>/, () => `<meta name="description" content="${escape(description)}" />`)
@@ -178,14 +187,14 @@ for (const entry of catalog) {
     `<section id="example"><h2>${escape(question)}</h2><p>${inline(entry.example)}</p></section>`,
     '<div class="reading">',
     entry.whyImportant && `<section id="why"><h2>למה זה חשוב?</h2><p>${inline(entry.whyImportant)}</p></section>`,
-    `<section id="full" aria-label="הסבר">${readingBlocks(explanation)}</section>`,
+    `<section id="full" aria-label="הסבר">${readingBlocks(explanation, entry)}</section>`,
     '<div id="pros-cons">',
     points('מה אפשר ללמוד', entry.pros),
     points('מגבלות וטעויות נפוצות', entry.cons),
     '</div>',
     faq.length && `<section id="faq"><h2>שאלות שעולות בדרך</h2>${faq.map(item => `<details><summary>${escape(item.q)}</summary><p>${inline(item.a)}</p></details>`).join('')}</section>`,
     related && `<section id="related"><h2>מה עוד תרצו להבין?</h2><ul>${related}</ul></section>`,
-    `<section id="sources"><h2>מקורות ועדכונים</h2>${sources ? `<ul>${sources}</ul>` : ''}<time datetime="${escape(entry.updatedAt)}">עודכן ב־${new Date(entry.updatedAt).toLocaleDateString('he-IL', { timeZone: 'UTC' })}</time>${report ? `<p><a href="${escape(report)}">דיווח על טעות במייל</a></p>` : ''}</section>`,
+    `<section id="sources"><h2>מקורות ועדכונים</h2>${sources ? `<ol>${sources}</ol>` : ''}<time datetime="${escape(entry.updatedAt)}">עודכן ב־${new Date(entry.updatedAt).toLocaleDateString('he-IL', { timeZone: 'UTC' })}</time>${report ? `<p><a href="${escape(report)}">דיווח על טעות במייל</a></p>` : ''}</section>`,
     '</div>',
   ].filter(Boolean).join('');
   await page(`entry/${entry.slug}/`, entry.title, entry.shortDescription, body, entry);
@@ -208,7 +217,10 @@ for (const info of infoPages) {
   const mail = contactLink(info.path === '/contact' ? 'פנייה למערכת' : info.label);
   const address = mail && ['/contact', '/privacy', '/accessibility'].includes(info.path)
     ? `<p><a href="${escape(mail)}"><bdi>${escape(contactEmail)}</bdi></a></p>` : '';
-  const sections = info.sections.map(([title, text]) => `<h2>${escape(title)}</h2><p>${escape(text)}</p>`).join('');
+  const sections = info.sections.map(([title, text]) => {
+    const refs = (serviceReferences[title] ?? []).map(([label, url]) => `<p><a href="${escape(url)}" rel="noopener noreferrer">${escape(label)} ↗</a></p>`).join('');
+    return `<h2>${escape(title)}</h2><p>${escape(text)}</p>${refs}`;
+  }).join('');
   const links = info.links.map(([link, label]) => `<p><a href="${escape(new URL(link.slice(1), base).href)}">${escape(label)}</a></p>`).join('');
   await page(info.path.slice(1) + '/', info.title, info.description, address + sections + links);
 }

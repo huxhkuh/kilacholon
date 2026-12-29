@@ -32,11 +32,11 @@ import { ReferenceLink, ReferencePreviews } from "./ReferencePreview";
  * keep rendering correctly.
  */
 
-type Props = { text: string; className?: string; knownEntries?: typeof entries; previewLinks?: boolean };
+type Props = { text: string; className?: string; knownEntries?: typeof entries; previewLinks?: boolean; afterParagraph?: (text: string) => React.ReactNode };
 
-export default function WikiText({ text, className, knownEntries = entries, previewLinks = false }: Props) {
+export default function WikiText({ text, className, knownEntries = entries, previewLinks = false, afterParagraph }: Props) {
   const blocks = parseBlocks(text || "");
-  const body = <div className={className}>{blocks.map((b, i) => renderBlock(b, i, knownEntries))}</div>;
+  const body = <div className={className}>{blocks.map((b, i) => renderBlock(b, i, knownEntries, afterParagraph))}</div>;
   return previewLinks ? <ReferencePreviews entries={knownEntries}>{body}</ReferencePreviews> : body;
 }
 
@@ -197,7 +197,7 @@ function buildList(lines: string[]): ListItem[] {
 }
 
 // ---------------- Block renderers ----------------
-function renderBlock(b: Block, key: React.Key, knownEntries: typeof entries): React.ReactNode {
+function renderBlock(b: Block, key: React.Key, knownEntries: typeof entries, afterParagraph?: Props["afterParagraph"]): React.ReactNode {
   switch (b.kind) {
     case "hr":
       return <hr key={key} className="my-6 border-border" />;
@@ -211,7 +211,7 @@ function renderBlock(b: Block, key: React.Key, knownEntries: typeof entries): Re
       return React.createElement(`h${lvl}`, { key, id: anchorize(b.text), className: cls + " scroll-mt-24" }, renderInline(b.text, knownEntries));
     }
     case "paragraph":
-      return <p key={key} className="my-3 leading-[1.95]">{renderInline(b.text, knownEntries)}</p>;
+      return <p key={key} className="my-3 leading-[1.95]">{renderInline(b.text, knownEntries)}{afterParagraph?.(b.text)}</p>;
     case "pre":
       return <pre key={key} className="my-4 p-3 rounded-md bg-secondary/60 border border-border text-sm overflow-x-auto font-mono whitespace-pre">{b.text}</pre>;
     case "blockquote":

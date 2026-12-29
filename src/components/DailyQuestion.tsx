@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { ArrowLeft, Check, X } from "lucide-react";
 import { referenceBySlug } from "@/data/reference";
 import TopicArt from "./TopicArt";
@@ -109,6 +109,7 @@ function todaysQuestion() {
 }
 
 export default function DailyQuestion() {
+  const navigate = useNavigate();
   const [start] = useState(todaysQuestion);
   const [step, setStep] = useState(0);
   const [choice, setChoice] = useState<number | null>(null);
@@ -156,6 +157,7 @@ export default function DailyQuestion() {
       </div>
       {answered && <div className="daily-actions">
         <Link to={`/entry/${entry.slug}`}>לקריאה על {entry.title}</Link>
+        <button type="button" onClick={() => navigate(`/entry/${entry.slug}#sources`)}>למקורות הערך</button>
         <button type="button" onClick={next}>לשאלה הבאה <ArrowLeft aria-hidden="true" /></button>
       </div>}
     </div>
