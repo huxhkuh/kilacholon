@@ -71,12 +71,23 @@ async function install(db, generated) {
     await db.exec('ROLLBACK');
     assert.deepEqual((await db.query('SELECT id FROM public.unrelated')).rows, [{id: 42}]);
     await db.exec('DROP TABLE public.unrelated');
+    // A function name alone does not establish a fresh Supabase environment.
+    await db.exec(`
+      CREATE FUNCTION public.rls_auto_enable() RETURNS event_trigger
+        LANGUAGE plpgsql AS $$ BEGIN RETURN; END $$;
+    `);
+    await assert.rejects(db.exec(sql), { code: 'P0001', message: /empty dedicated project/i });
+    await db.exec('ROLLBACK');
+    await db.exec(`CREATE EVENT TRIGGER rls_auto_enable ON ddl_command_end
+      WHEN TAG IN ('CREATE TABLE') EXECUTE FUNCTION public.rls_auto_enable()`);
     // A late failure must roll back DDL as well as the storage bucket.
     await assert.rejects(db.exec(sql.replace(/COMMIT;\s*$/, 'SELECT 1/0; COMMIT;')), {code: '22012'});
     await db.exec('ROLLBACK');
     await expectReport(db, checks);
     const result = await db.exec(sql);
     checkFlags(result.at(-2), ['admin_present']); // Embedded report before COMMIT.
+    assert.equal((await db.query(`SELECT evtenabled='O' AS enabled
+      FROM pg_event_trigger WHERE evtname='rls_auto_enable'`)).rows[0].enabled, true);
     await assert.rejects(db.exec(sql), { code: 'P0001', message: /empty dedicated project/i });
     await db.exec('ROLLBACK');
   }

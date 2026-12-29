@@ -17,6 +17,12 @@ BEGIN
     OR EXISTS (SELECT FROM pg_class WHERE relnamespace = 'public'::regnamespace
       AND relkind IN ('r', 'p', 'v', 'm', 'f', 'S'))
     OR EXISTS (SELECT FROM pg_proc WHERE pronamespace = 'public'::regnamespace
+      -- Supabase can install its row-security event trigger when creating
+      -- a new project. Keep that protection enabled throughout installation.
+      AND NOT (proname = 'rls_auto_enable' AND pronargs = 0
+        AND prorettype = 'event_trigger'::regtype AND EXISTS (
+          SELECT FROM pg_event_trigger e WHERE e.evtfoid = pg_proc.oid
+            AND e.evtenabled IN ('O','A') AND e.evtevent = 'ddl_command_end'))
       AND NOT EXISTS (SELECT FROM pg_depend WHERE classid = 'pg_proc'::regclass
         AND objid = pg_proc.oid AND deptype = 'e'))
     OR EXISTS (SELECT FROM pg_trigger WHERE tgrelid = 'auth.users'::regclass AND NOT tgisinternal)
