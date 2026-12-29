@@ -105,10 +105,10 @@ export default function Profile() {
     <Layout>
       <div className="container max-w-3xl py-12">
         <div className="rounded-2xl border border-border bg-card shadow-card overflow-hidden">
-          <div className="bg-gradient-hero h-24" />
-          <div className="px-6 md:px-10 pb-10 -mt-10">
-            <div className="flex items-end gap-4 mb-4">
-              <div className="relative">
+          <div className="bg-gradient-hero h-16 sm:h-24" />
+          <div className="px-5 md:px-10 pb-10 -mt-10">
+            <div className="flex flex-col sm:flex-row items-center sm:items-start gap-3 sm:gap-5 mb-4">
+              <div className="relative shrink-0">
                 <Link to="/avatar" aria-label="עריכת האווטאר שלי" className="block rounded-full border-4 border-card shadow-md">
                   <UserAvatar userId={user.id} avatarUrl={avatarUrl} name={displayName} size={96} />
                 </Link>
@@ -117,13 +117,13 @@ export default function Profile() {
                   <input type="file" accept="image/*" className="sr-only" aria-label="העלאת תמונת פרופיל" onChange={uploadAvatar} disabled={uploading} />
                 </label>
               </div>
-              <div className="min-w-0 flex-1 [overflow-wrap:anywhere]">
+              <div className="min-w-0 max-w-full text-center sm:text-start sm:flex-1 sm:pt-12 [overflow-wrap:anywhere]">
                 <h1 className="heading-display text-2xl text-primary mb-1">{displayName || "פרופיל"}</h1>
-                <p className="text-sm text-muted-foreground">{user.email}</p>
+                <p className="text-sm text-muted-foreground"><bdi>{user.email}</bdi></p>
               </div>
             </div>
 
-            <div className="mb-7">
+            <div className="mb-7 text-center sm:text-start">
               <Link to="/avatar" className="font-bold text-primary underline underline-offset-4">עיצוב האווטאר שלי</Link>
               <p className="mt-1 text-muted-foreground">הדמות ושם התצוגה גלויים בדיונים ובערכים שתרמתם להם. אפשר להשתמש בכינוי.</p>
             </div>
@@ -139,18 +139,11 @@ export default function Profile() {
               </div>
             </div>
 
-            <div className="grid sm:grid-cols-3 gap-4 mb-8">
-              <div className="rounded-lg bg-secondary/50 p-4 text-center">
-                <div className="text-2xl font-bold text-primary">{contributions}</div>
-                <div className="text-xs text-muted-foreground mt-1">הצעות שאושרו</div>
-              </div>
-            </div>
-
             <div className="rounded-xl border border-border bg-secondary/25 p-5 mb-8">
-              <div className="flex items-center justify-between gap-3 mb-3">
+              <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
                 <div className="flex items-center gap-2 text-sm font-semibold text-foreground">
                   <PenLine className="h-4 w-4 text-primary" />
-                  ההתקדמות שלי
+                  הצעות שאושרו <strong className="text-primary">{contributions}</strong>
                 </div>
                 <span className="text-sm text-primary font-medium">{writerLevel}</span>
               </div>
