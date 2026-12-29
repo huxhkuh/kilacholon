@@ -1,3 +1,4 @@
+import { useWeeklyRead } from "@/hooks/useWeeklyRead";
 import { useEffect } from "react";
 import { Link, Navigate, useLocation, useParams } from "react-router-dom";
 import Layout from "@/components/Layout";
@@ -17,6 +18,9 @@ export default function EntryPage() {
   const entry = getEntry(slug, entries);
   const { search, hash } = useLocation();
   const legacyTab = new URLSearchParams(search).get("tab");
+
+  useWeeklyRead(entry && !entry.contentFile && !isTopicRequest(entry) && legacyTab !== "history" &&
+    legacyTab !== "talk" && !isCommunityLoading && !communityError ? entry.slug : undefined);
 
   useEffect(() => {
     if (!entry) return;

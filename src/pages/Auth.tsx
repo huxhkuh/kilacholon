@@ -2,8 +2,8 @@ import { useState, useEffect } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { z } from "zod";
 import { AlertCircle, BookOpen, CheckCircle2, Mail, ShieldCheck } from "lucide-react";
-import { decodeAvatar, example } from "@/components/avatar/avatar";
-import { PortraitArt } from "@/components/avatar/PortraitArt";
+import { decodeAvatar, encodeAvatar, presets } from "@/components/avatar/avatar";
+import { AvatarArt } from "@/components/avatar/AvatarArt";
 import Layout from "@/components/Layout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -230,11 +230,11 @@ export default function Auth() {
     <Layout>
       <div className="container max-w-md py-16">
         <div className="text-center mb-8">
-          {pick ? <div className="flex justify-center mb-4"><PortraitArt pick={pick} size={82} /></div> : <div className="inline-flex h-12 w-12 items-center justify-center rounded-lg bg-gradient-hero shadow-card mb-4">
+          {pick ? <div className="flex justify-center mb-4"><AvatarArt pick={pick} size={82} /></div> : <div className="inline-flex h-12 w-12 items-center justify-center rounded-lg bg-gradient-hero shadow-card mb-4">
             <BookOpen className="h-6 w-6 text-primary-foreground" />
           </div>}
           <h1 className="heading-display text-3xl text-primary mb-2">ברוכים הבאים</h1>
-          <p className="text-muted-foreground">{pick ? "אחרי הכניסה תוכלו לשמור את הדמות בפרופיל." : "הצטרפו לקהילת הכותבים והקוראים"}</p>
+          <p className="text-muted-foreground">{pick ? "אחרי הכניסה תוכלו לשמור את האווטאר בפרופיל." : "הצטרפו לקהילת הכותבים והקוראים"}</p>
         </div>
 
         {notice && (
@@ -332,10 +332,18 @@ export default function Auth() {
           </Tabs>
         </div>
 
-        {returnPath === "/profile" && <Link to="/avatar" className="mt-5 flex items-center gap-4 rounded-xl border border-border bg-card p-4 text-primary hover:underline">
-          <PortraitArt pick={example} size={56} />
-          <span><strong>עיצוב האווטאר שלי</strong><br/><span className="text-sm">אפשר לנסות לפני ההרשמה</span></span>
-        </Link>}
+        {returnPath === "/profile" && <section className="mt-5 text-center rounded-xl border border-border bg-card p-4">
+          <h2 className="font-display font-semibold text-primary">איך יזהו אתכם במיכלכלה?</h2>
+          <p className="text-sm text-muted-foreground mt-1">אפשר לעצב אווטאר עוד לפני ההרשמה.</p>
+          <div className="grid grid-cols-3 mt-2">
+            {([["symbol", "סמל"], ["portrait", "דמות"], ["animal", "חיה"]] as const).map(([mode, label]) =>
+              <Link key={mode} to={"/avatar?pick=" + encodeAvatar(presets[mode])}
+                className="flex flex-col items-center gap-1 py-2 rounded-xl hover:bg-muted text-primary font-bold">
+                <AvatarArt pick={presets[mode]} size={60} />{label}
+              </Link>)}
+          </div>
+          <p className="text-sm text-muted-foreground">הכינוי והאווטאר יופיעו לצד תרומות שיאושרו ובכרטיס הציבורי בקהילה.</p>
+        </section>}
 
         <div className="mt-5 rounded-xl border border-border bg-card p-4">
           <p className="flex items-center gap-2 text-sm font-medium text-foreground mb-2">

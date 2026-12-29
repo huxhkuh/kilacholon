@@ -11,11 +11,11 @@ export function useApprovedRevisions() {
     queryKey: ['approved-entry-revisions'],
     queryFn: async ({ signal }) => {
       // Supabase caps responses by default; page through all approved revisions.
-      const result: (ApprovedRevision & { author_id: string })[] = [];
+      const result: (ApprovedRevision & { author_id: string; change_summary?: string | null })[] = [];
       const size = 500;
       for (let offset = 0; ; offset += size) {
         const { data, error } = await supabase.from('entry_revisions')
-          .select('entry_slug, author_id, status, title, category, summary, content, tags, created_at, reviewed_at')
+          .select('entry_slug, author_id, status, change_summary, title, category, summary, content, tags, created_at, reviewed_at')
           .eq('status', 'approved').order('created_at', { ascending: false })
           .order('id', { ascending: false }).range(offset, offset + size - 1).abortSignal(signal);
         if (error) throw error;

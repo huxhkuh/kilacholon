@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { ArrowRight, Save, Eye, AlertTriangle, BookOpen, Sparkles, CheckCircle2, Circle } from "lucide-react";
 import WritingField from "@/components/WritingField";
+import QuickContribution from "@/components/QuickContribution";
 import { isTopicRequest, isStubEntry as hasShortStatus, topicTags, resolveEntry, TOPIC_SUMMARY, TOPIC_CONTENT } from "@/lib/entry-search";
 import Layout from "@/components/Layout";
 import { Button } from "@/components/ui/button";
@@ -23,6 +24,10 @@ type Mode = "edit" | "preview";
 export default function EditEntry() {
   const { slug = '' } = useParams();
   const [params] = useSearchParams();
+  const quick = params.get("quick");
+  if (slug && (quick === "example" || quick === "source" || quick === "fix")) {
+    return <QuickContribution key={slug + ":" + quick} slug={slug} kind={quick} />;
+  }
   const topic = !slug && params.get("topic") === "1";
   return <Editor key={topic ? "/topic" : slug} isStub={topic} />;
 }

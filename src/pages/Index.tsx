@@ -94,6 +94,7 @@ export default function Index() {
             <h2 className="font-display text-3xl md:text-4xl font-bold">כותבים יחד</h2>
             <p className="mt-3 max-w-2xl text-lg leading-relaxed">חסר הסבר טוב? יש לכם דוגמה מהחיים? כתבו ערך חדש או הציעו שיפור. כל הצעה עוברת בדיקה לפני הפרסום.</p>
             <div className="mt-4 flex flex-wrap gap-x-6 gap-y-2">
+              <Link to="/community" className="text-link">לקהילת הכותבים <ArrowLeft className="size-4" aria-hidden="true" /></Link>
               <Link to="/writing-guide" className="text-link">מדריך לכותבים <ArrowLeft className="size-4" aria-hidden="true" /></Link>
               <Link to="/edit?draft=1&topic=1" className="text-link">הצעת נושא לכתיבה <ArrowLeft className="size-4" aria-hidden="true" /></Link>
             </div>

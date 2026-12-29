@@ -24,7 +24,8 @@
   font-weight: 600;
   color: var(--ink);
 }
-.ci-contributors li > :first-child { flex: none; }
+.ci-contributors li > a { color: var(--ink); min-width: 0; }
+.ci-contributors li svg { flex: none; }
 .ci-contributors bdi { overflow-wrap: anywhere; max-width: 13rem; }
 .ci-contributors :is(a, button) {
   display: inline-flex;
@@ -45,5 +46,5 @@
   .ci-contributors :is(a, button) { min-height: 44px; }
 }
 @media print {
-  .ci-contributors :is(button, a) { display: none; }
+  .ci-contributors > :is(button, a) { display: none; }
 }

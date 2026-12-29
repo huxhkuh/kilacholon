@@ -207,7 +207,8 @@ const dictionary = [...catalog].sort((a, b) => a.title.localeCompare(b.title, 'h
   .map(entry => `<li><a href="${escape(new URL(`entry/${entry.slug}/?view=static`, base).href)}">${escape(entry.title)}</a> ${levelBadge(entry)}${isStubEntry(entry) ? ' — בקצרה' : ''}<p>${escape(entry.shortDescription)}</p></li>`).join('');
 await page('dictionary/', 'מילון מושגים', `כל ${catalog.length} הערכים במיכלכלה, בקצרה ובהרחבה.`, `<ul>${dictionary}</ul>`);
 const topics = `<ul>${categories.filter(category => catalog.some(e => e.category === category.slug)).map(category => `<li><a href="${escape(new URL(`category/${category.slug}/`, base).href)}">${escape(category.name)}</a></li>`).join('')}</ul>`;
-await page('categories/', 'תחומי ידע', brandDescription, topics);
+await page('community/', 'קהילת הכותבים', 'מי כותב במיכלכלה ואיך אפשר לעזור?', `<p>אפשר להציע דוגמה, לצרף מקור או לשפר ניסוח בערך קיים. הצעות נבדקות לפני הפרסום.</p><a href="${escape(new URL('writing-guide/', base).href)}">מדריך לכותבים</a>`);
+await page('categories/',  'תחומי ידע', brandDescription, topics);
 await page('writing-guide/', guideTitle, guideDescription, `<p>כתבו הגדרה קצרה, הוסיפו דוגמה והפנו למקור. אפשר להתחיל מטיוטה ולהגיש אותה לבדיקה לאחר הכניסה לחשבון.</p><a href="${escape(new URL('edit?draft=1', base).href)}">כתיבת ערך חדש</a>`);
 const paths = learningPaths.map(path =>
   `<section><h3>${escape(path.question)}</h3><ol>${path.steps.map(slug => `<li>${readingLink(bySlug.get(slug))}</li>`).join('')}</ol></section>`

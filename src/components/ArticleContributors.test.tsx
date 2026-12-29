@@ -54,9 +54,10 @@ it("uses every page of the shared approved revision query and credits each write
       revision("נדחה", "a", "rejected"), revision("שני")]));
   render(page("a"));
   await screen.findByText("שם שני");
+  expect(screen.getByRole("link", { name: "שם שני" }).getAttribute("href")).toBe("/community?writer=" + encodeURIComponent("שני"));
   expect(db.eq).toHaveBeenCalledWith("status", "approved");
   expect(db.revisions.mock.calls).toEqual([[0], [500]]);
-  expect(db.select).toHaveBeenCalledWith("profiles", "id, display_name, avatar_url");
+  expect(db.select).toHaveBeenCalledWith("profiles", "id, display_name, avatar_url, contributions_count");
   expect(db.profiles.mock.calls.map(([ids]) => ids)).toEqual([["אחד", "שני"]]);
   expect(screen.getAllByRole("listitem").map(item => item.textContent)).toEqual(["שם אחד", "שם שני"]);
 });

@@ -36,22 +36,66 @@ export function visibleSkinTones(selected: number, expanded: boolean) {
   // Always include the current choice, even for older saved portraits.
   return skinSwatches.includes(selected) ? skinSwatches : [...lightToMedium, 3, selected];
 }
-const choices = { ...styles, ...palettes };
-export type Portrait = Record<keyof typeof choices, number>;
-const keys = Object.keys(choices) as (keyof Portrait)[];
-const prefix = "michlchala:v1:";
+export const additions = {
+  animal: ["ינשוף", "שועל", "דוב", "חתול", "ארנב", "אריה"],
+  animalHat: ["ללא כובע", "כובע צמר", "כובע עגול", "כובע מצחייה", "כובע צילינדר", "ברט"],
+  symbol: ["נוצה", "ספר פתוח", "פרפר", "ציפור", "עץ", "יהלום", "מגדלור", "ינשוף", "ראשי תיבות"],
+  texture: ["אחיד", "מעבר צבע", "נקודות", "גלים"],
+  rim: ["ללא מסגרת", "דקה", "זהב", "מעוטרת"],
+  decor: ["ללא עיטור", "ענפים", "כוכבים", "ניצוצות"],
+  accessory: ["ללא אביזר", "ספר", "עט", "מחשבון", "כוכב ראשון", "עיטור זהב"],
+  shape: ["קלאסי", "עגול", "צר", "מרובע"],
+  age: ["בוגר", "צעיר", "מבוגר", "ותיק"],
+  eyes: ["טבעיות", "גדולות", "שקדיות", "צרות"],
+  nose: ["קלאסי", "עדין", "רחב", "ישר"],
+  brows: ["טבעיות", "ישרות", "קמורות", "עבות"],
+};
+export const modeLabels = { symbol: "סמל", animal: "חיה", portrait: "דמות" };
+export type AvatarMode = keyof typeof modeLabels;
+const legacy = { ...styles, ...palettes };
+const oldFields = Object.keys(legacy) as (keyof typeof legacy)[];
+const choices = { ...legacy, ...additions };
+type Field = keyof typeof choices;
+export type Portrait = Record<keyof typeof legacy, number> &
+  Partial<Record<keyof typeof additions, number>> & { kind?: AvatarMode };
+
 export const example: Portrait = {
   hat: 0, hair: 0, beard: 2, glasses: 1, expression: 0, clothes: 0,
   skin: 1, hairColor: 2, hatColor: 0, frames: 0, suit: 1, background: 0,
 };
+export const presets: Record<AvatarMode, Portrait> = {
+  portrait: example,
+  symbol: { ...example, kind: "symbol", symbol: 0, suit: 1, texture: 1, rim: 2, decor: 3, background: 6, accessory: 0 },
+  animal: { ...example, kind: "animal", animal: 0, animalHat: 0, texture: 1, rim: 0, decor: 3, background: 1, accessory: 0 },
+};
+
+// All serialized indices are bounded single hex digits. No names or other
+// arbitrary text are stored in the recipe or passed through sign-in links.
+const fields: Record<AvatarMode, Field[]> = {
+  portrait: [...oldFields, "shape", "age", "eyes", "nose", "brows", "accessory"],
+  symbol: ["symbol", "suit", "texture", "rim", "decor", "background", "accessory"],
+  animal: ["animal", "animalHat", "hairColor", "hatColor", "glasses", "frames", "texture", "rim", "decor", "background", "accessory"],
+};
+const oldPrefix = "michlchala:v1:";
+const prefixes = { portrait: "michlchala:v2:p", animal: "michlchala:v2:a", symbol: "michlchala:v2:s" };
+const modes = Object.keys(prefixes) as AvatarMode[];
+
 export function encodeAvatar(pick: Portrait) {
-  return prefix + keys.map(key => pick[key].toString(16)).join("");
+  const mode = pick.kind ?? "portrait";
+  const original = mode === "portrait" && fields.portrait.slice(oldFields.length).every(k => !pick[k]);
+  return (original ? oldPrefix : prefixes[mode]) +
+    (original ? oldFields : fields[mode]).map(key => (pick[key] ?? 0).toString(16)).join("");
 }
+
 export function decodeAvatar(value?: string | null): Portrait | null {
-  if (!value?.startsWith(prefix)) return null;
-  const body = value.slice(prefix.length);
+  if (!value || typeof value !== "string") return null;
+  const original = value.startsWith(oldPrefix);
+  const mode = original ? "portrait" : modes.find(m => value.startsWith(prefixes[m]));
+  if (!mode) return null;
+  const keys = original ? oldFields : fields[mode];
+  const body = value.slice((original ? oldPrefix : prefixes[mode]).length);
   if (body.length !== keys.length || !/^[a-f0-9]+$/.test(body)) return null;
-  const pick = { ...example };
+  const pick = { ...presets[mode] };
   for (const [i, key] of keys.entries()) {
     const n = parseInt(body[i], 16);
     if (n >= choices[key].length) return null;
@@ -60,9 +104,18 @@ export function decodeAvatar(value?: string | null): Portrait | null {
   return pick;
 }
 
+export function requiredContributions(accessory = 0) {
+  return accessory === 5 ? 10 : accessory === 4 ? 1 : 0;
+}
+
+export function avatarAllowed(pick: Portrait, contributions: number) {
+  const required = requiredContributions(pick.accessory);
+  return !required || contributions >= required;
+}
+
 export function randomAvatar(random: () => number = Math.random): Portrait {
   const pick = { ...example };
-  for (const k of keys) {
+  for (const k of oldFields) {
     const value = random();
     // Six light-to-medium shades make up most automatic portraits. Reuse
     // the same random draw so other features of seeded profiles stay stable.
@@ -75,10 +128,22 @@ export function randomAvatar(random: () => number = Math.random): Portrait {
   pick.frames = Math.floor(random() * 5);
   return pick;
 }
+export function shuffleAvatar(mode: AvatarMode, random: () => number = Math.random): Portrait {
+  const pick = mode === "portrait" ? randomAvatar(random) : { ...presets[mode] };
+  const keys = mode === "portrait" ? fields.portrait.slice(oldFields.length) : fields[mode];
+  for (const key of keys) {
+    // Initials and pins are deliberate choices. Keep generated avatars uncluttered.
+    if (key === "accessory") continue;
+    const count = key === "symbol" ? 8 : choices[key].length;
+    pick[key] = Math.floor(random() * count);
+  }
+  return pick;
+}
+
 export function initialAvatar(id: string) {
   let seed = 1;
   for (const char of id) seed = Math.imul(seed ^ char.charCodeAt(0), 16777619);
-  return randomAvatar(() => {
+  return shuffleAvatar("symbol", () => {
     seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
     return seed / 4294967296;
   });

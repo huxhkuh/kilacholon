@@ -1,35 +1,16 @@
 import { useId, useMemo, useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { usePublicWriters, writerPath } from "@/hooks/usePublicWriters";
 import { ChevronDown, PencilLine } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useApprovedRevisions } from "@/hooks/usePublishedEntries";
-import { supabase } from "@/integrations/supabase/client";
-import type { Tables } from "@/integrations/supabase/types";
 import { publicName } from "@/components/avatar/avatar";
 import { UserAvatar } from "@/components/avatar/UserAvatar";
 import "./article-contributors.css";
 
-type PublicProfile = Pick<Tables<"profiles">, "id" | "display_name" | "avatar_url">;
 const previewCount = 3;
 
 function ContributorNames({ slug, ids }: { slug: string; ids: string[] }) {
-  const profiles = useQuery({
-    queryKey: ["article-contributors", slug, ids],
-    queryFn: async ({ signal }) => {
-      const byId = new Map<string, PublicProfile>();
-      // Keep the UUID list in each PostgREST URL short, even on heavily edited pages.
-      for (let start = 0; start < ids.length; start += 40) {
-        const { data, error } = await supabase.from("profiles").select("id, display_name, avatar_url")
-          .in("id", ids.slice(start, start + 40)).abortSignal(signal);
-        if (error) throw error;
-        for (const profile of data ?? []) byId.set(profile.id, profile);
-      }
-      return byId;
-    },
-    staleTime: 60_000,
-    retry: 1,
-  });
-
+  const profiles = usePublicWriters(ids, "article-contributors", slug);
   if (profiles.isPending) return <li role="status">טוענים את שמות הכותבים…</li>;
   if (!profiles.data) return <li><button type="button" disabled={profiles.isFetching}
     onClick={() => void profiles.refetch()}>טעינה חוזרת של שמות הכותבים</button></li>;
@@ -37,10 +18,11 @@ function ContributorNames({ slug, ids }: { slug: string; ids: string[] }) {
   return ids.map(id => {
     const profile = profiles.data.get(id);
     const name = publicName(profile?.display_name);
-    return <li key={id}>
-      <UserAvatar userId={id} avatarUrl={profile?.avatar_url} name={name} size={36} />
+    const label = <>
+      <UserAvatar userId={id} avatarUrl={profile?.avatar_url} name={name} contributions={profile?.contributions_count} size={36} />
       <bdi>{name}</bdi>
-    </li>;
+    </>;
+    return <li key={id}>{profile ? <Link to={writerPath(id)}>{label}</Link> : label}</li>;
   });
 }
 

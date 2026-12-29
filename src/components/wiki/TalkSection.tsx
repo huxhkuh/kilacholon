@@ -1,3 +1,4 @@
+import { writerPath } from "@/hooks/usePublicWriters";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { MessageCircle, Send, Trash2 } from "lucide-react";
@@ -14,7 +15,7 @@ type Comment = {
   body: string;
   author_id: string;
   created_at: string;
-  profiles?: { display_name: string; avatar_url: string | null };
+  profiles?: { display_name: string; contributions_count: number; avatar_url: string | null };
 };
 
 export default function TalkSection({ slug }: { slug: string }) {
@@ -55,7 +56,7 @@ export default function TalkSection({ slug }: { slug: string }) {
       if (error) throw error;
       const page = (data ?? []).slice(0, 100);
       const ids = [...new Set(page.map(row => row.author_id))];
-      const profiles = ids.length ? await supabase.from('profiles').select('id, display_name, avatar_url').in('id', ids) : { data: [] };
+      const profiles = ids.length ? await supabase.from('profiles').select('id, display_name, avatar_url, contributions_count').in('id', ids) : { data: [] };
       if (request !== loadRequest.current) return;
       const byId = new Map((profiles.data ?? []).map(profile => [profile.id, profile]));
       const next = page.map(row => ({ ...row, profiles: byId.get(row.author_id) }));
@@ -153,7 +154,9 @@ export default function TalkSection({ slug }: { slug: string }) {
           {comments.map(c => (
             <div key={c.id} className="rounded-xl bg-card border border-border p-4">
               <div className="flex items-start gap-3">
-                <UserAvatar userId={c.author_id} avatarUrl={c.profiles?.avatar_url} name={publicName(c.profiles?.display_name)} size={36} />
+                {!!c.profiles?.contributions_count ? <Link to={writerPath(c.author_id)} aria-label={"לכרטיס של " + publicName(c.profiles?.display_name)}>
+                  <UserAvatar userId={c.author_id} avatarUrl={c.profiles?.avatar_url} contributions={c.profiles?.contributions_count} name={publicName(c.profiles?.display_name)} size={36} />
+                </Link> : <UserAvatar userId={c.author_id} avatarUrl={c.profiles?.avatar_url} contributions={c.profiles?.contributions_count} name={publicName(c.profiles?.display_name)} size={36} />}
                 <div className="flex-1 min-w-0">
                   <div className="flex flex-wrap items-center justify-between gap-2 mb-1">
                     <bdi className="font-medium text-sm text-foreground [overflow-wrap:anywhere]">{publicName(c.profiles?.display_name)}</bdi>

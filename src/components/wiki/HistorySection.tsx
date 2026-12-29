@@ -1,3 +1,5 @@
+import { writerPath } from "@/hooks/usePublicWriters";
+import { Link } from "react-router-dom";
 import { useEffect, useState } from 'react';
 import { History, RotateCcw } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
@@ -11,7 +13,7 @@ import WikiText from './WikiText';
 import { isRequestText, readerSummary, TOPIC_SUMMARY } from '@/lib/entry-search';
 import { usePublishedEntries } from '@/hooks/usePublishedEntries';
 
-type Revision = Tables<'entry_revisions'> & { profiles?: { display_name: string; avatar_url: string | null } };
+type Revision = Tables<'entry_revisions'> & { profiles?: { display_name: string; contributions_count: number; avatar_url: string | null } };
 const statuses = { approved: 'מאושר', pending: 'ממתין', rejected: 'נדחה' };
 export default function HistorySection({ slug }: { slug: string }) {
   const { user, isEditor } = useAuth();
@@ -32,7 +34,7 @@ export default function HistorySection({ slug }: { slug: string }) {
       .order('created_at', { ascending: false }).limit(100))
       .then(async ({ data, error: failure }) => {
         const ids = [...new Set((data ?? []).map(row => row.author_id))];
-        const profiles = ids.length ? await supabase.from('profiles').select('id, display_name, avatar_url').in('id', ids) : { data: [] };
+        const profiles = ids.length ? await supabase.from('profiles').select('id, display_name, avatar_url, contributions_count').in('id', ids) : { data: [] };
         const byId = new Map((profiles.data ?? []).map(profile => [profile.id, profile]));
         if (!active) return;
         setError(!!failure);
@@ -68,7 +70,9 @@ export default function HistorySection({ slug }: { slug: string }) {
         <span className="font-semibold">{(revision.change_summary || revision.title).replace(/קצרמרים/g, "ערכים קצרים").replace(/קצרמר/g, "ערך קצר")}</span>
         <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground mt-2">
           <span className="flex items-center gap-2 min-w-0">
-            <UserAvatar userId={revision.author_id} avatarUrl={revision.profiles?.avatar_url} name={publicName(revision.profiles?.display_name)} size={30} />
+            {revision.status === "approved" && revision.profiles ? <Link to={writerPath(revision.author_id)} aria-label={"לכרטיס של " + publicName(revision.profiles?.display_name)}>
+                  <UserAvatar userId={revision.author_id} avatarUrl={revision.profiles?.avatar_url} contributions={revision.profiles?.contributions_count} name={publicName(revision.profiles?.display_name)} size={30} />
+                </Link> : <UserAvatar userId={revision.author_id} avatarUrl={revision.profiles?.avatar_url} contributions={revision.profiles?.contributions_count} name={publicName(revision.profiles?.display_name)} size={30} />}
             <bdi className="[overflow-wrap:anywhere]">{publicName(revision.profiles?.display_name)}</bdi>
           </span>
           <span>{new Date(revision.created_at).toLocaleString('he-IL')} · {statuses[revision.status]}</span>

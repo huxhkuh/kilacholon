@@ -5,6 +5,7 @@ export const explanationOptions = [
 ];
 
 export const writerLinks = [
+  { to: "/community", label: "קהילת הכותבים" },
   { to: "/edit?draft=1", label: "כתיבת ערך חדש" },
   { to: "/edit?draft=1&topic=1", label: "הצעת נושא לכתיבה" },
   { to: "/search?type=stub", label: "ערכים שמחכים להרחבה" },

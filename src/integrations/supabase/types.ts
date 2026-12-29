@@ -162,6 +162,8 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      record_weekly_reads: { Args: { p_writers: string[]; p_week: string }; Returns: boolean }
+      my_weekly_reads: { Args: Record<PropertyKey, never>; Returns: number }
       auto_promote_user: { Args: { _user_id: string }; Returns: undefined }
       has_role: {
         Args: {

@@ -32,3 +32,6 @@ const calculators = catalog.filter(({ slug }) =>
   slug === 'ribit-deribit' || typeof illustrations[slug]?.[3] === 'number'
 ).map(entry => entry.slug);
 await fs.writeFile('src/data/generated/calculators.json', JSON.stringify(calculators));
+// Only the contributor pages need the original links for source attribution.
+const sources = Object.fromEntries(catalog.map(entry => [entry.slug, (entry.sources ?? []).map(s => s.url)]));
+await fs.writeFile('src/data/generated/reference-sources.json', JSON.stringify(sources));

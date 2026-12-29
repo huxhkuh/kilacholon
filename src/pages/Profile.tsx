@@ -10,6 +10,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { UserAvatar } from "@/components/avatar/UserAvatar";
 import { useQueryClient } from "@tanstack/react-query";
 import { updateAvatar } from "@/components/avatar/account";
+import { MyContributions } from "@/components/WriterProgress";
 import { Progress } from "@/components/ui/progress";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth, ROLE_LABELS, ROLE_COLORS } from "@/hooks/useAuth";
@@ -68,6 +69,8 @@ export default function Profile() {
     else {
       void client.invalidateQueries({ queryKey: ["account-avatar", userId] });
       void client.invalidateQueries({ queryKey: ["article-contributors"] });
+      void client.invalidateQueries({ queryKey: ["community-profiles"] });
+      void client.invalidateQueries({ queryKey: ["writer-profile"] });
       toast.success("הפרופיל נשמר");
     }
   }
@@ -93,12 +96,14 @@ export default function Profile() {
 
   if (loading || !user) return <Layout><div className="container py-20 text-center text-muted-foreground">טוען...</div></Layout>;
 
-  const writerLevel = roles.includes("veteran_writer")
+  const veteran = roles.includes("veteran_writer") || contributions >= 10;
+  const started = roles.includes("new_writer") || contributions >= 1;
+  const writerLevel = veteran
     ? "כותב ותיק"
-    : roles.includes("new_writer")
+    : started
       ? "כותב חדש"
       : "כותב מתחיל";
-  const nextThreshold = roles.includes("veteran_writer") ? null : roles.includes("new_writer") ? 10 : 1;
+  const nextThreshold = veteran ? null : started ? 10 : 1;
   const trustProgress = nextThreshold ? Math.min(100, (contributions / nextThreshold) * 100) : 100;
 
   return (
@@ -110,7 +115,7 @@ export default function Profile() {
             <div className="flex flex-col sm:flex-row items-center sm:items-start gap-3 sm:gap-5 mb-4">
               <div className="relative shrink-0">
                 <Link to="/avatar" aria-label="עריכת האווטאר שלי" className="block rounded-full border-4 border-card shadow-md">
-                  <UserAvatar userId={user.id} avatarUrl={avatarUrl} name={displayName} size={96} />
+                  <UserAvatar userId={user.id} avatarUrl={avatarUrl} contributions={contributions} name={displayName} size={96} />
                 </Link>
                 <label title="העלאת תמונת פרופיל" className="absolute bottom-1 right-1 h-9 w-9 focus-within:ring-2 rounded-full bg-primary text-primary-foreground flex items-center justify-center cursor-pointer hover:bg-primary/90 shadow-md">
                   <Camera className="h-4 w-4" />
@@ -125,7 +130,7 @@ export default function Profile() {
 
             <div className="mb-7 text-center sm:text-start">
               <Link to="/avatar" className="font-bold text-primary underline underline-offset-4">עיצוב האווטאר שלי</Link>
-              <p className="mt-1 text-muted-foreground">הדמות ושם התצוגה גלויים בדיונים ובערכים שתרמתם להם. אפשר להשתמש בכינוי.</p>
+              <p className="mt-1 text-muted-foreground">האווטאר ושם התצוגה גלויים בדיונים, בערכים שתרמתם להם ובכרטיס הציבורי בקהילה. אפשר להשתמש בכינוי.</p>
             </div>
 
             {/* Roles */}
@@ -155,6 +160,7 @@ export default function Profile() {
               </p>
             </div>
 
+            <MyContributions id={user.id} />
             <div className="space-y-5">
               <div className="space-y-2">
                 <Label htmlFor="dn">שם תצוגה</Label>

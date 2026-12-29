@@ -76,7 +76,7 @@ export default function AdminUsers() {
           {rows.map(r => (
             <div key={r.id} className="rounded-xl border border-border bg-card p-4 shadow-sm">
               <div className="flex items-start gap-4 mb-3">
-                <UserAvatar userId={r.id} avatarUrl={r.avatar_url} name={r.display_name} size={48} />
+                <UserAvatar userId={r.id} avatarUrl={r.avatar_url} contributions={r.contributions_count} name={r.display_name} size={48} />
                 <div className="flex-1 min-w-0">
                   <bdi className="font-semibold text-foreground [overflow-wrap:anywhere]">{r.display_name}</bdi>
                   <div className="text-xs text-muted-foreground truncate">{r.bio || "—"}</div>

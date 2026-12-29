@@ -1,7 +1,10 @@
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { QueryClient } from "@tanstack/react-query";
 import { afterEach, expect, it, vi } from "vitest";
-import { colorNames, decodeAvatar, encodeAvatar, example, initialAvatar, palettes, randomAvatar, styles, visibleSkinTones } from "./avatar";
+import {
+  avatarAllowed, colorNames, decodeAvatar, encodeAvatar, example, initialAvatar,
+  palettes, presets, randomAvatar, shuffleAvatar, styles, visibleSkinTones,
+} from "./avatar";
 import { PortraitArt } from "./PortraitArt";
 import { UserAvatar } from "./UserAvatar";
 import { updateAvatar } from "./account";
@@ -136,3 +139,76 @@ it("allows a stored extended tone and a new light tone to be picked and saved", 
   fireEvent.click(button("שמירה"));
   await waitFor(() => expect(save).toHaveBeenCalledWith({...example, skin: 9}));
 }, 20000);
+
+it("bounds the three v2 formats and never includes the display name", () => {
+  const symbol = { ...presets.symbol, symbol: 8, background: 15, accessory: 1 };
+  const animal = { ...presets.animal, animal: 5, animalHat: 4, glasses: 3, texture: 2, accessory: 2 };
+  const portrait = { ...example, shape: 1, age: 2, eyes: 3, brows: 2, nose: 3, accessory: 3 };
+  for (const pick of [symbol, animal, portrait]) {
+    const code = encodeAvatar(pick);
+    expect(code).toMatch(/^michlchala:v2:[sap][0-9a-f]+$/);
+    expect(decodeAvatar(code)).toEqual(pick);
+    expect(safeReturnPath("/avatar?pick=" + code)).toBe("/avatar?pick=" + code);
+    for (const bad of [code.slice(0, -1), code + "0", code.slice(0, -1) + "6",
+      code.replace("v2:", "v3:"), code.replace(/v2:../, "v2:xf"), code.replace(/v2:(.)./, "v2:$1f")]) {
+      expect(decodeAvatar(bad)).toBeNull();
+    }
+  }
+});
+
+it("starts with a stable symbol and leaves accessory selection to the user", () => {
+  for (let i = 0; i < 100; i++) {
+    const pick = initialAvatar("user-" + i);
+    expect(pick.kind).toBe("symbol");
+    expect(pick.symbol).toBeLessThan(8);
+    expect(avatarAllowed(pick, 0)).toBe(true);
+    for (const mode of ["portrait", "animal", "symbol"] as const) {
+      const choice = shuffleAvatar(mode, () => i / 100);
+      expect(choice.accessory ?? 0).toBe(0);
+      const code = encodeAvatar(choice);
+      expect(encodeAvatar(decodeAvatar(code)!)).toEqual(code);
+    }
+  }
+});
+
+it("retains independent choices across modes and blocks unearned accessories", async () => {
+  const save = vi.fn();
+  render(<AvatarEditor initial={presets.symbol} action="שמירה" onSave={save} />);
+  const button = (name: string | RegExp) => screen.getByRole("button", { name });
+  const click = (name: string) => fireEvent.click(button(name));
+  click("פרפר");
+  click("חיה");
+  click("שועל");
+  click("סמל");
+  expect(button("פרפר").getAttribute("aria-pressed")).toBe("true");
+  click("חיה");
+  expect(button("שועל").getAttribute("aria-pressed")).toBe("true");
+  click("אביזרים");
+  expect(button(/כוכב ראשון/).hasAttribute("disabled")).toBe(true);
+  expect(button(/עיטור זהב/).hasAttribute("disabled")).toBe(true);
+  click("מחשבון");
+  click("שמירה");
+  await waitFor(() => expect(save).toHaveBeenCalledWith({ ...presets.animal, animal: 1, accessory: 3 }));
+}, 20000);
+
+it("renders achievement pins only at the corresponding approved contribution count", () => {
+  for (const [accessory, threshold] of [[4, 1], [5, 10]]) {
+    const avatarUrl = encodeAvatar({ ...presets.symbol, accessory });
+    const { container, rerender, unmount } = render(<UserAvatar userId="a" avatarUrl={avatarUrl} contributions={threshold - 1} />);
+    expect(container.querySelector(".avatar-with-pin")).toBeNull();
+    rerender(<UserAvatar userId="a" avatarUrl={avatarUrl} contributions={threshold} />);
+    expect(container.querySelector(".avatar-with-pin")).not.toBeNull();
+    unmount();
+  }
+});
+
+it("applies each face refinement to the artwork while keeping v1 defaults", () => {
+  const { container, rerender } = render(<PortraitArt pick={example} />);
+  const original = container.firstElementChild!.cloneNode(true);
+  for (const field of ["shape", "age", "eyes", "nose", "brows"]) {
+    for (let i = 0; i < 4; i++) {
+      rerender(<PortraitArt pick={{ ...example, [field]: i }} />);
+      expect(container.firstElementChild!.isEqualNode(original)).toBe(i === 0);
+    }
+  }
+});

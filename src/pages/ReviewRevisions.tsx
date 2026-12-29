@@ -66,7 +66,8 @@ export default function ReviewRevisions() {
       .eq("id", revision.id).eq("status", "pending").select("id");
 
     if (!error && status === "approved") {
-      await queryClient.invalidateQueries({ queryKey: ["approved-entry-revisions"] });
+      await Promise.all(["approved-entry-revisions", "community-profiles", "writer-profile", "article-contributors", "account-avatar"]
+        .map(key => queryClient.invalidateQueries({ queryKey: [key] })));
     }
 
     setBusy(null);

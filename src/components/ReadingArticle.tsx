@@ -6,7 +6,7 @@ import { lazy, useEffect, useRef, useState, type CSSProperties } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import {
   ArrowLeft, ArrowUp, ArrowUpLeft, Bookmark, BookmarkCheck, BookOpen, ChevronDown, ChevronLeft, Clock3,
-  Ellipsis, Flag, History, Pencil, Printer, RotateCcw, Share2, ZoomIn, ZoomOut,
+  Ellipsis, Flag, History, Lightbulb, Link2, Pencil, Printer, RotateCcw, Share2, ZoomIn, ZoomOut,
 } from "lucide-react";
 import { toast } from "sonner";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
@@ -28,6 +28,7 @@ import WikiText from "@/components/wiki/WikiText";
 import "@/article.css";
 import TopicArt from "./TopicArt";
 import "@/compound-article.css";
+import "./quick-contribution.css";
 
 const CompoundCalculator = lazy(() => import("./CompoundCalculator"));
 
@@ -159,13 +160,15 @@ export default function ReadingArticle({entry, entries}: Props) {
   const titleStyle = entry.title.length > 23 ? "ci-title-long" : entry.title.length > 15 ? "ci-title-medium" : "";
   const saved = isSaved(slug);
   const category = getCategory(entry.category);
-  const edit = "/edit/" + slug;
+  const edit = "/edit/" + encodeURIComponent(slug);
   const editLink = user ? edit : "/auth?returnTo=" + encodeURIComponent(edit);
   const path = activeStep(new URLSearchParams(search).get("path"), slug)?.path;
   const links = entry.related.filter(s => !path?.steps.includes(s)).map(s => getEntry(s, entries)).filter((e): e is Entry => !!e && !isTopicRequest(e));
   const sources = entry.sources?.filter(s => isSafeExternalUrl(s.url)) ?? [];
   const date = new Date(entry.updatedAt).toLocaleDateString("he-IL");
-  const authored = entry.fullDescription !== seed?.fullDescription;
+  // An appended example or source should leave the custom worked example intact.
+  const workedExample = compound && (entry.fullDescription === seed.fullDescription ||
+    entry.fullDescription.startsWith(seed.fullDescription + "\n\n"));
 
   useEffect(() => {
     const tab = new URLSearchParams(search).get("tab");
@@ -267,7 +270,10 @@ export default function ReadingArticle({entry, entries}: Props) {
     {!waiting && (compound ? <CompoundCalculator/> : <ArticleExample entry={entry} data={Object.prototype.hasOwnProperty.call(illustrations, slug) ? illustrations[slug] : undefined} />)}
     <div className="ci-read">
       {waiting ? <section id="full"><h2>נושא שממתין לכתיבה</h2><p>אפשר להתחיל בהסבר קצר, להוסיף דוגמה ומקור ולשלוח לבדיקה.</p></section>
-        : compound && !authored ? <div id="full"><CompoundArticle/></div>
+        : workedExample ? <div id="full"><CompoundArticle/>
+          {entry.fullDescription.length > seed.fullDescription.length &&
+            <WikiText text={entry.fullDescription.slice(seed.fullDescription.length).trimStart()} knownEntries={entries} className="article-content" />}
+        </div>
         : <Explanation entry={entry} entries={entries} sources={sources}/>}
       {faq.length>0 && <section id="faq" className="ci-chapter">
         <h2>שאלות שעולות בדרך</h2>
@@ -276,6 +282,15 @@ export default function ReadingArticle({entry, entries}: Props) {
         </details>)}
       </section>}
       {!waiting && !entry.communityRevision && <ReadingQuiz slug={slug} />}
+      {!waiting && <aside className="quick-callout" aria-labelledby="quick-title">
+        <h2 id="quick-title">יש לך דוגמה טובה יותר?</h2>
+        <p>גם משפט אחד מהחיים יכול לעזור למי שקורא את הערך בפעם הראשונה.</p>
+        <div>
+          <Link to={edit + "?quick=example"}><Lightbulb aria-hidden="true"/>הוספת דוגמה</Link>
+          <Link to={edit + "?quick=source"}><Link2 aria-hidden="true"/>הוספת מקור</Link>
+          <Link to={edit + "?quick=fix"}><Pencil aria-hidden="true"/>תיקון קטן</Link>
+        </div>
+      </aside>}
       <PathContinuation slug={slug} entries={entries} />
       {links.length > 0 && <section id="related" className="ci-chapter ci-next">
         <h2>מה עוד תרצו להבין?</h2>

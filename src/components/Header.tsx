@@ -27,7 +27,7 @@ const nav = [
 
 function AccountAvatar({ userId }: { userId: string }) {
   const { data } = useAccountAvatar(userId);
-  return <UserAvatar userId={userId} avatarUrl={data?.avatar_url} name="החשבון שלי" size={36} />;
+  return <UserAvatar userId={userId} avatarUrl={data?.avatar_url} name={data?.display_name} contributions={data?.contributions_count} size={36} />;
 }
 
 export default function Header() {

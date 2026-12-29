@@ -17,6 +17,7 @@ const Dictionary = lazy(() => import("./pages/Dictionary"));
 const SearchPage = lazy(() => import("./pages/SearchPage"));
 const Auth = lazy(() => import("./pages/Auth"));
 const AvatarPage = lazy(() => import("./pages/AvatarPage"));
+const Community = lazy(() => import("./pages/Community"));
 const Profile = lazy(() => import("./pages/Profile"));
 const AdminUsers = lazy(() => import("./pages/AdminUsers"));
 const ReviewRevisions = lazy(() => import("./pages/ReviewRevisions"));
@@ -51,6 +52,7 @@ const App = () => (
             <Route path="/dictionary" element={<Dictionary />} />
             <Route path="/search" element={<SearchPage />} />
             <Route path="/auth" element={<Auth />} />
+            <Route path="/community" element={<Community />} />
             <Route path="/avatar" element={<AvatarPage />} />
             <Route path="/profile" element={<Profile />} />
             <Route path="/admin/users" element={<AdminUsers />} />

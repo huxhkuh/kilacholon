@@ -1,0 +1,81 @@
+.ci .quick-callout {
+  margin-block: 40px;
+  padding: clamp(18px, 4vw, 28px);
+  border-radius: 16px;
+  background: #f7f4ee;
+  color: var(--ink);
+}
+.ci .quick-callout h2 { font-size: 1.24em; margin-bottom: 6px; }
+.ci .quick-callout p { color: var(--muted); line-height: 1.5; }
+.quick-callout > div, .quick-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 20px;
+  margin-top: 18px;
+}
+.ci .quick-callout a, .quick-page .quick-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 44px;
+  font-size: 17px;
+  font-weight: 650;
+  line-height: 1.35;
+}
+.ci .quick-callout a:first-child, .quick-page .quick-primary {
+  background: #102e57;
+  color: white;
+  padding: 10px 17px;
+  min-height: 44px;
+  border-radius: 10px;
+  font-weight: 650;
+  text-decoration: none;
+}
+.ci .quick-callout a:first-child:hover, .quick-page .quick-primary:hover { background: #234b7e; }
+.quick-page {
+  width: min(90%, 640px);
+  margin: 32px auto 64px;
+  color: #102e57;
+  overflow-wrap: anywhere;
+  font-size: 18px;
+  line-height: 1.5;
+}
+.quick-page h1 { margin: 18px 0 6px; font: 650 clamp(30px, 5vw, 42px)/1.25 Rubik, Assistant, sans-serif; }
+.quick-page h2 { font-size: 1.3em; font-weight: 650; }
+.quick-page a, .quick-page button {
+  color: #974519;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.quick-page .quick-back { text-decoration: none; }
+.quick-back svg { width: 19px; flex: none; }
+.quick-page fieldset, .quick-thanks {
+  min-width: 0;
+  margin-top: 22px;
+  padding: clamp(16px, 4vw, 28px);
+  background: white;
+  border: 1px solid #dae2ec;
+  border-radius: 16px;
+}
+.quick-page label { display: block; margin-bottom: 16px; font-weight: 650; }
+.quick-page :is(input, textarea) {
+  display: block;
+  width: 100%;
+  padding: 10px 13px;
+  margin-top: 6px;
+  font-weight: 400;
+  border: 1px solid #a4b1c3;
+  border-radius: 9px;
+}
+.quick-page :is(input, textarea):focus { outline: 2px solid #31527a; outline-offset: 2px; }
+.quick-page small { display: block; color: #4d5e77; font-size: 16px; }
+.quick-page details { margin-bottom: 16px; }
+.quick-page summary { cursor: pointer; font-weight: 600; }
+.quick-page details div { white-space: pre-wrap; max-height: 15em; overflow: auto; padding: 12px; background: #f6f8fb; }
+.quick-page [role="alert"] { margin-top: 12px; color: #9b3117; }
+.quick-page button:disabled { opacity: .65; cursor: default; }
+.quick-thanks svg { width: 34px; height: 34px; color: #19705a; margin-bottom: 12px; }
+.quick-thanks p { margin: 8px 0 16px; }
+@media print { .ci .quick-callout { display: none; } }
