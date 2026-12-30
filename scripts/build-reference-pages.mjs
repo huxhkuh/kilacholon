@@ -84,6 +84,7 @@ ${levelStyle}
 .static-reader h1 { align-self:end;font-size:clamp(42px,5.3vw,70px);font-weight:700;margin:0 }
 .static-reader header img { grid-column:2;grid-row:1/3;width:100%;height:auto }
 .static-reader #summary { align-self:start;font-size:1.2em;line-height:1.48;margin-top:12px }
+.static-reader .reader-english { display:block;text-align:right;color:#a44e20;margin-bottom:.35em;font:600 clamp(1.6rem,3.1vw,2.5rem)/1.2 Rubik,Arial,sans-serif;letter-spacing:-.025em }
 .static-reader #summary h2 { font-size:.8em;color:#a44e20;margin:0 0 .35em }
 .static-reader p { margin:0 }
 .static-reader p+p { margin-top:1em }
@@ -134,7 +135,7 @@ function staticReader(entry, body, image) {
     <article>
       <header>
         <h1${/[?!.]$/.test(entry.title) ? '' : ' class="dot"'}>${escape(entry.title)}</h1>
-        <div id="summary">${isStubEntry(entry) ? '<h2>הערך בקצרה</h2>' : ''}<p>${inline(entry.shortDescription)}</p>
+        <div id="summary">${entry.englishTitle ? `<bdi class="reader-english" lang="en" dir="ltr">${escape(entry.englishTitle)}</bdi>` : ''}${isStubEntry(entry) ? '<h2>הערך בקצרה</h2>' : ''}<p>${inline(entry.shortDescription)}</p>
           <div class="reader-refs"><a href="#sources">מקורות לערך</a> ${(entry.sources ?? []).map((source, i) => sourceNumber(source, i+1)).join(' ')}</div></div>
         <img src="${escape(image.pathname)}" width="${entry.slug === "ribit-deribit" ? 720 : 512}" height="${entry.slug === "ribit-deribit" ? 369 : 341}" alt="">
       </header>

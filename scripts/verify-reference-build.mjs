@@ -40,6 +40,10 @@ for (const entry of catalog) {
   assert.equal(textContent(reader.match(/<h1[^>]*>(.*?)<\/h1>/)?.[1] ?? ''), entry.title, `${entry.slug}: static title missing`);
   const summary = reader.match(/<div id="summary">[^]*?<p>([^]*?)<\/p>/)?.[1] ?? '';
   assert.equal(textContent(summary), entry.shortDescription, `${entry.slug}: static summary mismatch`);
+  if (entry.englishTitle) {
+    const caption = reader.match(/<bdi class="reader-english" lang="en" dir="ltr">(.*?)<\/bdi>/)?.[1] ?? '';
+    assert.equal(textContent(caption), entry.englishTitle, `${entry.slug}: missing English title`);
+  }
   const references = entry.sources ?? [];
   assert(references.length > 0, entry.slug + ': missing sources');
   assert.equal(new Set(references.map(s => s.url)).size, references.length, entry.slug + ': duplicate sources');

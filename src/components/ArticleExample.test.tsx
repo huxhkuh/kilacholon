@@ -2,7 +2,8 @@ import { afterEach, describe, expect, it } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { loadCatalog } from "@/data/catalog";
 import { illustrations } from "@/data/illustrations";
-import { explanationParts, isTopicRequest } from "@/lib/entry-search";
+import { explanationParts, isTopicRequest, searchEntries } from "@/lib/entry-search";
+import { parseArticle } from "@/data/reference";
 import { calculate, scenarioResult } from "@/lib/example-math";
 import ArticleExample from "./ArticleExample";
 
@@ -15,6 +16,10 @@ describe("Article illustrations", () => {
     for (const [slug, [question, kind, fields, a, b, units]] of Object.entries(illustrations)) {
       const labels = fields.split("|");
       expect(question, slug).toMatch(/\?$/);
+      if (kind === "order") {
+        expect(fields).toBe(slug === "fin-market-order" ? "MKT" : "LMT");
+        continue;
+      }
       expect(labels.every(label=>label.trim()), slug).toBe(true);
       if (typeof a === "string") {
         const points = a.split("|");
@@ -27,6 +32,44 @@ describe("Article illustrations", () => {
         expect(scenarioResult(slug,kind,a,b).value, slug).not.toBeNull();
       } else throw Error(slug);
     }
+  });
+  it("finds the trading names and preserves the English title on direct loads", () => {
+    for (const [slug, name, code, label] of [
+      ["fin-market-order", "Market Order", "MKT", "פקודת שוק"],
+      ["fin-limit-order", "Limit Order", "LMT", "פקודת לימיט"],
+    ]) {
+      const entry = catalog.find(e => e.slug === slug)!;
+      expect(parseArticle(entry, slug).englishTitle).toBe(name + " (" + code + ")");
+      for (const query of [name, code.toLowerCase(), label]) {
+        expect(searchEntries(catalog, query)[0]?.slug).toBe(slug);
+      }
+    }
+  });
+  it("compares full, partial and unfilled orders for both sides of the same book", () => {
+    const demo = (slug: string) => <ArticleExample data={illustrations[slug]} entry={catalog.find(e => e.slug === slug)!}/>;
+    const view = render(demo("fin-market-order"));
+    const result = () => screen.getByRole("status").textContent;
+    const choose = (name: string) => fireEvent.click(screen.getByRole("radio", { name }));
+    expect(result()).toContain("$1,006");
+    expect(result()).toContain("$100.60");
+    choose("Limit (LMT)");
+    expect(result()).toContain("נקנו 4 מתוך 10");
+    expect(result()).toContain("$400");
+    choose("$99");
+    expect(result()).toContain("אין ביצוע");
+    choose("$101");
+    expect(result()).toContain("$1,006");
+    choose("מכירה");
+    expect(result()).toContain("נמכרו 4 מתוך 10");
+    expect(result()).toContain("$396");
+    choose("$100");
+    expect(result()).toContain("אין ביצוע");
+    choose("$98");
+    expect(result()).toContain("$984");
+    choose("Market (MKT)");
+    expect(result()).toContain("$98.40");
+    view.rerender(demo("fin-limit-order"));
+    expect(result()).toContain("נקנו 4 מתוך 10");
   });
   it("keeps all writing prompts out of the main explanation", () => {
     for (const entry of catalog) {

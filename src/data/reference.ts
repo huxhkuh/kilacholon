@@ -7,7 +7,7 @@ export const referenceEntries: Entry[] = [...seedEntries, ...index as Entry[]];
 export const referenceBySlug = new Map(referenceEntries.map(entry => [entry.slug, entry]));
 
 const articleSchema = z.object({
-  slug: z.string(), title: z.string(), category: z.string(), tags: z.array(z.string()),
+  slug: z.string(), title: z.string(), englishTitle: z.string().optional(), category: z.string(), tags: z.array(z.string()),
   level: z.enum(['מתחילים', 'בינוני', 'מתקדם']), shortDescription: z.string(),
   fullDescription: z.string().min(1), whyImportant: z.string(), example: z.string(),
   pros: z.array(z.string()), cons: z.array(z.string()), faq: z.array(z.object({ q: z.string(), a: z.string() })),

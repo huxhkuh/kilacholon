@@ -3,6 +3,7 @@ import { ArrowLeft, RotateCcw } from "lucide-react";
 import type { Calculation, Diagram, Illustration } from "@/data/illustrations/types";
 import type { Entry } from "@/data/content";
 import { calculate, scenarioResult, expression, formatExample, operations } from "@/lib/example-math";
+import OrderExample from "./OrderExample";
 
 function Value({ number, unit }: { number: number; unit?: string }) {
   return <bdi className="ex-number" dir={unit === "%" ? "ltr" : "rtl"}>
@@ -110,6 +111,7 @@ function isCalculation(data: Illustration): data is Calculation {
 
 export default function ArticleExample({ entry, data }: { entry: Entry; data?: Illustration }) {
   if (!entry.example) return null;
+  if (data?.[1] === "order") return <OrderExample key={entry.slug} data={data} example={entry.example}/>;
   return <section className="ci-calc ex" id="example" aria-labelledby="ex-title">
     {data && isCalculation(data) ? <Exercise key={entry.slug} data={data} entry={entry}/> :
       <><div className="ex-heading"><h2 id="ex-title">{data?.[0] ?? "איך זה נראה בפועל?"}</h2></div>

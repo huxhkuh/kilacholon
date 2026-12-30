@@ -254,7 +254,9 @@ export default function ReadingArticle({entry, entries}: Props) {
           <span>{!short && <Clock3 aria-hidden="true" />}{short ? "הערך בקצרה" : readingTimeLabel(entry)}</span>
         </div>}
         <h1 className={titleStyle}><bdi dir="rtl">{entry.title}</bdi>{!/[?!.]$/.test(entry.title) && <span aria-hidden="true">.</span>}</h1>
-        <p>{!compound || entry.shortDescription !== seed?.shortDescription ? entry.shortDescription :
+        <p>
+          {entry.englishTitle && <bdi className="ci-english" lang="en" dir="ltr">{entry.englishTitle}</bdi>}
+          {!compound || entry.shortDescription !== seed?.shortDescription ? entry.shortDescription :
           <>הריבית שקיבלתם מצטרפת לחיסכון. בפעם הבאה תקבלו ריבית גם על הכסף שהפקדתם וגם על <strong>הריבית שכבר צברתם.</strong></>}
           {sources.length > 0 && !entry.communityRevision && <span className="ci-references">
             <a href="#sources">מקורות לערך</a>

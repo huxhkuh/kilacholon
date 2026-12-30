@@ -17,6 +17,7 @@ export type Category = {
 export type Entry = {
   slug: string;
   title: string;
+  englishTitle?: string;
   category: string; // category slug
   tags: string[];
   level: 'מתחילים' | 'בינוני' | 'מתקדם';
@@ -1423,6 +1424,7 @@ const entryFromRevision = (revision: ApprovedRevision, base?: Entry): Entry => (
   slug: revision.entry_slug,
   communityRevision: true,
   title: revision.title,
+  englishTitle: base?.englishTitle,
   category: revision.category,
   tags: revision.tags ?? [],
   level: base?.level ?? 'מתחילים',

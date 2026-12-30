@@ -2,6 +2,18 @@
 // paragraph or source position. Editorial drift is checked at build time.
 export type ReadingSource = { title: string; url: string };
 export const passages = new Map<string, [string, string][]>([
+  ["fin-market-order", [
+    ["בטופס שנפתח", "Interactive Brokers"],
+    ["את הקיצור MKT", "IBI"],
+    ["פקודה אחת יכולה להתפצל", "Investor.gov"],
+  ]],
+  ["fin-limit-order", [
+    ["את הקיצור LMT", "IBI"],
+    ["שדה מחיר שנקרא", "Interactive Brokers"],
+    ["כיוון הגבול מתהפך", "Investor.gov"],
+    ["קונים שהיו לפניכם", "Fidelity"],
+    ["החלק שלא בוצע יפקע", "Fidelity"],
+  ]],
   ["mania", [["להיחשף למניות של חברות רבות", "איך קרן עוקבת"]]],
   ["keren-sal", [
     ["בישראל קרן סל", "רשות ניירות ערך בישראל"],

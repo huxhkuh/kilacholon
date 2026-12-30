@@ -1,0 +1,35 @@
+.order-demo .ex-heading { flex-wrap: wrap; gap: 4px 12px; }
+.order-demo .ex-heading span { font-size: 1rem; color: var(--muted); }
+.order-grid {
+  display: grid; grid-template-columns: minmax(0, .94fr) minmax(0, 1.15fr);
+  gap: clamp(20px, 3vw, 42px); padding: 20px clamp(16px, 3vw, 36px) 30px;
+  font-size: calc(var(--ci-text) - 1px); line-height: 1.45;
+}
+.order-controls { display: grid; align-content: start; gap: 14px; }
+.order-controls p { color: var(--muted); }
+.order-demo fieldset { min-width: 0; margin: 0; border: 0; padding: 0; }
+.order-demo legend { padding: 0; margin-bottom: 5px; font-weight: 600; }
+.order-options { display: flex; flex-wrap: wrap; gap: 6px; }
+.order-options label { position: relative; flex: 1 1 auto; cursor: pointer; }
+.order-options input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.order-options bdi {
+  display: grid; place-items: center; min-height: 44px; padding: 6px 10px;
+  border: 1px solid #a6b5ca; border-radius: 9px; font-weight: 600; text-align: center;
+}
+.order-options label:hover bdi { border-color: var(--ink); }
+.order-options input:checked + bdi { color: white; background: var(--ink); border-color: var(--ink); }
+.order-options input:focus-visible + bdi { outline: 3px solid var(--copper); outline-offset: 2px; }
+.order-output { padding: 22px 6%; background: #f4f7fb; border-radius: 14px; font-variant-numeric: tabular-nums; }
+.order-output h3 { font-size: 1.12em; font-weight: 600; margin-bottom: .4em; }
+.order-offer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 10px; border-bottom: 1px solid var(--line); padding-block: .5em; }
+.order-output strong { display: block; margin: .6em 0 .18em; font: 650 1.32em/1.25 var(--display); color: var(--copper); }
+
+@media (max-width: 800px) {
+  .order-grid { grid-template-columns: minmax(0, 1fr); gap: 16px; padding-block: 12px 16px; }
+  .order-controls { gap: 10px; }
+  .order-output { padding: 16px; }
+}
+@media print {
+  .order-grid, .order-demo .ex-heading span { display: none; }
+  .order-demo .ex-note { border: 0; }
+}

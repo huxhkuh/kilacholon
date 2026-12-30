@@ -29,7 +29,7 @@ await fs.writeFile('src/data/generated/reference-index.json', JSON.stringify(ind
 await fs.writeFile('src/data/generated/reference-search.json', JSON.stringify(search));
 console.log(`Prepared ${catalog.length} independent articles and a complete searchable index.`);
 const calculators = catalog.filter(({ slug }) =>
-  slug === 'ribit-deribit' || typeof illustrations[slug]?.[3] === 'number'
+  slug === 'ribit-deribit' || illustrations[slug]?.[1] === 'order' || typeof illustrations[slug]?.[3] === 'number'
 ).map(entry => entry.slug);
 await fs.writeFile('src/data/generated/calculators.json', JSON.stringify(calculators));
 // Only the contributor pages need the original links for source attribution.
