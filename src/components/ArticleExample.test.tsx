@@ -17,6 +17,7 @@ describe("Article illustrations", () => {
       const labels = fields.split("|");
       expect(question, slug).toMatch(/\?$/);
       if (kind === "order") {
+        expect(a).toBe(10);
         expect(fields).toBe(slug === "fin-market-order" ? "MKT" : "LMT");
         continue;
       }
@@ -52,7 +53,17 @@ describe("Article illustrations", () => {
     const choose = (name: string) => fireEvent.click(screen.getByRole("radio", { name }));
     expect(result()).toContain("$1,006");
     expect(result()).toContain("$100.60");
+    const quantity = (n: number) => fireEvent.change(screen.getByRole("slider"), { target: { value: String(n) } });
+    quantity(1);
+    expect(result()).toContain("נקנתה מניה אחת");
+    quantity(4);
+    expect(result()).toContain("$100.00");
+    quantity(5);
+    expect(result()).toContain("$501");
+    expect(result()).toContain("$100.20");
     choose("Limit (LMT)");
+    expect(result()).toContain("נקנו 4 מתוך 5");
+    quantity(10);
     expect(result()).toContain("נקנו 4 מתוך 10");
     expect(result()).toContain("$400");
     choose("$99");

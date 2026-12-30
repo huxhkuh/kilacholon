@@ -6,6 +6,9 @@
   font-size: calc(var(--ci-text) - 1px); line-height: 1.45;
 }
 .order-controls { display: grid; align-content: start; gap: 14px; }
+.order-quantity span { display: flex; justify-content: space-between; font-weight: 600; }
+.order-quantity bdi { font-family: var(--display); color: var(--copper); }
+.order-quantity input:focus-visible { outline: 2px solid var(--copper); outline-offset: 2px; }
 .order-controls p { color: var(--muted); }
 .order-demo fieldset { min-width: 0; margin: 0; border: 0; padding: 0; }
 .order-demo legend { padding: 0; margin-bottom: 5px; font-weight: 600; }
